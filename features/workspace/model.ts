@@ -7,7 +7,9 @@ export const DEFAULT_CATEGORIES = [
 ] as const;
 export const DEFAULT_STATUSES = ['Done', 'In progress', 'Not started', 'On hold'] as const;
 
-export const ProjectSchema = z.object({ id: z.string().min(1).max(120), name: z.string().trim().min(1).max(120), type: z.enum(PROJECT_TYPES) });
+// `code` is an optional short reference (e.g. "EXT-01") used where a name won't fit, such as the report decks. Older data has none.
+export const PROJECT_CODE_MAX = 12;
+export const ProjectSchema = z.object({ id: z.string().min(1).max(120), code: z.string().trim().max(PROJECT_CODE_MAX).default(''), name: z.string().trim().min(1).max(120), type: z.enum(PROJECT_TYPES) });
 export const LogSchema = z.object({
   id: z.string().min(1).max(120), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), projectId: z.string().min(1).max(120),
   task: z.string().trim().min(1).max(300), category: z.string().trim().min(1).max(120),
@@ -62,11 +64,11 @@ export const EXAMPLE_WORKSPACE: Workspace = {
   reports: DEFAULT_REPORTS,
   plans: EMPTY_PLANS,
   projects: [
-    { id: 'p1', name: 'Example – Internal project 1', type: 'Internal' },
-    { id: 'p2', name: 'Example – Internal project 2', type: 'Internal' },
-    { id: 'p3', name: 'Example – Client project 1', type: 'External' },
-    { id: 'p4', name: 'Example – Client project 2', type: 'External' },
-    { id: 'p5', name: 'Administrative & other', type: 'Admin' }
+    { id: 'p1', code: 'INT-01', name: 'Example – Internal project 1', type: 'Internal' },
+    { id: 'p2', code: 'INT-02', name: 'Example – Internal project 2', type: 'Internal' },
+    { id: 'p3', code: 'EXT-01', name: 'Example – Client project 1', type: 'External' },
+    { id: 'p4', code: 'EXT-02', name: 'Example – Client project 2', type: 'External' },
+    { id: 'p5', code: 'ADM', name: 'Administrative & other', type: 'Admin' }
   ],
   categories: [...DEFAULT_CATEGORIES],
   statuses: [...DEFAULT_STATUSES],

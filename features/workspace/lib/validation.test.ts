@@ -39,3 +39,16 @@ describe('safeWorkspace', () => {
     expect(safeWorkspace({ nonsense: true })).toEqual(EXAMPLE_WORKSPACE);
   });
 });
+
+describe('project codes', () => {
+  it('loads saved projects from before codes existed, with an empty code', () => {
+    const old = structuredClone(EXAMPLE_WORKSPACE) as unknown as { projects: Record<string, unknown>[] };
+    old.projects.forEach(project => delete project.code);
+    expect(validateWorkspace(old).projects.every(project => project.code === '')).toBe(true);
+  });
+  it('rejects a code longer than 12 characters', () => {
+    const workspace = structuredClone(EXAMPLE_WORKSPACE);
+    workspace.projects[0].code = 'X'.repeat(13);
+    expect(() => validateWorkspace(workspace)).toThrow();
+  });
+});

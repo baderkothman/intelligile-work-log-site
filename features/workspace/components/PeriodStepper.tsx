@@ -16,7 +16,7 @@ type Props = {
 
 /** ‹ [picker] › [Today]: step through days, weeks or months one at a time, or jump. */
 export function PeriodStepper({ unit, onPrevious, onNext, nextDisabled, onCurrent, currentLabel, children }: Props) {
-  return <Stack direction="row" spacing={.5} alignItems="center" role="group" aria-label={`Choose ${unit}`}>
+  return <Stack className="no-print" direction="row" spacing={.5} alignItems="center" role="group" aria-label={`Choose ${unit}`}>
     <Tooltip title={`Previous ${unit}`}><IconButton onClick={onPrevious} aria-label={`Previous ${unit}`}><ChevronLeftRoundedIcon /></IconButton></Tooltip>
     {children}
     <Tooltip title={nextDisabled ? '' : `Next ${unit}`}><span><IconButton onClick={onNext} disabled={nextDisabled} aria-label={`Next ${unit}`}><ChevronRightRoundedIcon /></IconButton></span></Tooltip>

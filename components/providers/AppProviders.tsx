@@ -42,6 +42,10 @@ const theme = createTheme({
   }
 });
 
+// The light scheme's MUI variables, re-applied when printing from dark mode so paper always gets the light theme.
+// generateStyleSheets exists on CSS-variables themes but isn't in MUI's public types.
+const printLightVars = (theme as unknown as { generateStyleSheets: () => Record<string, Record<string, string>>[] }).generateStyleSheets().find(sheet => ':root, .light' in sheet)?.[':root, .light'] ?? {};
+
 // App-specific colour tokens (sidebar, charts, chips, tints). Components reference them as var(--wl-*).
 const lightTokens = {
   colorScheme: 'light',
@@ -87,7 +91,31 @@ const globalStyles = {
   '*:focus-visible': { outline: '2px solid var(--wl-focus)', outlineOffset: 2, borderRadius: 3 },
   '::selection': { background: 'color-mix(in srgb, #9fd9ca 70%, transparent)' },
   '@media (prefers-reduced-motion: reduce)': { '*, *::before, *::after': { animationDuration: '0.01ms !important', animationIterationCount: '1 !important', transitionDuration: '0.01ms !important', scrollBehavior: 'auto !important' } },
-  '@media print': { '.no-print': { display: 'none !important' }, body: { background: '#fff' } }
+  // Print: always the light theme on white paper, no app chrome, nothing split across pages that doesn't need to be.
+  '.print-only': { display: 'none' },
+  '@page': { size: 'A4', margin: '12mm' },
+  '@media print': {
+    // html:root outranks MUI's own `:root, .light` / `.dark` variable sheets, which come later in the cascade.
+    'html:root, html:root.dark': { ...printLightVars, ...lightTokens, '--mui-palette-background-default': '#ffffff' },
+    'html, body': { background: '#fff !important', printColorAdjust: 'exact', WebkitPrintColorAdjust: 'exact' },
+    '.no-print, .MuiSnackbar-root, .MuiTooltip-popper': { display: 'none !important' },
+    '.print-only': { display: 'block !important' },
+    // Shadows print as grey bands, and the container's screen padding wastes the page.
+    '.MuiPaper-root, .MuiCard-root': { boxShadow: 'none !important', borderColor: '#dde6e5 !important' },
+    '.MuiContainer-root': { padding: '0 !important', maxWidth: 'none !important' },
+    // Keep each chart or card whole; long tables may break between rows, with the header repeated.
+    '.MuiCard-root, .MuiGrid-root > .MuiPaper-root, .MuiPaper-root:not(:has(table))': { breakInside: 'avoid' },
+    'tr': { breakInside: 'avoid' },
+    'thead': { display: 'table-header-group' },
+    // Tables fit the page width: wrap instead of scrolling sideways, with tighter cells.
+    '.MuiTableContainer-root': { overflow: 'visible !important' },
+    'table': { width: '100% !important', tableLayout: 'auto' },
+    '.MuiTableCell-root': { padding: '4px 6px !important', fontSize: '8.5pt !important', minWidth: '0 !important', whiteSpace: 'normal !important' },
+    '.MuiTableCell-head': { fontSize: '7pt !important' },
+    'h1, h2, h3, h6': { breakAfter: 'avoid' },
+    // Inline status dropdowns print as their chip, without the arrow.
+    '.MuiSelect-icon': { display: 'none !important' }
+  }
 } as const;
 
 /** Toggle between light and dark. Read the active mode from CSS (the `dark` class on <html>), not from here, to avoid a flash. */

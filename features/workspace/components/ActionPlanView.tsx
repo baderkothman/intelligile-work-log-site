@@ -51,7 +51,7 @@ export function ActionPlanView({ kind, period, setPeriod, onSwitchKind, items, p
     <PageHeading title={kind === 'week' ? 'Week action plan' : 'Month action plan'} subtitle={`${periodLabel(kind, period)} · what you plan to get done, tracked to finished.`} />
 
     <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" spacing={1.5} sx={{ mb: 2.5 }}>
-      <Tabs value={kind} onChange={(_, value: Kind) => onSwitchKind(value)}><Tab value="week" label="Week" /><Tab value="month" label="Month" /></Tabs>
+      <Tabs className="no-print" value={kind} onChange={(_, value: Kind) => onSwitchKind(value)}><Tab value="week" label="Week" /><Tab value="month" label="Month" /></Tabs>
       <PeriodStepper unit={unit} onPrevious={() => setPeriod(previousPeriod(kind, period))} onNext={() => setPeriod(nextPeriod(kind, period))} onCurrent={period === currentPeriod(kind) ? undefined : () => setPeriod(currentPeriod(kind))} currentLabel={kind === 'week' ? 'This week' : 'This month'}>
         {kind === 'week' ? <IsoDatePicker label="Week of" value={period} onChange={value => setPeriod(monday(value))} weekNumbers width={180} /> : <IsoDatePicker granularity="month" label="Month" value={period} onChange={setPeriod} width={180} />}
       </PeriodStepper>
@@ -107,7 +107,7 @@ function PrioritySelect({ value, onChange, fullWidth }: { value: PlanPriority; o
 function AddActionForm({ projects, onAdd, disabled }: { projects: Project[]; onAdd: (item: Omit<PlanItem, 'id'>) => boolean; disabled: boolean }) {
   const [action, setAction] = useState(''); const [projectId, setProjectId] = useState(''); const [dueDate, setDueDate] = useState(''); const [priority, setPriority] = useState<PlanPriority>('Medium');
   const submit = (event: FormEvent) => { event.preventDefault(); const text = action.trim(); if (!text) return; if (onAdd({ action: text, projectId, dueDate, priority, status: 'Not started', notes: '' })) { setAction(''); setDueDate(''); } };
-  return <Stack component="form" onSubmit={submit} direction={{ xs: 'column', lg: 'row' }} spacing={1.25} sx={{ p: 2 }}>
+  return <Stack className="no-print" component="form" onSubmit={submit} direction={{ xs: 'column', lg: 'row' }} spacing={1.25} sx={{ p: 2 }}>
     <TextField size="small" fullWidth label="Add an action" placeholder="What will you get done?" value={action} onChange={event => setAction(event.target.value)} disabled={disabled} slotProps={{ htmlInput: { maxLength: 300 } }} />
     <Stack direction="row" spacing={1.25} flexWrap={{ xs: 'wrap', lg: 'nowrap' }} useFlexGap sx={{ flexShrink: 0 }}>
       <ProjectSelect projects={projects} value={projectId} onChange={setProjectId} />

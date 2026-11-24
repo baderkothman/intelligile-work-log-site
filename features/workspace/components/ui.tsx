@@ -12,8 +12,8 @@ export function PageHeading({ title, subtitle, action }: { title: string; subtit
   </Stack>;
 }
 
-export function Panel({ children, sx }: { children: React.ReactNode; sx?: object }) {
-  return <Paper variant="outlined" sx={{ borderRadius: 3, overflow: 'hidden', ...sx }}>{children}</Paper>;
+export function Panel({ children, sx, className }: { children: React.ReactNode; sx?: object; className?: string }) {
+  return <Paper variant="outlined" className={className} sx={{ borderRadius: 3, overflow: 'hidden', ...sx }}>{children}</Paper>;
 }
 
 /** A panel with a title, optional caption, and an optional action (a link or button) on the right. */

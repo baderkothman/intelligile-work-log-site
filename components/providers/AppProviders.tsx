@@ -16,8 +16,8 @@ import { COLOR_MODE_STORAGE_KEY, SIDEBAR_COLLAPSED_SELECTOR, SIDEBAR_RAIL_MEDIA 
 const theme = createTheme({
   cssVariables: { colorSchemeSelector: 'class' },
   colorSchemes: {
-    light: { palette: { primary: { main: '#007c85', dark: '#005e65', light: '#00a0af', contrastText: '#ffffff' }, secondary: { main: '#c2cd23', dark: '#a7b20f', contrastText: '#17363a' }, success: { main: '#2a7a4b' }, warning: { main: '#b8400f' }, error: { main: '#b3261e' }, info: { main: '#005cab' }, background: { default: '#f3f6f5', paper: '#ffffff' }, text: { primary: '#17363a', secondary: '#546a6d' }, divider: '#dde6e5' } },
-    dark: { palette: { primary: { main: '#00a0af', dark: '#007c85', light: '#58d0d7', contrastText: '#052f33' }, secondary: { main: '#c2cd23', dark: '#a7b20f', contrastText: '#17363a' }, success: { main: '#70c48a' }, warning: { main: '#f2a35d' }, error: { main: '#f27a72' }, info: { main: '#6dbbff' }, background: { default: '#0b1d20', paper: '#122b2f' }, text: { primary: '#eef8f7', secondary: '#a9c3c4' }, divider: 'rgba(214,240,240,.12)', action: { hover: 'rgba(214,240,240,.06)', selected: 'rgba(88,208,215,.14)' } } }
+    light: { palette: { primary: { main: '#006362', dark: '#004a49', light: '#018e8f', contrastText: '#ffffff' }, secondary: { main: '#9fd9ca', dark: '#86cbba', light: '#c9ebe2', contrastText: '#004a49' }, success: { main: '#2a7a4b' }, warning: { main: '#b8400f' }, error: { main: '#b3261e' }, info: { main: '#005cab' }, background: { default: '#f3f6f5', paper: '#ffffff' }, text: { primary: '#17363a', secondary: '#546a6d' }, divider: '#dde6e5' } },
+    dark: { palette: { primary: { main: '#4cc3bd', dark: '#018e8f', light: '#9fd9ca', contrastText: '#062b2a' }, secondary: { main: '#9fd9ca', dark: '#86cbba', light: '#c9ebe2', contrastText: '#0b2a29' }, success: { main: '#70c48a' }, warning: { main: '#f2a35d' }, error: { main: '#f27a72' }, info: { main: '#6dbbff' }, background: { default: '#0b1d20', paper: '#122b2f' }, text: { primary: '#eef8f7', secondary: '#a9c3c4' }, divider: 'rgba(214,240,240,.12)', action: { hover: 'rgba(214,240,240,.06)', selected: 'rgba(88,208,215,.14)' } } }
   },
   typography: {
     fontFamily: '"Avenir Next LT Pro", "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif',
@@ -47,26 +47,28 @@ const lightTokens = {
   colorScheme: 'light',
   '--wl-focus': '#0089fa', '--wl-scrollbar': '#c9d5d4',
   '--wl-appbar-bg': 'rgba(255,255,255,.85)', '--wl-appbar-filter': 'saturate(160%) blur(10px)',
-  '--wl-tint-total': 'rgba(0,124,133,.07)', '--wl-tint-primary': 'rgba(0,124,133,.10)', '--wl-tint-success': 'rgba(42,122,75,.12)',
-  '--wl-bar-project': '#3e897b', // Project types in the brand colours (DESIGN.md 1.4): Internal purple, External teal, Admin the neutral grey of "other".
+  '--wl-tint-total': 'rgba(0,99,98,.07)', '--wl-tint-primary': 'rgba(0,99,98,.10)', '--wl-tint-success': 'rgba(42,122,75,.12)',
+  '--wl-bar-project': '#018e8f',
+  // Project types in the brand colours (DESIGN.md): Internal purple, External teal, Admin the neutral grey of "other".
   // Internal/External pass the dataviz colour-blind and contrast checks on this surface; charts also carry legends and tables.
   '--wl-type-internal': '#9a4d9e', '--wl-type-external': '#00a0af', '--wl-type-admin': '#8b9b9d',
   // Chart series, in fixed order (never cycled). Validated for colour-blind separation on the light surface (dataviz validator).
   '--wl-series-1': '#2a78d6', '--wl-series-2': '#eb6834', '--wl-series-3': '#1baf7a', '--wl-series-4': '#eda100', '--wl-series-5': '#e87ba4', '--wl-series-6': '#008300', '--wl-series-other': '#9aa7a8',
-  '--wl-nav-bg': '#007c85', '--wl-nav-fg': '#ffffff', '--wl-nav-muted': '#d6f0f0', '--wl-nav-hover': 'rgba(255,255,255,.12)', '--wl-nav-selected-bg': '#005e65', '--wl-nav-selected-fg': '#ffffff', '--wl-nav-line': 'rgba(255,255,255,.2)', '--wl-nav-chip': 'rgba(255,255,255,.16)', '--wl-nav-mark-fg': '#007c85', '--wl-nav-border': 'transparent',
-  '--wl-chip-internal-fg': '#68007f', '--wl-chip-internal-bg': '#f0e5f1', '--wl-chip-external-fg': '#007c85', '--wl-chip-external-bg': '#e3f3f4', '--wl-chip-admin-fg': '#5d7477', '--wl-chip-admin-bg': '#edf1f1',
+  '--wl-nav-bg': '#006362', '--wl-nav-fg': '#ffffff', '--wl-nav-muted': '#cdeee6', '--wl-nav-hover': 'rgba(255,255,255,.12)', '--wl-nav-selected-bg': '#9fd9ca', '--wl-nav-selected-fg': '#004a49', '--wl-nav-line': 'rgba(255,255,255,.2)', '--wl-nav-chip': 'rgba(255,255,255,.16)', '--wl-nav-border': 'transparent',
+  '--wl-chip-internal-fg': '#68007f', '--wl-chip-internal-bg': '#f0e5f1', '--wl-chip-external-fg': '#006362', '--wl-chip-external-bg': '#e1f3ef', '--wl-chip-admin-fg': '#5d7477', '--wl-chip-admin-bg': '#edf1f1',
   '--wl-chip-done-fg': '#2a7a4b', '--wl-chip-done-bg': '#e7f7ed', '--wl-chip-progress-fg': '#005cab', '--wl-chip-progress-bg': '#e6f2ff', '--wl-chip-hold-fg': '#a35a00', '--wl-chip-hold-bg': '#fff3df', '--wl-chip-todo-fg': '#5d7477', '--wl-chip-todo-bg': '#edf0ee'
 };
 const darkTokens = {
   colorScheme: 'dark',
   '--wl-focus': '#6dbbff', '--wl-scrollbar': 'rgba(214,240,240,.22)',
   '--wl-appbar-bg': 'rgba(18,43,47,.85)',
-  '--wl-tint-total': 'rgba(0,160,175,.14)', '--wl-tint-primary': 'rgba(0,160,175,.20)', '--wl-tint-success': 'rgba(112,196,138,.18)',
-  '--wl-bar-project': '#5fb3a3', // Same hues stepped for the dark surface (#122b2f) and re-validated.
+  '--wl-tint-total': 'rgba(76,195,189,.14)', '--wl-tint-primary': 'rgba(76,195,189,.20)', '--wl-tint-success': 'rgba(112,196,138,.18)',
+  '--wl-bar-project': '#4cc3bd',
+  // Project types stepped for the dark surface (#122b2f) and re-validated.
   '--wl-type-internal': '#944c99', '--wl-type-external': '#0fa6b2', '--wl-type-admin': '#6f8183',
   // Same hues stepped for the dark surface, validated against #122b2f.
   '--wl-series-1': '#3987e5', '--wl-series-2': '#d95926', '--wl-series-3': '#199e70', '--wl-series-4': '#c98500', '--wl-series-5': '#d55181', '--wl-series-6': '#0ca30c', '--wl-series-other': '#6f8183',
-  '--wl-nav-bg': '#091a1d', '--wl-nav-fg': '#d9ecec', '--wl-nav-muted': '#8fb3b5', '--wl-nav-hover': 'rgba(214,240,240,.08)', '--wl-nav-selected-bg': 'rgba(88,208,215,.16)', '--wl-nav-selected-fg': '#9be7ec', '--wl-nav-line': 'rgba(214,240,240,.12)', '--wl-nav-chip': 'rgba(214,240,240,.1)', '--wl-nav-mark-fg': '#0b1d20', '--wl-nav-border': 'rgba(214,240,240,.12)',
+  '--wl-nav-bg': '#0a1f1f', '--wl-nav-fg': '#d9ecec', '--wl-nav-muted': '#8fb3b5', '--wl-nav-hover': 'rgba(214,240,240,.08)', '--wl-nav-selected-bg': 'rgba(159,217,202,.16)', '--wl-nav-selected-fg': '#9fd9ca', '--wl-nav-line': 'rgba(214,240,240,.12)', '--wl-nav-chip': 'rgba(214,240,240,.1)', '--wl-nav-border': 'rgba(214,240,240,.12)',
   '--wl-chip-internal-fg': '#e2a6e6', '--wl-chip-internal-bg': 'rgba(154,77,158,.28)', '--wl-chip-external-fg': '#7de0e4', '--wl-chip-external-bg': 'rgba(0,160,175,.24)', '--wl-chip-admin-fg': '#d6e4e5', '--wl-chip-admin-bg': 'rgba(139,155,157,.24)',
   '--wl-chip-done-fg': '#a9e6bc', '--wl-chip-done-bg': 'rgba(42,122,75,.28)', '--wl-chip-progress-fg': '#9ed0ff', '--wl-chip-progress-bg': 'rgba(0,92,171,.28)', '--wl-chip-hold-fg': '#ffc28f', '--wl-chip-hold-bg': 'rgba(163,90,0,.28)', '--wl-chip-todo-fg': '#c2d1d2', '--wl-chip-todo-bg': 'rgba(93,116,119,.28)'
 };
@@ -83,7 +85,7 @@ const globalStyles = {
   '.MuiPopover-paper, .MuiMenu-paper, .MuiDialogContent-root, .MuiDrawer-paper, .MuiAutocomplete-listbox, .MuiPickersLayout-contentWrapper, .MuiYearCalendar-root, .MuiMonthCalendar-root, [data-scroll-contain]': { overscrollBehaviorY: 'contain' },
   body: { margin: 0 }, '*': { boxSizing: 'border-box', scrollbarColor: 'var(--wl-scrollbar) transparent' }, 'b, strong': { fontWeight: 600 },
   '*:focus-visible': { outline: '2px solid var(--wl-focus)', outlineOffset: 2, borderRadius: 3 },
-  '::selection': { background: 'color-mix(in srgb, #c2cd23 55%, transparent)' },
+  '::selection': { background: 'color-mix(in srgb, #9fd9ca 70%, transparent)' },
   '@media (prefers-reduced-motion: reduce)': { '*, *::before, *::after': { animationDuration: '0.01ms !important', animationIterationCount: '1 !important', transitionDuration: '0.01ms !important', scrollBehavior: 'auto !important' } },
   '@media print': { '.no-print': { display: 'none !important' }, body: { background: '#fff' } }
 } as const;

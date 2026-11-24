@@ -1,0 +1,56 @@
+import { z } from 'zod';
+import type { WorkLog } from '../model';
+
+// A timer holds the details of a daily-log entry while the work happens. Time is kept as accumulated milliseconds
+// plus the moment it was last started, so pausing, reloading or closing the tab never loses or invents time.
+export const TimerSchema = z.object({
+  id: z.string().min(1).max(120),
+  task: z.string().trim().min(1).max(300),
+  projectId: z.string().min(1).max(120),
+  category: z.string().trim().min(1).max(120),
+  notes: z.string().max(2000),
+  startedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), // the log date: the day the timer was first started
+  elapsedMs: z.number().finite().min(0),
+  runningSince: z.number().finite().nullable()
+});
+export type Timer = z.infer<typeof TimerSchema>;
+export type TimerInput = Pick<Timer, 'task' | 'projectId' | 'category' | 'notes'>;
+
+export const MAX_TIMERS = 10;
+/** Work shorter than this is treated as an accidental start: finishing it logs nothing. */
+export const MIN_LOGGABLE_MS = 60_000;
+const HALF_HOUR_MS = 30 * 60_000;
+
+export const elapsed = (timer: Timer, now: number) => timer.elapsedMs + (timer.runningSince === null ? 0 : Math.max(0, now - timer.runningSince));
+export const isRunning = (timer: Timer) => timer.runningSince !== null;
+
+/** Hours to log: nearest half hour (entries use 0.5h steps), at least 0.5h, at most 24h. */
+export const toLoggedHours = (ms: number) => Math.min(24, Math.max(0.5, Math.round(ms / HALF_HOUR_MS) / 2));
+
+/** "0:05:09" / "12:00:00". */
+export function formatClock(ms: number) {
+  const total = Math.floor(ms / 1000);
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${Math.floor(total / 3600)}:${pad(Math.floor(total / 60) % 60)}:${pad(total % 60)}`;
+}
+
+const pause = (timer: Timer, now: number): Timer => (isRunning(timer) ? { ...timer, elapsedMs: elapsed(timer, now), runningSince: null } : timer);
+
+/** Starts (or resumes) one timer. Others keep their state: several timers can run in parallel. */
+export const resumeTimer = (timers: readonly Timer[], id: string, now: number): Timer[] => timers.map(timer => (timer.id === id && !isRunning(timer) ? { ...timer, runningSince: now } : timer));
+export const pauseTimer = (timers: readonly Timer[], id: string, now: number): Timer[] => timers.map(timer => (timer.id === id ? pause(timer, now) : timer));
+
+export function createTimer(timers: readonly Timer[], input: TimerInput, id: string, today: string, now: number): Timer[] {
+  if (timers.length >= MAX_TIMERS) throw new Error(`You can keep up to ${MAX_TIMERS} timers. Finish or discard one first.`);
+  const timer = TimerSchema.parse({ ...input, id, startedOn: today, elapsedMs: 0, runningSince: null });
+  return resumeTimer([...timers, timer], id, now);
+}
+
+/** The daily-log entry a finished timer becomes. */
+export const timerToLog = (timer: Timer, now: number, status: string): Omit<WorkLog, 'id'> => ({ date: timer.startedOn, projectId: timer.projectId, task: timer.task, category: timer.category, hours: toLoggedHours(elapsed(timer, now)), status, output: '', notes: timer.notes });
+
+/** Stored timers, dropping anything malformed rather than failing the whole list. */
+export function parseTimers(value: unknown): Timer[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap(item => { const result = TimerSchema.safeParse(item); return result.success ? [result.data] : []; }).slice(0, MAX_TIMERS);
+}

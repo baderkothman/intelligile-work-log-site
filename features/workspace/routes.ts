@@ -1,28 +1,35 @@
 import { isValidDate, monday } from './lib/date';
 
-// URL scheme. The page is the first path segment; report periods are a second segment so the server already
-// knows the full view (no search params, no client-only state), and Back, refresh and bookmarks restore it.
-//   /                      overview
-//   /daily                 daily log
-//   /weekly[/YYYY-MM-DD]   week (any day; normalised to its Monday)
-//   /monthly[/YYYY-MM]     month
-//   /yearly[/YYYY]         year
+// URL scheme. The page is the first path segment; periods are a second segment so the server already knows the
+// full view (no search params, no client-only state), and Back, refresh and bookmarks restore it.
+//   /                         overview
+//   /daily[/YYYY-MM-DD]       one day of the daily log (defaults to today)
+//   /weekly[/YYYY-MM-DD]      week report (any day; normalised to its Monday)
+//   /monthly[/YYYY-MM]        month report
+//   /yearly[/YYYY]            year report
+//   /week-plan[/YYYY-MM-DD]   week action plan (normalised to its Monday)
+//   /month-plan[/YYYY-MM]     month action plan
 //   /projects /settings /guide
-export type Page = 'overview' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'projects' | 'settings' | 'guide';
+export type Page = 'overview' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'week-plan' | 'month-plan' | 'projects' | 'settings' | 'guide';
+export type PeriodPage = 'daily' | 'weekly' | 'monthly' | 'yearly' | 'week-plan' | 'month-plan';
 export type ReportPage = 'weekly' | 'monthly' | 'yearly';
+export type PlanPage = 'week-plan' | 'month-plan';
 export type Route = { page: Page; period?: string };
 
-export const PAGES: readonly Page[] = ['overview', 'daily', 'weekly', 'monthly', 'yearly', 'projects', 'settings', 'guide'];
-export const TITLES: Record<Page, string> = { overview: 'Work overview', daily: 'Daily work log', weekly: 'Weekly report', monthly: 'Monthly report', yearly: 'Year overview', projects: 'Projects', settings: 'Settings & data', guide: 'Getting started' };
+export const PAGES: readonly Page[] = ['overview', 'daily', 'weekly', 'monthly', 'yearly', 'week-plan', 'month-plan', 'projects', 'settings', 'guide'];
+export const TITLES: Record<Page, string> = { overview: 'Work overview', daily: 'Daily work log', weekly: 'Weekly report', monthly: 'Monthly report', yearly: 'Year overview', 'week-plan': 'Week action plan', 'month-plan': 'Month action plan', projects: 'Projects', settings: 'Settings & data', guide: 'Getting started' };
 
-const isReportPage = (page: Page): page is ReportPage => page === 'weekly' || page === 'monthly' || page === 'yearly';
+const PERIOD_KIND: Record<PeriodPage, 'day' | 'week' | 'month' | 'year'> = { daily: 'day', weekly: 'week', monthly: 'month', yearly: 'year', 'week-plan': 'week', 'month-plan': 'month' };
+export const isPeriodPage = (page: Page): page is PeriodPage => page in PERIOD_KIND;
 const isMonth = (value: string) => /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
 const isYear = (value: string) => /^\d{4}$/.test(value);
 
-/** Validates and normalises a period for a report page; returns null when it isn't a valid value. */
-export function normalizePeriod(page: ReportPage, value: string): string | null {
-  if (page === 'weekly') return isValidDate(value) ? monday(value) : null;
-  if (page === 'monthly') return isMonth(value) ? value : null;
+/** Validates and normalises a period for a page; returns null when it isn't a valid value. */
+export function normalizePeriod(page: PeriodPage, value: string): string | null {
+  const kind = PERIOD_KIND[page];
+  if (kind === 'day') return isValidDate(value) ? value : null;
+  if (kind === 'week') return isValidDate(value) ? monday(value) : null;
+  if (kind === 'month') return isMonth(value) ? value : null;
   return isYear(value) ? value : null;
 }
 
@@ -33,7 +40,7 @@ export function parseSegments(segments: readonly string[] | undefined): Route | 
   if (rest.length || first === 'overview' || !(PAGES as readonly string[]).includes(first)) return null;
   const page = first as Page;
   if (second === undefined) return { page };
-  if (!isReportPage(page)) return null;
+  if (!isPeriodPage(page)) return null;
   const period = normalizePeriod(page, decodeURIComponent(second));
   return period ? { page, period } : null;
 }
@@ -44,6 +51,6 @@ export const parsePath = (pathname: string): Route | null => parseSegments(pathn
 /** Builds the URL for a page, with an optional report period. Invalid periods are dropped rather than encoded. */
 export function hrefFor(page: Page, period?: string): string {
   if (page === 'overview') return '/';
-  const normalized = period !== undefined && isReportPage(page) ? normalizePeriod(page, period) : null;
+  const normalized = period !== undefined && isPeriodPage(page) ? normalizePeriod(page, period) : null;
   return normalized ? `/${page}/${normalized}` : `/${page}`;
 }

@@ -25,7 +25,20 @@ export const WeeklyReportSchema = z.object({ actions: z.array(ReportActionSchema
 export const MonthlyReportSchema = z.object({ challenges: z.array(ReportChallengeSchema).max(3), priorities: z.array(ReportPrioritySchema).max(4) });
 export const ReportsSchema = z.object({ profile: ReportProfileSchema, weekly: z.record(z.string(), WeeklyReportSchema), monthly: z.record(z.string(), MonthlyReportSchema) });
 export const DEFAULT_REPORTS: z.infer<typeof ReportsSchema> = { profile: { employeeName: 'Omar', role: 'Intern', reportsTo: 'Fadila Al Yassin', facilitator: '', preparedFor: 'Intelligile', weeklyStatus: 'Final', monthlyStatus: 'Final' }, weekly: {}, monthly: {} };
-export const WorkspaceSchema = z.object({ version: z.literal(1), projects: z.array(ProjectSchema).max(500), categories: z.array(z.string().trim().min(1).max(120)).max(200), statuses: z.array(z.string().trim().min(1).max(60)).max(100), logs: z.array(LogSchema).max(10000), reports: ReportsSchema.default(DEFAULT_REPORTS) });
+// Action plans: what you intend to do in a week or a month, tracked to done. Keyed by the week's Monday (YYYY-MM-DD)
+// or the month (YYYY-MM). Statuses are fixed (not the editable log statuses) so removing a log status can't break a plan.
+export const PLAN_STATUSES = ['Not started', 'In progress', 'On hold', 'Done'] as const;
+export const PLAN_PRIORITIES = ['High', 'Medium', 'Low'] as const;
+export const PlanItemSchema = z.object({
+  id: z.string().min(1).max(120), action: z.string().trim().min(1).max(300), projectId: z.string().max(120), // '' = no project
+  dueDate: z.union([z.literal(''), z.string().regex(/^\d{4}-\d{2}-\d{2}$/)]), priority: z.enum(PLAN_PRIORITIES),
+  status: z.enum(PLAN_STATUSES), notes: z.string().max(1000)
+});
+export const PLAN_LIMIT = 50;
+const PlanListSchema = z.array(PlanItemSchema).max(PLAN_LIMIT);
+export const PlansSchema = z.object({ weekly: z.record(z.string().regex(/^\d{4}-\d{2}-\d{2}$/), PlanListSchema), monthly: z.record(z.string().regex(/^\d{4}-\d{2}$/), PlanListSchema) });
+export const EMPTY_PLANS: z.infer<typeof PlansSchema> = { weekly: {}, monthly: {} };
+export const WorkspaceSchema = z.object({ version: z.literal(1), projects: z.array(ProjectSchema).max(500), categories: z.array(z.string().trim().min(1).max(120)).max(200), statuses: z.array(z.string().trim().min(1).max(60)).max(100), logs: z.array(LogSchema).max(10000), reports: ReportsSchema.default(DEFAULT_REPORTS), plans: PlansSchema.default(EMPTY_PLANS) });
 
 export type Project = z.infer<typeof ProjectSchema>;
 export type WorkLog = z.infer<typeof LogSchema>;
@@ -39,10 +52,15 @@ export type ReportChallenge = z.infer<typeof ReportChallengeSchema>;
 export type ReportPriority = z.infer<typeof ReportPrioritySchema>;
 export type WeeklyReport = z.infer<typeof WeeklyReportSchema>;
 export type MonthlyReport = z.infer<typeof MonthlyReportSchema>;
+export type PlanItem = z.infer<typeof PlanItemSchema>;
+export type PlanStatus = PlanItem['status'];
+export type PlanPriority = PlanItem['priority'];
+export type Plans = z.infer<typeof PlansSchema>;
 
 export const EXAMPLE_WORKSPACE: Workspace = {
   version: 1,
   reports: DEFAULT_REPORTS,
+  plans: EMPTY_PLANS,
   projects: [
     { id: 'p1', name: 'Example – Internal project 1', type: 'Internal' },
     { id: 'p2', name: 'Example – Internal project 2', type: 'Internal' },

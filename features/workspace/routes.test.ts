@@ -5,6 +5,9 @@ describe('parsePath', () => {
   it.each([
     ['/', { page: 'overview' }],
     ['/daily', { page: 'daily' }],
+    ['/daily/2026-11-20', { page: 'daily', period: '2026-11-20' }], // a day stays a day
+    ['/week-plan/2026-11-26', { page: 'week-plan', period: '2026-11-23' }],
+    ['/month-plan/2026-02', { page: 'month-plan', period: '2026-02' }],
     ['/weekly', { page: 'weekly' }],
     ['/weekly/2026-11-23', { page: 'weekly', period: '2026-11-23' }],
     ['/weekly/2026-11-26', { page: 'weekly', period: '2026-11-23' }], // any day normalises to its Monday
@@ -21,7 +24,9 @@ describe('parsePath', () => {
     '/monthly/2026-13',
     '/monthly/2026-1',
     '/yearly/26',
-    '/projects/2026', // only report pages take a period
+    '/projects/2026', // only period pages take a period
+    '/daily/2026-11',
+    '/month-plan/2026-13',
     '/weekly/2026-11-23/extra'
   ])('rejects %s', pathname => expect(parsePath(pathname)).toBeNull());
 });

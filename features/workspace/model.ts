@@ -1,0 +1,62 @@
+import { z } from 'zod';
+
+export const PROJECT_TYPES = ['Internal', 'External', 'Admin'] as const;
+export const DEFAULT_CATEGORIES = [
+  '1. Client Meeting & Communication', '2. Internal Meeting & Discussion', '3. R&D (learning)',
+  '4. Modeling', '5. Develop Content', '6. Project Management', '7. Admin & Other'
+] as const;
+export const DEFAULT_STATUSES = ['Done', 'In progress', 'Not started', 'On hold'] as const;
+
+export const ProjectSchema = z.object({ id: z.string().min(1).max(120), name: z.string().trim().min(1).max(120), type: z.enum(PROJECT_TYPES) });
+export const LogSchema = z.object({
+  id: z.string().min(1).max(120), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), projectId: z.string().min(1).max(120),
+  task: z.string().trim().min(1).max(300), category: z.string().trim().min(1).max(120),
+  hours: z.number().finite().min(0.5).max(24), status: z.string().trim().min(1).max(60),
+  output: z.string().max(300), notes: z.string().max(2000)
+});
+const ReportId = z.string().min(1).max(120);
+export const ReportProfileSchema = z.object({ employeeName: z.string().max(120), role: z.string().max(120), reportsTo: z.string().max(120), facilitator: z.string().max(120), preparedFor: z.string().max(120), weeklyStatus: z.string().max(40), monthlyStatus: z.string().max(40) });
+export const ReportActionSchema = z.object({ id: ReportId, action: z.string().max(300), project: z.string().max(120), dueDate: z.string().max(80), status: z.string().max(60), comment: z.string().max(300), priority: z.string().max(40), owner: z.string().max(120) });
+export const ReportAttendanceSchema = z.object({ id: ReportId, name: z.string().max(120), attendedDays: z.number().int().min(0).max(6), comment: z.string().max(300) });
+export const ReportHighlightSchema = z.object({ id: ReportId, code: z.string().max(80), highlight: z.string().max(300), owner: z.string().max(120) });
+export const ReportChallengeSchema = z.object({ id: ReportId, challenge: z.string().max(300), project: z.string().max(120), impact: z.string().max(300), support: z.string().max(300), byWhen: z.string().max(80) });
+export const ReportPrioritySchema = z.object({ id: ReportId, project: z.string().max(120), priority: z.string().max(300), targetDate: z.string().max(80), estimatedHours: z.string().max(30) });
+export const WeeklyReportSchema = z.object({ actions: z.array(ReportActionSchema).max(8), attendance: z.array(ReportAttendanceSchema).max(8), highlights: z.array(ReportHighlightSchema).max(8), challenges: z.array(ReportChallengeSchema).max(6), nextActions: z.array(ReportActionSchema).max(10) });
+export const MonthlyReportSchema = z.object({ challenges: z.array(ReportChallengeSchema).max(3), priorities: z.array(ReportPrioritySchema).max(4) });
+export const ReportsSchema = z.object({ profile: ReportProfileSchema, weekly: z.record(z.string(), WeeklyReportSchema), monthly: z.record(z.string(), MonthlyReportSchema) });
+export const DEFAULT_REPORTS: z.infer<typeof ReportsSchema> = { profile: { employeeName: 'Omar', role: 'Intern', reportsTo: 'Fadila Al Yassin', facilitator: '', preparedFor: 'Intelligile', weeklyStatus: 'Final', monthlyStatus: 'Final' }, weekly: {}, monthly: {} };
+export const WorkspaceSchema = z.object({ version: z.literal(1), projects: z.array(ProjectSchema).max(500), categories: z.array(z.string().trim().min(1).max(120)).max(200), statuses: z.array(z.string().trim().min(1).max(60)).max(100), logs: z.array(LogSchema).max(10000), reports: ReportsSchema.default(DEFAULT_REPORTS) });
+
+export type Project = z.infer<typeof ProjectSchema>;
+export type WorkLog = z.infer<typeof LogSchema>;
+export type Workspace = z.infer<typeof WorkspaceSchema>;
+export type ProjectType = Project['type'];
+export type ReportProfile = z.infer<typeof ReportProfileSchema>;
+export type ReportAction = z.infer<typeof ReportActionSchema>;
+export type ReportAttendance = z.infer<typeof ReportAttendanceSchema>;
+export type ReportHighlight = z.infer<typeof ReportHighlightSchema>;
+export type ReportChallenge = z.infer<typeof ReportChallengeSchema>;
+export type ReportPriority = z.infer<typeof ReportPrioritySchema>;
+export type WeeklyReport = z.infer<typeof WeeklyReportSchema>;
+export type MonthlyReport = z.infer<typeof MonthlyReportSchema>;
+
+export const EXAMPLE_WORKSPACE: Workspace = {
+  version: 1,
+  reports: DEFAULT_REPORTS,
+  projects: [
+    { id: 'p1', name: 'Example – Internal project 1', type: 'Internal' },
+    { id: 'p2', name: 'Example – Internal project 2', type: 'Internal' },
+    { id: 'p3', name: 'Example – Client project 1', type: 'External' },
+    { id: 'p4', name: 'Example – Client project 2', type: 'External' },
+    { id: 'p5', name: 'Administrative & other', type: 'Admin' }
+  ],
+  categories: [...DEFAULT_CATEGORIES],
+  statuses: [...DEFAULT_STATUSES],
+  logs: [
+    { id: 'example-1', date: '2026-11-02', projectId: 'p3', task: 'Client meeting to review deliverable', category: DEFAULT_CATEGORIES[0], hours: 2, status: 'Done', output: '', notes: '' },
+    { id: 'example-2', date: '2026-11-02', projectId: 'p3', task: 'Update deliverable after client comments', category: DEFAULT_CATEGORIES[4], hours: 4, status: 'In progress', output: '', notes: 'Waiting for client data' },
+    { id: 'example-3', date: '2026-11-02', projectId: 'p5', task: 'Weekly team meeting', category: DEFAULT_CATEGORIES[1], hours: 1, status: 'Done', output: '', notes: '' },
+    { id: 'example-4', date: '2026-11-03', projectId: 'p1', task: 'Develop model, iteration 2', category: DEFAULT_CATEGORIES[3], hours: 5, status: 'Done', output: 'Model v2', notes: '' },
+    { id: 'example-5', date: '2026-11-03', projectId: 'p4', task: 'Prepare project plan and follow up with team', category: DEFAULT_CATEGORIES[5], hours: 2, status: 'Done', output: 'Project plan', notes: '' }
+  ]
+};

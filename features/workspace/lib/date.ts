@@ -1,0 +1,12 @@
+export const today = () => { const date = new Date(); return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; };
+export const parseLocal = (iso: string) => new Date(`${iso}T12:00:00`);
+export const isoDate = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+export const addDays = (iso: string, amount: number) => { const date = parseLocal(iso); date.setDate(date.getDate() + amount); return isoDate(date); };
+export const monday = (iso: string) => { const date = parseLocal(iso); date.setDate(date.getDate() - ((date.getDay() + 6) % 7)); return isoDate(date); };
+export const isValidDate = (value: string) => { if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false; const date = parseLocal(value); return !Number.isNaN(date.getTime()) && isoDate(date) === value; };
+export const fmtDate = (iso: string, options: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric', year: 'numeric' }) => parseLocal(iso).toLocaleDateString('en-US', options);
+export const longMonth = (ym: string) => fmtDate(`${ym}-01`, { month: 'long', year: 'numeric' });
+export const reportMonth = (date: string) => monday(date).slice(0, 7);
+export const reportYear = (date: string) => monday(date).slice(0, 4);
+export const monthMondays = (ym: string) => { let start = `${ym}-01`; while (parseLocal(start).getDay() !== 1) start = addDays(start, 1); const result: string[] = []; while (start.slice(0, 7) === ym) { result.push(start); start = addDays(start, 7); } return result; };
+export const formatNumber = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 1 });

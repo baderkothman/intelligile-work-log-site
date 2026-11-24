@@ -25,6 +25,7 @@ export function useWorkspace() {
   const update = useCallback((mutator: (current: Workspace) => Workspace) => setWorkspace(current => validateWorkspace(mutator(cloneWorkspace(current)))), []);
   const addLog = useCallback((input: Omit<WorkLog, 'id'>) => update(current => ({ ...current, logs: [...current.logs, { ...input, id: makeId('log') }] })), [update]);
   const editLog = useCallback((id: string, input: Omit<WorkLog, 'id'>) => update(current => ({ ...current, logs: current.logs.map(log => log.id === id ? { ...input, id } : log) })), [update]);
+  const setLogStatus = useCallback((id: string, status: string) => update(current => ({ ...current, logs: current.logs.map(log => log.id === id ? { ...log, status } : log) })), [update]);
   const deleteLog = useCallback((id: string) => update(current => ({ ...current, logs: current.logs.filter(log => log.id !== id) })), [update]);
   const addProject = useCallback((input: Omit<Project, 'id'>) => update(current => ({ ...current, projects: [...current.projects, { ...input, id: makeId('project') }] })), [update]);
   const editProject = useCallback((id: string, input: Omit<Project, 'id'>) => update(current => ({ ...current, projects: current.projects.map(project => project.id === id ? { ...input, id } : project) })), [update]);
@@ -44,5 +45,5 @@ export function useWorkspace() {
   const projectName = useCallback((id: string) => getProject(id)?.name ?? 'Unknown project', [getProject]);
   const projectType = useCallback((id: string) => getProject(id)?.type ?? 'Internal', [getProject]);
 
-  return { workspace, hydrated, notice, setNotice, update, addLog, editLog, deleteLog, addProject, editProject, deleteProject, replaceWorkspace, clearExamples, reset, renameSetting, addSetting, deleteSetting, saveReportProfile, saveWeeklyReport, saveMonthlyReport, getProject, projectName, projectType, currentDate: today(), currentWeek: monday(today()) };
+  return { workspace, hydrated, notice, setNotice, update, addLog, editLog, setLogStatus, deleteLog, addProject, editProject, deleteProject, replaceWorkspace, clearExamples, reset, renameSetting, addSetting, deleteSetting, saveReportProfile, saveWeeklyReport, saveMonthlyReport, getProject, projectName, projectType, currentDate: today(), currentWeek: monday(today()) };
 }

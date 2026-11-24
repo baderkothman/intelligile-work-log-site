@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PAGES, hrefFor, parsePath, parseSegments, periodForTab } from './routes';
+import { PAGES, hrefFor, parsePath, parseSegments } from './routes';
 
 describe('parsePath', () => {
   it.each([
@@ -46,25 +46,5 @@ describe('hrefFor', () => {
   });
   it('round-trips with parsePath for every page', () => {
     for (const page of PAGES) expect(parsePath(hrefFor(page))).toEqual({ page });
-  });
-});
-
-describe('periodForTab', () => {
-  const today = '2026-11-24';
-  it('turns a week into its report month and year', () => {
-    expect(periodForTab({ page: 'weekly', period: '2026-11-30' }, 'monthly', today)).toBe('2026-11'); // Mon 30 Nov week spills into December
-    expect(periodForTab({ page: 'weekly', period: '2026-12-28' }, 'yearly', today)).toBe('2026');
-  });
-  it('turns a month into its first report week and its year', () => {
-    expect(periodForTab({ page: 'monthly', period: '2026-12' }, 'weekly', today)).toBe('2026-12-07'); // 1 Dec is a Tuesday; its week belongs to November
-    expect(periodForTab({ page: 'monthly', period: '2026-06' }, 'weekly', today)).toBe('2026-06-01');
-    expect(periodForTab({ page: 'monthly', period: '2026-06' }, 'yearly', today)).toBe('2026');
-  });
-  it('turns a year into its January', () => {
-    expect(periodForTab({ page: 'yearly', period: '2025' }, 'monthly', today)).toBe('2025-01');
-  });
-  it('uses today when the current page has no period', () => {
-    expect(periodForTab({ page: 'weekly' }, 'monthly', today)).toBe('2026-11');
-    expect(periodForTab({ page: 'overview' }, 'weekly', today)).toBe('2026-11-23');
   });
 });

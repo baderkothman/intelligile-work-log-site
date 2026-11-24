@@ -1,4 +1,4 @@
-import { addDays, isValidDate, monday } from './lib/date';
+import { isValidDate, monday } from './lib/date';
 
 // URL scheme. The page is the first path segment; report periods are a second segment so the server already
 // knows the full view (no search params, no client-only state), and Back, refresh and bookmarks restore it.
@@ -46,21 +46,4 @@ export function hrefFor(page: Page, period?: string): string {
   if (page === 'overview') return '/';
   const normalized = period !== undefined && isReportPage(page) ? normalizePeriod(page, period) : null;
   return normalized ? `/${page}/${normalized}` : `/${page}`;
-}
-
-/** Carries the selected period across report tabs: a week becomes its report month, a month its year. */
-export function periodForTab(from: Route, to: ReportPage, today: string): string {
-  const week = from.page === 'weekly' && from.period ? from.period : monday(today);
-  const month = from.page === 'monthly' && from.period ? from.period : monday(week).slice(0, 7);
-  const year = from.page === 'yearly' && from.period ? from.period : month.slice(0, 4);
-  if (to === 'weekly') return from.page === 'monthly' && from.period ? firstMondayOf(month) : from.page === 'yearly' && from.period ? firstMondayOf(`${year}-01`) : week;
-  if (to === 'monthly') return from.page === 'yearly' && from.period ? `${year}-01` : month;
-  return year;
-}
-
-function firstMondayOf(month: string): string {
-  const first = `${month}-01`;
-  const start = monday(first);
-  // A week belongs to the month of its Monday, so the month's first report week starts on its first Monday.
-  return start.slice(0, 7) === month ? start : addDays(start, 7);
 }

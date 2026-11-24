@@ -48,7 +48,9 @@ const lightTokens = {
   '--wl-focus': '#0089fa', '--wl-scrollbar': '#c9d5d4',
   '--wl-appbar-bg': 'rgba(255,255,255,.85)', '--wl-appbar-filter': 'saturate(160%) blur(10px)',
   '--wl-tint-total': 'rgba(0,124,133,.07)', '--wl-tint-primary': 'rgba(0,124,133,.10)', '--wl-tint-success': 'rgba(42,122,75,.12)',
-  '--wl-bar-project': '#3e897b', '--wl-type-internal': '#2c7969', '--wl-type-external': '#b7eb7f', '--wl-type-admin': '#f2b985',
+  '--wl-bar-project': '#3e897b', '--wl-type-internal': '#2a78d6', '--wl-type-external': '#eb6834', '--wl-type-admin': '#1baf7a',
+  // Chart series, in fixed order (never cycled). Validated for colour-blind separation on the light surface (dataviz validator).
+  '--wl-series-1': '#2a78d6', '--wl-series-2': '#eb6834', '--wl-series-3': '#1baf7a', '--wl-series-4': '#eda100', '--wl-series-5': '#e87ba4', '--wl-series-6': '#008300', '--wl-series-other': '#9aa7a8',
   '--wl-nav-bg': '#007c85', '--wl-nav-fg': '#ffffff', '--wl-nav-muted': '#d6f0f0', '--wl-nav-hover': 'rgba(255,255,255,.12)', '--wl-nav-selected-bg': '#005e65', '--wl-nav-selected-fg': '#ffffff', '--wl-nav-line': 'rgba(255,255,255,.2)', '--wl-nav-chip': 'rgba(255,255,255,.16)', '--wl-nav-mark-fg': '#007c85', '--wl-nav-border': 'transparent',
   '--wl-chip-internal-fg': '#68007f', '--wl-chip-internal-bg': '#f0e5f1', '--wl-chip-external-fg': '#007c85', '--wl-chip-external-bg': '#e3f3f4', '--wl-chip-admin-fg': '#5d7477', '--wl-chip-admin-bg': '#edf1f1',
   '--wl-chip-done-fg': '#2a7a4b', '--wl-chip-done-bg': '#e7f7ed', '--wl-chip-progress-fg': '#005cab', '--wl-chip-progress-bg': '#e6f2ff', '--wl-chip-hold-fg': '#a35a00', '--wl-chip-hold-bg': '#fff3df', '--wl-chip-todo-fg': '#5d7477', '--wl-chip-todo-bg': '#edf0ee'
@@ -58,7 +60,9 @@ const darkTokens = {
   '--wl-focus': '#6dbbff', '--wl-scrollbar': 'rgba(214,240,240,.22)',
   '--wl-appbar-bg': 'rgba(18,43,47,.85)',
   '--wl-tint-total': 'rgba(0,160,175,.14)', '--wl-tint-primary': 'rgba(0,160,175,.20)', '--wl-tint-success': 'rgba(112,196,138,.18)',
-  '--wl-bar-project': '#5fb3a3', '--wl-type-internal': '#4fb3a0', '--wl-type-external': '#a6dd6c', '--wl-type-admin': '#eaa76c',
+  '--wl-bar-project': '#5fb3a3', '--wl-type-internal': '#3987e5', '--wl-type-external': '#d95926', '--wl-type-admin': '#199e70',
+  // Same hues stepped for the dark surface, validated against #122b2f.
+  '--wl-series-1': '#3987e5', '--wl-series-2': '#d95926', '--wl-series-3': '#199e70', '--wl-series-4': '#c98500', '--wl-series-5': '#d55181', '--wl-series-6': '#0ca30c', '--wl-series-other': '#6f8183',
   '--wl-nav-bg': '#091a1d', '--wl-nav-fg': '#d9ecec', '--wl-nav-muted': '#8fb3b5', '--wl-nav-hover': 'rgba(214,240,240,.08)', '--wl-nav-selected-bg': 'rgba(88,208,215,.16)', '--wl-nav-selected-fg': '#9be7ec', '--wl-nav-line': 'rgba(214,240,240,.12)', '--wl-nav-chip': 'rgba(214,240,240,.1)', '--wl-nav-mark-fg': '#0b1d20', '--wl-nav-border': 'rgba(214,240,240,.12)',
   '--wl-chip-internal-fg': '#e2a6e6', '--wl-chip-internal-bg': 'rgba(154,77,158,.28)', '--wl-chip-external-fg': '#7de0e4', '--wl-chip-external-bg': 'rgba(0,160,175,.24)', '--wl-chip-admin-fg': '#d6e4e5', '--wl-chip-admin-bg': 'rgba(139,155,157,.24)',
   '--wl-chip-done-fg': '#a9e6bc', '--wl-chip-done-bg': 'rgba(42,122,75,.28)', '--wl-chip-progress-fg': '#9ed0ff', '--wl-chip-progress-bg': 'rgba(0,92,171,.28)', '--wl-chip-hold-fg': '#ffc28f', '--wl-chip-hold-bg': 'rgba(163,90,0,.28)', '--wl-chip-todo-fg': '#c2d1d2', '--wl-chip-todo-bg': 'rgba(93,116,119,.28)'
@@ -69,6 +73,11 @@ const globalStyles = {
   [SIDEBAR_RAIL_MEDIA]: { [SIDEBAR_COLLAPSED_SELECTOR]: { '--wl-sidebar-width': '76px' } },
   // Translucent chrome becomes solid paper when people ask for less transparency or more contrast.
   '@media (prefers-reduced-transparency: reduce), (prefers-contrast: more)': { ':root': { '--wl-appbar-bg': '#ffffff', '--wl-appbar-filter': 'none' }, ':root.dark': { '--wl-appbar-bg': '#122b2f' } },
+  // Scrolling stops at the edges: no rubber-band bounce past the top or end of the page, and an inner scroll area
+  // (sidebar, menus, dialogs, pickers, lists) that reaches its end doesn't hand the scroll on to the page behind it.
+  // Vertical only: horizontally scrolling tables still pass vertical wheel/swipe through to the page.
+  'html, body': { overscrollBehaviorY: 'none' },
+  '.MuiPopover-paper, .MuiMenu-paper, .MuiDialogContent-root, .MuiDrawer-paper, .MuiAutocomplete-listbox, .MuiPickersLayout-contentWrapper, .MuiYearCalendar-root, .MuiMonthCalendar-root, [data-scroll-contain]': { overscrollBehaviorY: 'contain' },
   body: { margin: 0 }, '*': { boxSizing: 'border-box', scrollbarColor: 'var(--wl-scrollbar) transparent' }, 'b, strong': { fontWeight: 600 },
   '*:focus-visible': { outline: '2px solid var(--wl-focus)', outlineOffset: 2, borderRadius: 3 },
   '::selection': { background: 'color-mix(in srgb, #c2cd23 55%, transparent)' },

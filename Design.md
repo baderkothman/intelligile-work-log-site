@@ -62,6 +62,8 @@ Each project type has one colour, and the colour is always shown with a text lab
 | Internal | `--type-internal` | Purple `#9A4D9E` |
 | Admin    | `--type-admin`    | Grey `#8B9B9D`   |
 
+In the work-log app these are the `--wl-type-*` tokens used by every chart and type chip. Charts use the light cyan step for External (`#00A0AF`), because the deeper teal is too close to the purple for red-green colour-blind readers. Dark mode uses Internal `#944C99`, External `#0FA6B2` and Admin `#6F8183`. Both modes pass the dataviz colour-blind separation checks, and Admin acts as the neutral "Admin & other" bucket.
+
 ### 1.5 Status colours
 
 There are three separate status vocabularies. Never merge them into one list. Every status is shown as an icon, a label, and a colour, so colour is never the only cue.

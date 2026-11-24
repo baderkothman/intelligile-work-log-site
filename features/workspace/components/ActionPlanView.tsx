@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState, type FormEvent } from 'react';
-import { Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, Grid, IconButton, LinearProgress, MenuItem, Paper, Select, Stack, Tab, Tabs, TextField, Tooltip, Typography } from '@mui/material';
+import { Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, Grid, IconButton, LinearProgress, MenuItem, Select, Stack, Tab, Tabs, TextField, Tooltip, Typography } from '@mui/material';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import EditRoundedIcon from '@mui/icons-material/EditRounded';
 import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
@@ -14,6 +14,8 @@ import { carryOver, isOverdue, nextPeriod, planProgress, previousPeriod, sortPla
 import { IsoDatePicker } from './IsoDatePicker';
 import { PeriodStepper } from './PeriodStepper';
 import { StatusChip } from './StatusChip';
+import { EmptyState, PageHeading, Panel } from './ui';
+import ChecklistRoundedIcon from '@mui/icons-material/ChecklistRounded';
 
 type Kind = 'week' | 'month';
 type Notify = (message: string, options?: { error?: boolean; undo?: () => void }) => void;
@@ -46,9 +48,7 @@ export function ActionPlanView({ kind, period, setPeriod, onSwitchKind, items, p
   const carryForward = () => { const room = PLAN_LIMIT - items.length; const moved = carry.slice(0, room); if (moved.length && save([...items, ...moved])) notify(`Carried over ${moved.length} unfinished action${moved.length === 1 ? '' : 's'}.`, { undo: () => { const ids = new Set(moved.map(entry => entry.id)); onUndo(current => current.filter(entry => !ids.has(entry.id))); } }); };
 
   return <>
-    <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', sm: 'flex-end' }} spacing={2} sx={{ mb: 3 }}>
-      <Box><Typography variant="overline" color="success.main" fontWeight={900} letterSpacing=".16em">Action plan</Typography><Typography variant="h4" sx={{ mt: .25 }}>{kind === 'week' ? 'Week action plan' : 'Month action plan'}</Typography><Typography color="text.secondary" sx={{ mt: .75 }}>{periodLabel(kind, period)} · what you plan to get done, tracked to finished.</Typography></Box>
-    </Stack>
+    <PageHeading title={kind === 'week' ? 'Week action plan' : 'Month action plan'} subtitle={`${periodLabel(kind, period)} · what you plan to get done, tracked to finished.`} />
 
     <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" spacing={1.5} sx={{ mb: 2.5 }}>
       <Tabs value={kind} onChange={(_, value: Kind) => onSwitchKind(value)}><Tab value="week" label="Week" /><Tab value="month" label="Month" /></Tabs>
@@ -57,7 +57,7 @@ export function ActionPlanView({ kind, period, setPeriod, onSwitchKind, items, p
       </PeriodStepper>
     </Stack>
 
-    {(items.length > 0 || carry.length > 0) && <Paper variant="outlined" sx={{ borderRadius: 3, mb: 2.5, p: 2.5 }}>
+    {(items.length > 0 || carry.length > 0) && <Panel sx={{ mb: 2.5, p: 2.5 }}>
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems={{ sm: 'center' }}>
         {items.length > 0 ? <><Box flex={1} minWidth={0}>
           <Stack direction="row" justifyContent="space-between" sx={{ mb: .75 }}><Typography variant="body2" fontWeight={700}>{progress.done} of {progress.total} done</Typography><Typography variant="body2" color="text.secondary">{progress.percent}%</Typography></Stack>
@@ -69,12 +69,12 @@ export function ActionPlanView({ kind, period, setPeriod, onSwitchKind, items, p
         </Stack></> : <Typography variant="body2" color="text.secondary" sx={{ flex: 1 }}>Last {unit} has {carry.length} unfinished action{carry.length === 1 ? '' : 's'}.</Typography>}
         {carry.length > 0 && items.length < PLAN_LIMIT && <Button variant="outlined" startIcon={<RedoRoundedIcon />} onClick={carryForward} sx={{ flexShrink: 0 }}>Carry over {carry.length} unfinished from last {unit}</Button>}
       </Stack>
-    </Paper>}
+    </Panel>}
 
-    <Paper variant="outlined" sx={{ borderRadius: 3, overflow: 'hidden' }}>
+    <Panel>
       <AddActionForm projects={projects} onAdd={add} disabled={items.length >= PLAN_LIMIT} />
       {sorted.length ? <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }} aria-label="Planned actions">
-        {sorted.map(item => { const done = item.status === 'Done'; const overdue = isOverdue(item, today()); return <Box component="li" key={item.id} sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, px: { xs: 1.5, sm: 2.5 }, py: 1.5, borderTop: 1, borderColor: 'divider', ...(overdue ? { bgcolor: 'var(--wl-chip-hold-bg)', boxShadow: 'inset 3px 0 0 var(--wl-chip-hold-fg)' } : {}) }}>
+        {sorted.map(item => { const done = item.status === 'Done'; const overdue = isOverdue(item, today()); return <Box component="li" key={item.id} sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, px: { xs: 1.5, sm: 2.5 }, py: 1.5, borderTop: 1, borderColor: 'divider', ...(overdue ? { bgcolor: 'var(--wl-chip-hold-bg)' } : {}) }}>
           <Checkbox checked={done} onChange={event => patch(item.id, { status: event.target.checked ? 'Done' : 'Not started' })} slotProps={{ input: { 'aria-label': `Mark "${item.action}" ${done ? 'not done' : 'done'}` } }} sx={{ mt: -.5, ml: -1 }} />
           <Box flex={1} minWidth={0}>
             <Typography variant="body2" fontWeight={700} sx={{ ...(done ? { textDecoration: 'line-through', color: 'text.secondary' } : {}), overflowWrap: 'anywhere' }}>{item.action}</Typography>
@@ -91,14 +91,14 @@ export function ActionPlanView({ kind, period, setPeriod, onSwitchKind, items, p
             <Tooltip title="Remove"><IconButton size="small" color="error" aria-label={`Remove "${item.action}"`} onClick={() => remove(item)}><DeleteOutlineRoundedIcon fontSize="small" /></IconButton></Tooltip>
           </Stack>
         </Box>; })}
-      </Box> : <Stack alignItems="center" spacing={1} sx={{ p: 5, textAlign: 'center', borderTop: 1, borderColor: 'divider' }}><Typography variant="subtitle1" fontWeight={800}>Nothing planned for this {unit} yet</Typography><Typography variant="body2" color="text.secondary" maxWidth={420}>Add the actions you intend to finish{carry.length ? `, or carry over the ${carry.length} unfinished from last ${unit}` : ''}.</Typography></Stack>}
-    </Paper>
+      </Box> : <EmptyState sx={{ borderTop: 1, borderColor: 'divider' }} icon={ChecklistRoundedIcon} title={`Nothing planned for this ${unit} yet`} description={`Add the actions you intend to finish${carry.length ? `, or carry over the ${carry.length} unfinished from last ${unit}` : ''}.`} />}
+    </Panel>
     {editing && <EditActionDialog item={editing} projects={projects} onClose={() => setEditing(null)} onSave={change => { if (patch(editing.id, change)) setEditing(null); }} />}
   </>;
 }
 
 function ProjectSelect({ projects, value, onChange, fullWidth }: { projects: Project[]; value: string; onChange: (value: string) => void; fullWidth?: boolean }) {
-  return <TextField select size="small" label="Project" value={value} onChange={event => onChange(event.target.value)} fullWidth={fullWidth} sx={fullWidth ? undefined : { minWidth: 180 }}><MenuItem value="">No project</MenuItem>{projects.map(project => <MenuItem key={project.id} value={project.id}>{project.name}</MenuItem>)}</TextField>;
+  return <TextField select size="small" label="Project" value={value} onChange={event => onChange(event.target.value)} fullWidth={fullWidth} sx={fullWidth ? undefined : { minWidth: 180 }} slotProps={{ inputLabel: { shrink: true }, select: { displayEmpty: true } }}><MenuItem value="">No project</MenuItem>{projects.map(project => <MenuItem key={project.id} value={project.id}>{project.name}</MenuItem>)}</TextField>;
 }
 function PrioritySelect({ value, onChange, fullWidth }: { value: PlanPriority; onChange: (value: PlanPriority) => void; fullWidth?: boolean }) {
   return <TextField select size="small" label="Priority" value={value} onChange={event => onChange(event.target.value as PlanPriority)} fullWidth={fullWidth} sx={fullWidth ? undefined : { minWidth: 120 }}>{PLAN_PRIORITIES.map(priority => <MenuItem key={priority} value={priority}>{priority}</MenuItem>)}</TextField>;

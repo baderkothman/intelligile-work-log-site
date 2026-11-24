@@ -4,6 +4,7 @@ import { Box, Stack, Typography } from '@mui/material';
 import { BarChart } from '@mui/x-charts/BarChart';
 import { LineChart } from '@mui/x-charts/LineChart';
 import { PieChart } from '@mui/x-charts/PieChart';
+import InsertChartOutlinedRoundedIcon from '@mui/icons-material/InsertChartOutlinedRounded';
 import { formatNumber } from '../lib/date';
 import { share, type Slice } from '../lib/chartData';
 
@@ -22,7 +23,7 @@ const chartSx = {
 };
 
 function NoData({ height }: { height: number }) {
-  return <Stack alignItems="center" justifyContent="center" sx={{ height, color: 'text.secondary', border: 1, borderStyle: 'dashed', borderColor: 'divider', borderRadius: 2 }}><Typography variant="body2">No hours logged in this period</Typography></Stack>;
+  return <Stack alignItems="center" justifyContent="center" spacing={1} sx={{ height, color: 'text.secondary', bgcolor: 'action.hover', borderRadius: 3 }}><InsertChartOutlinedRoundedIcon sx={{ fontSize: 28, color: 'divider' }} /><Typography variant="body2">No hours logged in this period</Typography></Stack>;
 }
 
 /** One series of hours over ordered buckets (days, weeks, months). */

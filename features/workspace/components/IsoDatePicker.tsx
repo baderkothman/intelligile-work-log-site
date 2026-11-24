@@ -37,6 +37,7 @@ export function IsoDatePicker({ value, onChange, granularity = 'day', label, req
     // Ignore partial or invalid typing; only an explicit clear empties an optional field.
     onChange={next => { if (!next) { if (clearable) onChange(''); } else if (next.isValid()) onChange(next.format(config.store)); }}
     displayWeekNumber={granularity === 'day' && weekNumbers}
-    slotProps={{ textField: { size: 'small', required, fullWidth, sx: width ? { width } : undefined }, field: { clearable } }}
+    // shouldRespectLeadingZeros keeps the format's single-digit day ("Nov 3"), as dates read everywhere else in the app.
+    slotProps={{ textField: { size: 'small', required, fullWidth, sx: width ? { width } : undefined }, field: { clearable, shouldRespectLeadingZeros: true } }}
   />;
 }

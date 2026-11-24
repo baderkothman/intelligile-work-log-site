@@ -17,7 +17,9 @@ export type PlanPage = 'week-plan' | 'month-plan';
 export type Route = { page: Page; period?: string };
 
 export const PAGES: readonly Page[] = ['overview', 'daily', 'weekly', 'monthly', 'yearly', 'week-plan', 'month-plan', 'projects', 'settings', 'guide'];
-export const TITLES: Record<Page, string> = { overview: 'Work overview', daily: 'Daily work log', weekly: 'Weekly report', monthly: 'Monthly report', yearly: 'Year overview', 'week-plan': 'Week action plan', 'month-plan': 'Month action plan', projects: 'Projects', settings: 'Settings & data', guide: 'Getting started' };
+export const TITLES: Record<Page, string> = { overview: 'Work overview', daily: 'Daily work log', weekly: 'Weekly report', monthly: 'Monthly report', yearly: 'Year overview', 'week-plan': 'Week action plan', 'month-plan': 'Month action plan', projects: 'Projects', settings: 'Settings & data', guide: 'How it works' };
+/** The header's section label: the sidebar item a page lives under, so the two always read the same. */
+export const SECTIONS: Record<Page, string> = { overview: 'Overview', daily: 'Daily log', weekly: 'Reports', monthly: 'Reports', yearly: 'Reports', 'week-plan': 'Action plans', 'month-plan': 'Action plans', projects: 'Projects', settings: 'Settings & data', guide: 'How it works' };
 
 const PERIOD_KIND: Record<PeriodPage, 'day' | 'week' | 'month' | 'year'> = { daily: 'day', weekly: 'week', monthly: 'month', yearly: 'year', 'week-plan': 'week', 'month-plan': 'month' };
 export const isPeriodPage = (page: Page): page is PeriodPage => page in PERIOD_KIND;

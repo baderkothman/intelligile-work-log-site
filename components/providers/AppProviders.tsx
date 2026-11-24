@@ -48,7 +48,9 @@ const lightTokens = {
   '--wl-focus': '#0089fa', '--wl-scrollbar': '#c9d5d4',
   '--wl-appbar-bg': 'rgba(255,255,255,.85)', '--wl-appbar-filter': 'saturate(160%) blur(10px)',
   '--wl-tint-total': 'rgba(0,124,133,.07)', '--wl-tint-primary': 'rgba(0,124,133,.10)', '--wl-tint-success': 'rgba(42,122,75,.12)',
-  '--wl-bar-project': '#3e897b', '--wl-type-internal': '#2a78d6', '--wl-type-external': '#eb6834', '--wl-type-admin': '#1baf7a',
+  '--wl-bar-project': '#3e897b', // Project types in the brand colours (DESIGN.md 1.4): Internal purple, External teal, Admin the neutral grey of "other".
+  // Internal/External pass the dataviz colour-blind and contrast checks on this surface; charts also carry legends and tables.
+  '--wl-type-internal': '#9a4d9e', '--wl-type-external': '#00a0af', '--wl-type-admin': '#8b9b9d',
   // Chart series, in fixed order (never cycled). Validated for colour-blind separation on the light surface (dataviz validator).
   '--wl-series-1': '#2a78d6', '--wl-series-2': '#eb6834', '--wl-series-3': '#1baf7a', '--wl-series-4': '#eda100', '--wl-series-5': '#e87ba4', '--wl-series-6': '#008300', '--wl-series-other': '#9aa7a8',
   '--wl-nav-bg': '#007c85', '--wl-nav-fg': '#ffffff', '--wl-nav-muted': '#d6f0f0', '--wl-nav-hover': 'rgba(255,255,255,.12)', '--wl-nav-selected-bg': '#005e65', '--wl-nav-selected-fg': '#ffffff', '--wl-nav-line': 'rgba(255,255,255,.2)', '--wl-nav-chip': 'rgba(255,255,255,.16)', '--wl-nav-mark-fg': '#007c85', '--wl-nav-border': 'transparent',
@@ -60,7 +62,8 @@ const darkTokens = {
   '--wl-focus': '#6dbbff', '--wl-scrollbar': 'rgba(214,240,240,.22)',
   '--wl-appbar-bg': 'rgba(18,43,47,.85)',
   '--wl-tint-total': 'rgba(0,160,175,.14)', '--wl-tint-primary': 'rgba(0,160,175,.20)', '--wl-tint-success': 'rgba(112,196,138,.18)',
-  '--wl-bar-project': '#5fb3a3', '--wl-type-internal': '#3987e5', '--wl-type-external': '#d95926', '--wl-type-admin': '#199e70',
+  '--wl-bar-project': '#5fb3a3', // Same hues stepped for the dark surface (#122b2f) and re-validated.
+  '--wl-type-internal': '#944c99', '--wl-type-external': '#0fa6b2', '--wl-type-admin': '#6f8183',
   // Same hues stepped for the dark surface, validated against #122b2f.
   '--wl-series-1': '#3987e5', '--wl-series-2': '#d95926', '--wl-series-3': '#199e70', '--wl-series-4': '#c98500', '--wl-series-5': '#d55181', '--wl-series-6': '#0ca30c', '--wl-series-other': '#6f8183',
   '--wl-nav-bg': '#091a1d', '--wl-nav-fg': '#d9ecec', '--wl-nav-muted': '#8fb3b5', '--wl-nav-hover': 'rgba(214,240,240,.08)', '--wl-nav-selected-bg': 'rgba(88,208,215,.16)', '--wl-nav-selected-fg': '#9be7ec', '--wl-nav-line': 'rgba(214,240,240,.12)', '--wl-nav-chip': 'rgba(214,240,240,.1)', '--wl-nav-mark-fg': '#0b1d20', '--wl-nav-border': 'rgba(214,240,240,.12)',

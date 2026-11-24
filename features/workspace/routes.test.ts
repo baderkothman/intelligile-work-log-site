@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PAGES, hrefFor, parsePath, parseSegments } from './routes';
+import { PAGES, SECTIONS, hrefFor, parsePath, parseSegments } from './routes';
 
 describe('parsePath', () => {
   it.each([
@@ -51,5 +51,13 @@ describe('hrefFor', () => {
   });
   it('round-trips with parsePath for every page', () => {
     for (const page of PAGES) expect(parsePath(hrefFor(page))).toEqual({ page });
+  });
+});
+
+describe('SECTIONS', () => {
+  it('names the sidebar section for every page', () => {
+    for (const page of PAGES) expect(SECTIONS[page]).toBeTruthy();
+    expect(SECTIONS['month-plan']).toBe('Action plans');
+    expect(SECTIONS.yearly).toBe('Reports');
   });
 });

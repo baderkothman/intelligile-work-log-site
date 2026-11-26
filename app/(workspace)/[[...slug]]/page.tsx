@@ -4,9 +4,9 @@ import { PAGES, TITLES, parseSegments } from '@/features/workspace/routes';
 
 type Props = { params: Promise<{ slug?: string[] }> };
 
-// Every page without a period is prerendered; dated report URLs (e.g. /weekly/2026-11-02) render on demand.
+// Default views are prerendered; dated URLs (e.g. /weekly/2026-11-02) render on demand.
 export function generateStaticParams() {
-  return PAGES.map(page => ({ slug: page === 'overview' ? [] : [page] }));
+  return [...PAGES.map(page => ({ slug: page === 'overview' ? [] : [page] })), { slug: ['daily', 'attention'] }];
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

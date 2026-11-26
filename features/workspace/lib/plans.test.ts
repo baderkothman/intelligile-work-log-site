@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EXAMPLE_WORKSPACE, type PlanItem } from '../model';
 import { validateWorkspace } from './validation';
-import { carryOver, isOverdue, nextPeriod, planProgress, previousPeriod, sortPlan } from './plans';
+import { carryOver, deckStatus, isOverdue, nextPeriod, planProgress, planToActions, planToPriorities, previousPeriod, sortPlan } from './plans';
 
 const item = (id: string, patch: Partial<PlanItem> = {}): PlanItem => ({ id, action: id, projectId: '', dueDate: '', priority: 'Medium', status: 'Not started', notes: '', ...patch });
 
@@ -45,5 +45,21 @@ describe('workspace compatibility', () => {
   });
   it('rejects a malformed plan item', () => {
     expect(() => validateWorkspace({ ...structuredClone(EXAMPLE_WORKSPACE), plans: { weekly: { '2026-11-23': [{ id: 'x', action: '' }] }, monthly: {} } })).toThrow();
+  });
+});
+
+describe('plans in the reports', () => {
+  const name = (id: string) => (id === 'p1' ? 'Client A' : '');
+  const items = [item('Ship', { projectId: 'p1', dueDate: '2026-11-20', priority: 'High', status: 'In progress', notes: 'Waiting' }), item('Done thing', { status: 'Done' })];
+  it('marks overdue open items as Delayed, the deck\'s word', () => {
+    expect(deckStatus(items[0], '2026-11-24')).toBe('Delayed');
+    expect(deckStatus(items[1], '2026-11-24')).toBe('Done');
+  });
+  it('turns a week plan into review rows (all items, with status) and next-week rows (open items, with priority)', () => {
+    expect(planToActions(items, name, '2026-11-24', 'review').map(row => [row.action, row.project, row.dueDate, row.status, row.comment])).toEqual([['Ship', 'Client A', 'Nov 20', 'Delayed', 'Waiting'], ['Done thing', '', '', 'Done', '']]);
+    expect(planToActions(items, name, '2026-11-24', 'next').map(row => [row.action, row.priority])).toEqual([['Ship', 'High']]);
+  });
+  it("turns a month plan's open items into Focus for next month rows", () => {
+    expect(planToPriorities(items, name)).toEqual([{ id: 'plan-Ship', project: 'Client A', priority: 'Ship', targetDate: 'Nov 20', estimatedHours: '' }]);
   });
 });

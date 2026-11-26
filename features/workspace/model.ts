@@ -19,11 +19,26 @@ export const LogSchema = z.object({
 const ReportId = z.string().min(1).max(120);
 export const ReportProfileSchema = z.object({ employeeName: z.string().max(120), role: z.string().max(120), reportsTo: z.string().max(120), facilitator: z.string().max(120), preparedFor: z.string().max(120), weeklyStatus: z.string().max(40), monthlyStatus: z.string().max(40) });
 export const ReportActionSchema = z.object({ id: ReportId, action: z.string().max(300), project: z.string().max(120), dueDate: z.string().max(80), status: z.string().max(60), comment: z.string().max(300), priority: z.string().max(40), owner: z.string().max(120) });
-export const ReportAttendanceSchema = z.object({ id: ReportId, name: z.string().max(120), attendedDays: z.number().int().min(0).max(6), comment: z.string().max(300) });
+export const STANDUP_DAYS = 6;
+export const STANDUP_STATUSES = ['Present', 'Absent', 'Excused'] as const;
+const PersonalAttendanceSchema = z.object({
+  attendedDays: z.number().int().min(0).max(STANDUP_DAYS),
+  comment: z.string().max(300),
+  // Older weekly reports store only the total. A blank day has no recorded status.
+  days: z.array(z.union([z.enum(STANDUP_STATUSES), z.literal('')])).length(STANDUP_DAYS).optional()
+});
+const ReportAttendanceSchema = PersonalAttendanceSchema.extend({ id: ReportId, name: z.string().max(120) });
 export const ReportHighlightSchema = z.object({ id: ReportId, code: z.string().max(80), highlight: z.string().max(300), owner: z.string().max(120) });
 export const ReportChallengeSchema = z.object({ id: ReportId, challenge: z.string().max(300), project: z.string().max(120), impact: z.string().max(300), support: z.string().max(300), byWhen: z.string().max(80) });
 export const ReportPrioritySchema = z.object({ id: ReportId, project: z.string().max(120), priority: z.string().max(300), targetDate: z.string().max(80), estimatedHours: z.string().max(30) });
-export const WeeklyReportSchema = z.object({ actions: z.array(ReportActionSchema).max(8), attendance: z.array(ReportAttendanceSchema).max(8), highlights: z.array(ReportHighlightSchema).max(8), challenges: z.array(ReportChallengeSchema).max(6), nextActions: z.array(ReportActionSchema).max(10) });
+export const WeeklyReportSchema = z.object({
+  actions: z.array(ReportActionSchema).max(8),
+  attendance: z.array(ReportAttendanceSchema).max(8), // Legacy records kept for backup compatibility.
+  personalAttendance: PersonalAttendanceSchema.nullable().optional(),
+  highlights: z.array(ReportHighlightSchema).max(8),
+  challenges: z.array(ReportChallengeSchema).max(6),
+  nextActions: z.array(ReportActionSchema).max(10)
+});
 export const MonthlyReportSchema = z.object({ challenges: z.array(ReportChallengeSchema).max(3), priorities: z.array(ReportPrioritySchema).max(4) });
 export const ReportsSchema = z.object({ profile: ReportProfileSchema, weekly: z.record(z.string(), WeeklyReportSchema), monthly: z.record(z.string(), MonthlyReportSchema) });
 export const DEFAULT_REPORTS: z.infer<typeof ReportsSchema> = { profile: { employeeName: 'Omar', role: 'Intern', reportsTo: 'Fadila Al Yassin', facilitator: '', preparedFor: 'Intelligile', weeklyStatus: 'Final', monthlyStatus: 'Final' }, weekly: {}, monthly: {} };
@@ -48,7 +63,7 @@ export type Workspace = z.infer<typeof WorkspaceSchema>;
 export type ProjectType = Project['type'];
 export type ReportProfile = z.infer<typeof ReportProfileSchema>;
 export type ReportAction = z.infer<typeof ReportActionSchema>;
-export type ReportAttendance = z.infer<typeof ReportAttendanceSchema>;
+export type PersonalAttendance = z.infer<typeof PersonalAttendanceSchema>;
 export type ReportHighlight = z.infer<typeof ReportHighlightSchema>;
 export type ReportChallenge = z.infer<typeof ReportChallengeSchema>;
 export type ReportPriority = z.infer<typeof ReportPrioritySchema>;

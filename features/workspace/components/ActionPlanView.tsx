@@ -11,9 +11,14 @@ import RedoRoundedIcon from '@mui/icons-material/RedoRounded';
 import { PLAN_LIMIT, PLAN_PRIORITIES, PLAN_STATUSES, type PlanItem, type PlanPriority, type PlanStatus, type Project } from '../model';
 import { addDays, fmtDate, longMonth, monday, today } from '../lib/date';
 import { carryOver, isOverdue, nextPeriod, planProgress, previousPeriod, sortPlan } from '../lib/plans';
+import { filterPlan } from '../lib/workFilters';
+import { FilterValue, useWorkFilters, WorkFilterBar } from './WorkFilters';
 import { IsoDatePicker } from './IsoDatePicker';
 import { PeriodStepper } from './PeriodStepper';
 import { StatusChip } from './StatusChip';
+import Link from 'next/link';
+import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
+import { hrefFor } from '../routes';
 import { EmptyState, PageHeading, Panel } from './ui';
 import ChecklistRoundedIcon from '@mui/icons-material/ChecklistRounded';
 
@@ -21,7 +26,7 @@ type Kind = 'week' | 'month';
 type Notify = (message: string, options?: { error?: boolean; undo?: () => void }) => void;
 type Props = {
   kind: Kind; period: string; setPeriod: (value: string) => void; onSwitchKind: (kind: Kind) => void;
-  items: PlanItem[]; previousItems: PlanItem[]; projects: Project[]; projectName: (id: string) => string;
+  items: PlanItem[]; previousItems: PlanItem[]; projects: Project[]; projectName: (id: string) => string; projectType: (id: string) => string;
   onSave: (items: PlanItem[]) => void; notify: Notify;
   /** Applies an undo to the latest saved plan (not a stale copy), so later edits survive it. */
   onUndo: (change: (current: PlanItem[]) => PlanItem[]) => void;
@@ -32,11 +37,14 @@ const PRIORITY_SX: Record<PlanPriority, object> = { High: { color: 'var(--wl-chi
 const currentPeriod = (kind: Kind) => (kind === 'week' ? monday(today()) : today().slice(0, 7));
 const periodLabel = (kind: Kind, period: string) => (kind === 'week' ? `${fmtDate(period, { month: 'short', day: 'numeric' })} – ${fmtDate(addDays(period, 6), { month: 'short', day: 'numeric', year: 'numeric' })}` : longMonth(period));
 
-export function ActionPlanView({ kind, period, setPeriod, onSwitchKind, items, previousItems, projects, projectName, onSave, notify, onUndo }: Props) {
+export function ActionPlanView({ kind, period, setPeriod, onSwitchKind, items, previousItems, projects, projectName, projectType, onSave, notify, onUndo }: Props) {
   const [editing, setEditing] = useState<PlanItem | null>(null);
-  const sorted = useMemo(() => sortPlan(items), [items]);
-  const progress = planProgress(items, today());
-  const carry = useMemo(() => carryOver(previousItems, items, makeId), [previousItems, items]);
+  const filters = useWorkFilters()?.filters ?? {};
+  const visibleItems = filterPlan(items, filters, projectType);
+  const sorted = sortPlan(visibleItems);
+  const progress = planProgress(visibleItems, today());
+  const unfinished = useMemo(() => carryOver(previousItems, items, makeId), [previousItems, items]);
+  const carry = filterPlan(unfinished, filters, projectType);
   const unit = kind === 'week' ? 'week' : 'month';
   const save = (next: PlanItem[]) => { try { onSave(next); return true; } catch (error) { notify(error instanceof Error ? error.message : 'Could not save the plan.', { error: true }); return false; } };
   const patch = (id: string, change: Partial<PlanItem>) => save(items.map(item => (item.id === id ? { ...item, ...change } : item)));
@@ -48,7 +56,8 @@ export function ActionPlanView({ kind, period, setPeriod, onSwitchKind, items, p
   const carryForward = () => { const room = PLAN_LIMIT - items.length; const moved = carry.slice(0, room); if (moved.length && save([...items, ...moved])) notify(`Carried over ${moved.length} unfinished action${moved.length === 1 ? '' : 's'}.`, { undo: () => { const ids = new Set(moved.map(entry => entry.id)); onUndo(current => current.filter(entry => !ids.has(entry.id))); } }); };
 
   return <>
-    <PageHeading title={kind === 'week' ? 'Week action plan' : 'Month action plan'} subtitle={`${periodLabel(kind, period)} · what you plan to get done, tracked to finished.`} />
+    <PageHeading title={kind === 'week' ? 'Week action plan' : 'Month action plan'} subtitle={`${periodLabel(kind, period)} · what you plan to get done, tracked to finished.`} action={<Button className="no-print" variant="outlined" component={Link} href={hrefFor(kind === 'week' ? 'weekly' : 'monthly', period)} endIcon={<ArrowForwardRoundedIcon />}>{kind === 'week' ? 'Weekly report' : 'Monthly report'}</Button>} />
+    <Typography variant="body2" color="text.secondary" sx={{ mt: -1.5, mb: 2.5 }}>{kind === 'week' ? 'Feeds the weekly meeting deck: reviewed on slide 2 of this week\'s deck, and listed as next week\'s actions (slide 8) in last week\'s.' : 'Feeds the monthly Word report: shown on this month\'s report, and as "Focus for next month" in last month\'s.'}</Typography>
 
     <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" spacing={1.5} sx={{ mb: 2.5 }}>
       <Tabs className="no-print" value={kind} onChange={(_, value: Kind) => onSwitchKind(value)}><Tab value="week" label="Week" /><Tab value="month" label="Month" /></Tabs>
@@ -57,9 +66,10 @@ export function ActionPlanView({ kind, period, setPeriod, onSwitchKind, items, p
       </PeriodStepper>
     </Stack>
 
-    {(items.length > 0 || carry.length > 0) && <Panel sx={{ mb: 2.5, p: 2.5 }}>
+    <WorkFilterBar projectsOnly />
+    {(visibleItems.length > 0 || carry.length > 0) && <Panel sx={{ mb: 2.5, p: 2.5 }}>
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems={{ sm: 'center' }}>
-        {items.length > 0 ? <><Box flex={1} minWidth={0}>
+        {visibleItems.length > 0 ? <><Box flex={1} minWidth={0}>
           <Stack direction="row" justifyContent="space-between" sx={{ mb: .75 }}><Typography variant="body2" fontWeight={700}>{progress.done} of {progress.total} done</Typography><Typography variant="body2" color="text.secondary">{progress.percent}%</Typography></Stack>
           <LinearProgress variant="determinate" value={progress.percent} aria-label={`${progress.percent}% of planned actions done`} sx={{ height: 8, borderRadius: 99, '& .MuiLinearProgress-bar': { bgcolor: 'success.main', borderRadius: 99 } }} />
         </Box>
@@ -80,7 +90,7 @@ export function ActionPlanView({ kind, period, setPeriod, onSwitchKind, items, p
             <Typography variant="body2" fontWeight={700} sx={{ ...(done ? { textDecoration: 'line-through', color: 'text.secondary' } : {}), overflowWrap: 'anywhere' }}>{item.action}</Typography>
             <Stack direction="row" spacing={1.25} alignItems="center" flexWrap="wrap" useFlexGap sx={{ mt: .5 }}>
               <Box component="span" sx={{ px: .75, py: .1, border: 1, borderRadius: 1, typography: 'caption', fontWeight: 700, ...PRIORITY_SX[item.priority] }}>{item.priority}</Box>
-              {item.projectId && <Typography variant="caption" color="text.secondary">{projectName(item.projectId)}</Typography>}
+              {item.projectId && <FilterValue facet="project" value={item.projectId}><Typography variant="caption" color="text.secondary">{projectName(item.projectId)}</Typography></FilterValue>}
               {item.dueDate && <Stack direction="row" spacing={.5} alignItems="center" sx={{ color: overdue ? 'var(--wl-chip-hold-fg)' : 'text.secondary' }}>{overdue && <ReportProblemRoundedIcon sx={{ fontSize: 14 }} />}<Typography variant="caption" fontWeight={overdue ? 700 : 400}>{overdue ? 'Overdue · ' : 'Due '}{fmtDate(item.dueDate, { weekday: 'short', month: 'short', day: 'numeric' })}</Typography></Stack>}
             </Stack>
             {item.notes && <Typography variant="caption" color="text.secondary" component="p" sx={{ mt: .5, overflowWrap: 'anywhere' }}>{item.notes}</Typography>}
@@ -91,7 +101,7 @@ export function ActionPlanView({ kind, period, setPeriod, onSwitchKind, items, p
             <Tooltip title="Remove"><IconButton size="small" color="error" aria-label={`Remove "${item.action}"`} onClick={() => remove(item)}><DeleteOutlineRoundedIcon fontSize="small" /></IconButton></Tooltip>
           </Stack>
         </Box>; })}
-      </Box> : <EmptyState sx={{ borderTop: 1, borderColor: 'divider' }} icon={ChecklistRoundedIcon} title={`Nothing planned for this ${unit} yet`} description={`Add the actions you intend to finish${carry.length ? `, or carry over the ${carry.length} unfinished from last ${unit}` : ''}.`} />}
+      </Box> : <EmptyState sx={{ borderTop: 1, borderColor: 'divider' }} icon={ChecklistRoundedIcon} title={items.length ? 'No actions match your filters' : `Nothing planned for this ${unit} yet`} description={items.length ? 'Clear the filters to see the full plan.' : `Add the actions you intend to finish${carry.length ? `, or carry over the ${carry.length} unfinished from last ${unit}` : ''}.`} />}
     </Panel>
     {editing && <EditActionDialog item={editing} projects={projects} onClose={() => setEditing(null)} onSave={change => { if (patch(editing.id, change)) setEditing(null); }} />}
   </>;
@@ -106,9 +116,10 @@ function PrioritySelect({ value, onChange, fullWidth }: { value: PlanPriority; o
 
 function AddActionForm({ projects, onAdd, disabled }: { projects: Project[]; onAdd: (item: Omit<PlanItem, 'id'>) => boolean; disabled: boolean }) {
   const [action, setAction] = useState(''); const [projectId, setProjectId] = useState(''); const [dueDate, setDueDate] = useState(''); const [priority, setPriority] = useState<PlanPriority>('Medium');
+  // Add stays disabled until an action is typed (Enter on an empty field does nothing either).
   const submit = (event: FormEvent) => { event.preventDefault(); const text = action.trim(); if (!text) return; if (onAdd({ action: text, projectId, dueDate, priority, status: 'Not started', notes: '' })) { setAction(''); setDueDate(''); } };
   return <Stack className="no-print" component="form" onSubmit={submit} direction={{ xs: 'column', lg: 'row' }} spacing={1.25} sx={{ p: 2 }}>
-    <TextField size="small" fullWidth label="Add an action" placeholder="What will you get done?" value={action} onChange={event => setAction(event.target.value)} disabled={disabled} slotProps={{ htmlInput: { maxLength: 300 } }} />
+    <TextField id="add-action" size="small" fullWidth label="Add an action" placeholder="What will you get done?" value={action} onChange={event => setAction(event.target.value)} disabled={disabled} slotProps={{ htmlInput: { maxLength: 300 } }} />
     <Stack direction="row" spacing={1.25} flexWrap={{ xs: 'wrap', lg: 'nowrap' }} useFlexGap sx={{ flexShrink: 0 }}>
       <ProjectSelect projects={projects} value={projectId} onChange={setProjectId} />
       <IsoDatePicker label="Due" value={dueDate} onChange={setDueDate} clearable width={170} />

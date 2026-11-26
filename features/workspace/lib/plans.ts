@@ -1,5 +1,5 @@
-import type { PlanItem } from '../model';
-import { addDays } from './date';
+import type { MonthlyReport, PlanItem, WeeklyReport } from '../model';
+import { addDays, fmtDate } from './date';
 
 const PRIORITY_ORDER = { High: 0, Medium: 1, Low: 2 } as const;
 
@@ -36,4 +36,32 @@ export function nextPeriod(kind: 'week' | 'month', period: string): string {
 export function carryOver(previous: readonly PlanItem[], current: readonly PlanItem[], makeId: () => string): PlanItem[] {
   const existing = new Set(current.map(item => item.action.trim().toLowerCase()));
   return previous.filter(item => item.status !== 'Done' && !existing.has(item.action.trim().toLowerCase())).map(item => ({ ...item, id: makeId(), dueDate: '' }));
+}
+
+// ---- Plans in the reports ----
+// A week's plan is reviewed in that week's meeting (deck slide 2) and is "next week's actions" in the week before
+// (slide 8). A month's plan is the "Focus for next month" of the month before. Report inputs typed by hand win.
+
+type ReportAction = WeeklyReport['actions'][number];
+type ReportPriority = MonthlyReport['priorities'][number];
+const shortDate = (iso: string) => (iso ? fmtDate(iso, { day: 'numeric', month: 'short' }) : '');
+
+/** A plan item's status in the meeting deck's words (Done · In progress · Delayed · Cancelled). */
+export function deckStatus(item: PlanItem, today: string) {
+  if (item.status === 'Done') return 'Done';
+  if (isOverdue(item, today)) return 'Delayed';
+  return item.status;
+}
+
+/** Plan items as report action rows: `review` carries each status, `next` only open items with their priority. */
+export function planToActions(items: readonly PlanItem[], projectName: (id: string) => string, today: string, use: 'review' | 'next'): ReportAction[] {
+  return sortPlan(items).filter(item => use === 'review' || item.status !== 'Done').map(item => ({
+    id: `plan-${item.id}`, action: item.action, project: item.projectId ? projectName(item.projectId) : '', dueDate: shortDate(item.dueDate),
+    status: use === 'review' ? deckStatus(item, today) : '', priority: use === 'next' ? item.priority : '', comment: item.notes, owner: ''
+  }));
+}
+
+/** Open plan items as the monthly report's "Focus for next month" rows. */
+export function planToPriorities(items: readonly PlanItem[], projectName: (id: string) => string): ReportPriority[] {
+  return sortPlan(items).filter(item => item.status !== 'Done').map(item => ({ id: `plan-${item.id}`, project: item.projectId ? projectName(item.projectId) : '', priority: item.action, targetDate: shortDate(item.dueDate), estimatedHours: '' }));
 }

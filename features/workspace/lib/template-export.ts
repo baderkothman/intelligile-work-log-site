@@ -1,6 +1,8 @@
 import JSZip from 'jszip';
-import type { MonthlyReport, PlanItem, Project, ReportProfile, WeeklyReport, WorkLog, Workspace } from '../model';
+import { STANDUP_DAYS, type MonthlyReport, type ReportProfile, type WeeklyReport, type WorkLog, type Workspace } from '../model';
+import { planToActions, planToPriorities } from './plans';
 import { addDays, fmtDate, formatNumber, longMonth, monday, monthMondays, parseLocal, reportMonth } from './date';
+import { attendanceCount, blankStandupDays, getPersonalAttendance } from './reports';
 
 type ProjectName = (id: string) => string;
 type ProjectType = (id: string) => string;
@@ -8,10 +10,6 @@ type ProjectType = (id: string) => string;
 const xml = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 const escRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const textNode = (tag: 'w' | 'a', value: string) => new RegExp(`(<${tag}:t\\b[^>]*>)[\\s\\S]*?(</${tag}:t>)`, 'g');
-
-function replaceText(source: string, tag: 'w' | 'a', from: string, to: string) {
-  return source.replace(new RegExp(`(<${tag}:t\\b[^>]*>)([\\s\\S]*?)${escRegExp(from)}([\\s\\S]*?)(</${tag}:t>)`, 'g'), (_match, open, before, after, close) => `${open}${before}${xml(to)}${after}${close}`);
-}
 
 function setTextInCell(cell: string, tag: 'w' | 'a', value: string) {
   let replaced = false;
@@ -26,9 +24,6 @@ function setTextInCell(cell: string, tag: 'w' | 'a', value: string) {
   const paragraphClose = tag === 'w' ? '</w:p>' : '</a:p>';
   return next.replace(paragraphClose, `${paragraph}${xml(value)}${close}${paragraphClose}`);
 }
-
-
-
 
 function patchTable(source: string, tableIndex: number, tag: 'w' | 'a', patchRows: (rows: string[]) => string[]) {
   const tableName = tag === 'w' ? 'w:tbl' : 'a:tbl';
@@ -45,12 +40,6 @@ function patchTable(source: string, tableIndex: number, tag: 'w' | 'a', patchRow
   });
 }
 
-function replaceRowCells(row: string, tag: 'w' | 'a', values: string[]) {
-  const cellName = tag === 'w' ? 'w:tc' : 'a:tc';
-  const cellPattern = new RegExp('<' + cellName + '\\b[\\s\\S]*?</' + cellName + '>', 'g');
-  let cellIndex = 0;
-  return row.replace(cellPattern, cell => setTextInCell(cell, tag, values[cellIndex++] ?? ''));
-}
 
 function totalHours(logs: WorkLog[]) { return logs.reduce((sum, log) => sum + log.hours, 0); }
 function hoursFor(logs: WorkLog[], test: (log: WorkLog) => boolean) { return totalHours(logs.filter(test)); }
@@ -64,61 +53,103 @@ function fallbackChallenges(report: MonthlyReport | WeeklyReport, logs: WorkLog[
   return logs.filter(log => log.notes.trim()).slice(0, 3).map((log, index) => ({ id: `derived-${index}`, challenge: log.notes, project: projectName(log.projectId), impact: log.task, support: '', byWhen: '' }));
 }
 
-function patchMonthlyXml(source: string, workspace: Workspace, month: string, report: MonthlyReport, profile: ReportProfile, projectName: ProjectName, projectType: ProjectType) {
+// ---- Monthly progress report (public/templates/monthly-report-template.docx, the "Clean" Intelligile report) ----
+// Fields are blank: the title and version lines are underscores, table cells are empty (many keep an empty, styled run
+// so filled text takes the template's formatting). Table rows are fixed, so data maps onto known row positions.
+
+/** Sets a Word table cell's text, keeping its formatting; a cell with no run gets one styled like its paragraph mark. */
+function setWordCell(cell: string, value: string) {
+  if (/<w:t\b/.test(cell)) return setTextInCell(cell, 'w', value);
+  const markProps = cell.match(/<w:pPr>[\s\S]*?(<w:rPr>[\s\S]*?<\/w:rPr>)[\s\S]*?<\/w:pPr>/)?.[1] ?? '';
+  return cell.replace('</w:p>', `<w:r>${markProps}<w:t xml:space="preserve">${xml(value)}</w:t></w:r></w:p>`);
+}
+
+/** Fills rows of one table by row index; `undefined` cells keep the template's text (labels, row numbers). */
+function fillWordTable(source: string, tableIndex: number, rowsByIndex: Record<number, (string | undefined)[]>) {
+  return patchTable(source, tableIndex, 'w', rows => rows.map((row, index) => {
+    const values = rowsByIndex[index];
+    if (!values) return row;
+    let cellIndex = 0;
+    return row.replace(/<w:tc\b[\s\S]*?<\/w:tc>/g, cell => { const value = values[cellIndex++]; return value === undefined ? cell : setWordCell(cell, value); });
+  }));
+}
+
+/** Replaces a paragraph's whole text (it may be split over several runs) where it currently reads `current`. */
+function setWordParagraph(source: string, current: string, value: string) {
+  return source.replace(/<w:p\b(?:(?!<w:p\b)[\s\S])*?<\/w:p>/g, paragraph => {
+    const text = [...paragraph.matchAll(/<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>/g)].map(match => match[1]).join('');
+    if (text !== xml(current)) return paragraph;
+    let first = true;
+    return paragraph.replace(/(<w:t(?:\s[^>]*)?>)[^<]*(<\/w:t>)/g, (_match, open, close) => { if (!first) return `${open}${close}`; first = false; return `<w:t xml:space="preserve">${xml(value)}${close}`; });
+  });
+}
+
+const percent = (part: number, whole: number) => (whole ? `${Math.round(part / whole * 1000) / 10}%` : '');
+
+/** Everything the monthly report shows, computed once (exported for tests). */
+export function monthlyReportData(workspace: Workspace, month: string, report: MonthlyReport, profile: ReportProfile, projectName: ProjectName, projectType: ProjectType, today: string) {
   const logs = workspace.logs.filter(log => reportMonth(log.date) === month);
-  const internal = hoursFor(logs, log => projectType(log.projectId) === 'Internal');
-  const external = hoursFor(logs, log => projectType(log.projectId) === 'External');
-  const admin = hoursFor(logs, log => projectType(log.projectId) === 'Admin');
+  const weeks = monthMondays(month).slice(0, 5);
   const total = totalHours(logs);
-  const weeks = monthMondays(month);
-  const achievements = [...logs].sort((a, b) => Number(Boolean(b.output)) - Number(Boolean(a.output)) || b.hours - a.hours).slice(0, 6);
-  const challenges = fallbackChallenges(report, logs, projectName);
+  const byType = (type: string) => hoursFor(logs, log => projectType(log.projectId) === type);
+  const weekCells = (test: (log: WorkLog) => boolean) => Array.from({ length: 5 }, (_, index) => (weeks[index] ? formatNumber(hoursFor(logs, log => test(log) && monday(log.date) === weeks[index])) : ''));
   const period = weeks.length ? `${fmtDate(weeks[0], { day: 'numeric', month: 'short' })} – ${fmtDate(addDays(weeks[weeks.length - 1], 6), { day: 'numeric', month: 'short', year: 'numeric' })}` : longMonth(month);
-  let next = source;
-  next = replaceText(next, 'w', '[Month YYYY]', longMonth(month));
-  next = replaceText(next, 'w', '[Employee Name]', profile.employeeName || '');
-  next = replaceText(next, 'w', 'Draft / Final', profile.monthlyStatus || 'Final');
-  next = replaceText(next, 'w', '[October 2026]', `[${longMonth(month)}]`);
-  next = replaceText(next, 'w', '[DD Mon – DD Mon YYYY]', `[${period}]`);
-  next = replaceText(next, 'w', '[5 Thursday 2026]', `[${fmtDate(new Date().toISOString().slice(0, 10), { day: 'numeric', weekday: 'long', year: 'numeric' })}]`);
-  next = patchTable(next, 0, 'w', rows => rows.map((row, index) => {
-    if (index === 0) return replaceRowCells(row, 'w', ['Employee name', profile.employeeName || '', 'Reporting month', `[${longMonth(month)}]`]);
-    if (index === 1) return replaceRowCells(row, 'w', ['Position / role', profile.role || '', 'Reporting period', `[${period}]`]);
-    if (index === 2) return replaceRowCells(row, 'w', ['Reports to', profile.reportsTo || '', 'Submission date', `[${fmtDate(new Date().toISOString().slice(0, 10), { day: 'numeric', weekday: 'long', year: 'numeric' })}]`]);
-    return row;
-  }));
-  next = patchTable(next, 1, 'w', rows => rows.map((row, index) => index === 0 ? replaceRowCells(row, 'w', [`${formatNumber(total)}h`, `${formatNumber(internal)}h (${total ? Math.round(internal / total * 100) : 0}%)`, `${formatNumber(external)}h (${total ? Math.round(external / total * 100) : 0}%)`, String(logs.filter(log => log.output.trim()).length), `${profile.employeeName ? '—' : ''}`]) : row));
-  next = patchTable(next, 2, 'w', rows => rows.map((row, index) => {
-    if (index === 0) return row;
-    const item = achievements[index - 1];
-    return replaceRowCells(row, 'w', item ? [String(index), projectName(item.projectId), item.output || item.task, item.task, item.status, formatNumber(item.hours)] : [String(index), '', '', '', '', '']);
-  }));
-  const projects = workspace.projects.map(project => ({ project, logs: logs.filter(log => log.projectId === project.id), total: hoursFor(logs, log => log.projectId === project.id) })).filter(item => item.total > 0).sort((a, b) => b.total - a.total);
-  const rowsByType = (type: string, max: number) => projects.filter(item => item.project.type === type).slice(0, max);
-  const allocationRow = (item: { project: Project; logs: WorkLog[]; total: number } | undefined) => item ? [item.project.name, ...weeks.slice(0, 5).map(week => formatNumber(hoursFor(item.logs, log => monday(log.date) === week))), ...Array.from({ length: Math.max(0, 5 - weeks.length) }, () => ''), formatNumber(item.total), `${total ? Math.round(item.total / total * 1000) / 10 : 0}%`] : ['', '', '', '', '', '', '', ''];
-  next = patchTable(next, 3, 'w', rows => rows.map((row, index) => {
-    if (index >= 2 && index <= 8) return replaceRowCells(row, 'w', allocationRow(rowsByType('Internal', 7)[index - 2]));
-    if (index === 9) return replaceRowCells(row, 'w', ['Subtotal – Internal', ...weeks.slice(0, 5).map(week => formatNumber(hoursFor(logs, log => projectType(log.projectId) === 'Internal' && monday(log.date) === week))), ...Array.from({ length: Math.max(0, 5 - weeks.length) }, () => ''), formatNumber(internal), `${total ? Math.round(internal / total * 1000) / 10 : 0}%`]);
-    if (index >= 11 && index <= 16) return replaceRowCells(row, 'w', allocationRow(rowsByType('External', 6)[index - 11]));
-    if (index === 18) return replaceRowCells(row, 'w', ['Subtotal – External', ...weeks.slice(0, 5).map(week => formatNumber(hoursFor(logs, log => projectType(log.projectId) === 'External' && monday(log.date) === week))), ...Array.from({ length: Math.max(0, 5 - weeks.length) }, () => ''), formatNumber(external), `${total ? Math.round(external / total * 1000) / 10 : 0}%`]);
-    if (index === 20) return replaceRowCells(row, 'w', ['Administrative & other', ...weeks.slice(0, 5).map(week => formatNumber(hoursFor(logs, log => projectType(log.projectId) === 'Admin' && monday(log.date) === week))), ...Array.from({ length: Math.max(0, 5 - weeks.length) }, () => ''), formatNumber(admin), `${total ? Math.round(admin / total * 1000) / 10 : 0}%`]);
-    if (index === 21) return replaceRowCells(row, 'w', ['TOTAL HOURS', ...weeks.slice(0, 5).map(week => formatNumber(hoursFor(logs, log => monday(log.date) === week))), ...Array.from({ length: Math.max(0, 5 - weeks.length) }, () => ''), formatNumber(total), '100%']);
-    return row;
-  }));
-  next = patchTable(next, 4, 'w', rows => rows.map((row, index) => {
-    if (index === 0) return row;
-    const item = challenges[index - 1];
-    return replaceRowCells(row, 'w', [String(index), item?.challenge ?? '', item?.project ? `${item.project}${item.impact ? `: ${item.impact}` : ''}` : '', item?.support ?? '']);
-  }));
-  next = patchTable(next, 5, 'w', rows => rows.map((row, index) => {
-    if (index === 0) return row;
-    const item = report.priorities[index - 1];
-    return replaceRowCells(row, 'w', item ? [item.project, item.priority, item.targetDate, item.estimatedHours] : ['', '', '', '']);
-  }));
+
+  // Standup attendance for the employee named on the report.
+  const myWeeks = weeks.flatMap(week => getPersonalAttendance(workspace.reports.weekly[week], profile.employeeName) ?? []);
+  const attendance = myWeeks.length ? `${myWeeks.reduce((sum, item) => sum + attendanceCount(item), 0)} / ${myWeeks.length * STANDUP_DAYS} days` : '—';
+
+  // 01: outputs first (largest first), then finished work.
+  const achievements = [...logs].filter(log => log.output.trim() || log.status === 'Done').sort((a, b) => Number(Boolean(b.output.trim())) - Number(Boolean(a.output.trim())) || b.hours - a.hours).slice(0, 6)
+    .map(log => [projectName(log.projectId), log.output || log.task, log.task, log.status, formatNumber(log.hours)]);
+
+  // 02: seven rows per type; extra projects fold into an "Other" row so no hours go missing.
+  const allocation = (type: 'Internal' | 'External') => {
+    const projects = workspace.projects.filter(project => project.type === type).map(project => ({ project, hours: hoursFor(logs, log => log.projectId === project.id) })).filter(item => item.hours > 0).sort((a, b) => b.hours - a.hours);
+    const shown = projects.length > 7 ? projects.slice(0, 6) : projects;
+    const rows = shown.map(({ project, hours }) => [project.name, ...weekCells(log => log.projectId === project.id), formatNumber(hours), percent(hours, total)]);
+    if (projects.length > 7) { const rest = projects.slice(6); const ids = new Set(rest.map(item => item.project.id)); const hours = rest.reduce((sum, item) => sum + item.hours, 0); rows.push([`Other ${type.toLowerCase()} (${rest.length})`, ...weekCells(log => ids.has(log.projectId)), formatNumber(hours), percent(hours, total)]); }
+    return rows;
+  };
+  const typeRow = (label: string | undefined, type: string) => [label, ...weekCells(log => projectType(log.projectId) === type), formatNumber(byType(type)), percent(byType(type), total)];
+
+  // 04: typed priorities win; otherwise next month's action plan (open items).
+  const nextMonth = weeks.length ? addDays(weeks[weeks.length - 1], 7).slice(0, 7) : month;
+  const priorities = (report.priorities.length ? report.priorities : planToPriorities(workspace.plans?.monthly[nextMonth] ?? [], projectName)).map(item => [item.project, item.priority, item.targetDate, item.estimatedHours]);
+
+  return {
+    titleLine: profile.employeeName ? `${longMonth(month)} — ${profile.employeeName}` : longMonth(month),
+    versionLine: `Prepared for ${profile.preparedFor || 'Intelligile'} | Version: 1.0 | Status: ${profile.monthlyStatus || 'Final'}`,
+    profileRows: [[profile.employeeName, longMonth(month)], [profile.role, period], [profile.reportsTo, fmtDate(today, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })]],
+    kpis: [`${formatNumber(total)}h`, `${formatNumber(byType('Internal'))}h (${percent(byType('Internal'), total) || '0%'})`, `${formatNumber(byType('External'))}h (${percent(byType('External'), total) || '0%'})`, String(logs.filter(log => log.output.trim()).length), attendance],
+    achievements,
+    internalRows: allocation('Internal'), externalRows: allocation('External'),
+    internalSubtotal: typeRow(undefined, 'Internal'), externalSubtotal: typeRow(undefined, 'External'), adminRow: typeRow(undefined, 'Admin'),
+    totalRow: [undefined, ...weekCells(() => true), formatNumber(total), total ? '100%' : ''],
+    challenges: fallbackChallenges(report, logs, projectName).slice(0, 3).map(item => [item.challenge, item.project ? `${item.project}${item.impact ? `: ${item.impact}` : ''}` : item.impact, item.support]),
+    priorities: priorities.slice(0, 4)
+  };
+}
+
+export type MonthlyReportData = ReturnType<typeof monthlyReportData>;
+
+/** Fills the monthly report's document.xml (exported for tests). */
+export function fillMonthlyDocument(source: string, data: MonthlyReportData) {
+  let next = setWordParagraph(source, '________________ — ________________', data.titleLine);
+  next = setWordParagraph(next, 'Prepared for Intelligile | Version: ______ | Status: ______', data.versionLine);
+  next = fillWordTable(next, 0, Object.fromEntries(data.profileRows.map(([left, right], index) => [index, [undefined, left, undefined, right]])));
+  next = fillWordTable(next, 1, { 0: data.kpis });
+  next = fillWordTable(next, 2, Object.fromEntries(data.achievements.map((row, index) => [index + 1, [undefined, ...row]])));
+  const allocation: Record<number, (string | undefined)[]> = { 9: data.internalSubtotal, 18: data.externalSubtotal, 20: data.adminRow, 21: data.totalRow };
+  data.internalRows.forEach((row, index) => { allocation[2 + index] = row; });
+  data.externalRows.forEach((row, index) => { allocation[11 + index] = row; });
+  next = fillWordTable(next, 3, allocation);
+  next = fillWordTable(next, 4, Object.fromEntries(data.challenges.map((row, index) => [index + 1, [undefined, ...row]])));
+  next = fillWordTable(next, 5, Object.fromEntries(data.priorities.map((row, index) => [index + 1, row])));
   return next;
 }
 
-
+// ---- Chart parts of the weekly deck: the cached series in chartN.xml and the embedded workbook behind it ----
 function patchChartCache(source: string, labels: string[], values: number[]) {
   const count = labels.length;
   const categoryRange = `Sheet1!$A$2:$A$${count + 1}`;
@@ -132,7 +163,7 @@ function patchChartCache(source: string, labels: string[], values: number[]) {
   return next;
 }
 
-function patchEmbeddedWorkbook(source: string, labels: string[], values: number[]) {
+function patchEmbeddedWorkbook(labels: string[], values: number[]) {
   const shared = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="${labels.length + 1}" uniqueCount="${labels.length + 1}"><si><t>Hours</t></si>${labels.map(label => `<si><t>${xml(label)}</t></si>`).join('')}</sst>`;
   const rows = [`<row r="1"><c r="B1" t="s"><v>0</v></c></row>`, ...labels.map((label, index) => `<row r="${index + 2}"><c r="A${index + 2}" s="1" t="s"><v>${index + 1}</v></c><c r="B${index + 2}" s="1"><v>${Number.isFinite(values[index]) ? values[index] : 0}</v></c></row>`)].join('');
   const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><dimension ref="A1:B${labels.length + 1}"/><sheetViews><sheetView tabSelected="1" workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="15"/><sheetData>${rows}</sheetData><pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/></worksheet>`;
@@ -176,14 +207,6 @@ function fillPptTable(source: string, rowsToFill: string[][], numbered: boolean)
   }));
 }
 
-const shortDate = (iso: string) => (iso ? fmtDate(iso, { day: 'numeric', month: 'short' }) : '');
-
-/** A plan item's status in the deck's vocabulary (Done · In progress · Delayed · Cancelled), keeping the app's own words otherwise. */
-function planStatus(item: PlanItem, today: string) {
-  if (item.status === 'Done') return 'Done';
-  if (item.dueDate && item.dueDate < today) return 'Delayed';
-  return item.status;
-}
 
 export type WeeklyDeckData = ReturnType<typeof weeklyDeckData>;
 
@@ -195,12 +218,8 @@ export function weeklyDeckData(workspace: Workspace, week: string, report: Weekl
   const plan = workspace.plans?.weekly[week] ?? [];
   const nextPlan = workspace.plans?.weekly[addDays(week, 7)] ?? [];
   // Report inputs win; otherwise the action plans fill the two action slides.
-  const actions = report.actions.length
-    ? report.actions.map(item => [item.action, item.project, item.dueDate, item.status, item.comment])
-    : plan.map(item => [item.action, item.projectId ? projectName(item.projectId) : '', shortDate(item.dueDate), planStatus(item, today), item.notes]);
-  const nextActions = report.nextActions.length
-    ? report.nextActions.map(item => [item.action, item.project, item.dueDate, item.priority])
-    : nextPlan.filter(item => item.status !== 'Done').map(item => [item.action, item.projectId ? projectName(item.projectId) : '', shortDate(item.dueDate), item.priority]);
+  const actions = (report.actions.length ? report.actions : planToActions(plan, projectName, today, 'review')).map(item => [item.action, item.project, item.dueDate, item.status, item.comment]);
+  const nextActions = (report.nextActions.length ? report.nextActions : planToActions(nextPlan, projectName, today, 'next')).map(item => [item.action, item.project, item.dueDate, item.priority]);
   const projects = workspace.projects
     .map(project => ({ project, logs: logs.filter(log => log.projectId === project.id) }))
     .sort((a, b) => totalHours(b.logs) - totalHours(a.logs));
@@ -213,8 +232,11 @@ export function weeklyDeckData(workspace: Workspace, week: string, report: Weekl
   const codeOf = (id: string) => workspace.projects.find(project => project.id === id)?.code ?? '';
   const highlights = (report.highlights.length ? report.highlights : logs.filter(log => log.output.trim()).slice(0, 8).map(log => ({ code: codeOf(log.projectId), highlight: codeOf(log.projectId) ? log.output : `${log.output} (${projectName(log.projectId)})`, owner: profile.employeeName }))).slice(0, 8);
   const challenges = fallbackChallenges(report, logs, projectName).slice(0, 6).map(item => [item.challenge, item.project, item.impact, item.support, item.byWhen]);
-  // Days are left blank: the app records how many stand-ups someone attended, not which ones.
-  const attendance = report.attendance.slice(0, 8).map(item => [item.name, '', '', '', '', '', '', `${item.attendedDays}/6`, item.comment]);
+  const personalAttendance = getPersonalAttendance(report, profile.employeeName);
+  const attendance = personalAttendance ? [[
+    profile.employeeName.trim() || 'Employee', ...(personalAttendance.days ?? blankStandupDays()),
+    `${attendanceCount(personalAttendance)}/${STANDUP_DAYS}`, personalAttendance.comment
+  ]] : [];
   const categories = workspace.categories.map(category => [category, hoursFor(logs, log => log.category === category)] as [string, number]);
   const withHours = projects.filter(item => item.logs.length).map(item => [item.project.name, totalHours(item.logs)] as [string, number]);
   // The doughnut has nine styled slices: the top eight projects, then everything else as "Other".
@@ -225,7 +247,7 @@ export function weeklyDeckData(workspace: Workspace, week: string, report: Weekl
     versionLine: `Version: 1.0  |  Status: ${profile.weeklyStatus || 'Final'}`,
     totalsLine: `Total time logged: ${formatNumber(total)} h   |   Internal: ${formatNumber(byType('Internal'))} h   ·   External: ${formatNumber(byType('External'))} h   ·   Admin: ${formatNumber(byType('Admin'))} h`,
     noHours: workspace.projects.filter(project => !logs.some(log => log.projectId === project.id)).map(project => project.name).join(', ') || 'None',
-    attendanceSummary: report.attendance.length ? `${report.attendance.reduce((sum, item) => sum + item.attendedDays, 0)} / ${report.attendance.length * 6}` : 'Not entered',
+    attendanceSummary: personalAttendance ? `${attendanceCount(personalAttendance)} / ${STANDUP_DAYS}` : 'Not entered',
     actions, nextActions, projectRows, highlights, challenges, attendance, categories, projectSlices
   };
 }
@@ -243,7 +265,13 @@ function patchWeeklySlide(source: string, slideIndex: number, data: WeeklyDeckDa
     next = setRunText(next, 'No hours logged this week:', `No hours logged this week: ${data.noHours}`);
     next = setRunText(next, 'Stand-up attendance (days out of 6):', `Stand-up attendance (days out of 6): ${data.attendanceSummary}`);
   }
-  if (slideIndex === 4) next = fillPptTable(next, data.attendance, true);
+  if (slideIndex === 4) {
+    next = setRunText(next, 'Stand-Up Meeting Attendance', 'Personal Standup Attendance');
+    next = setRunText(next, 'Team member', 'Employee');
+    next = setRunText(next, 'Mark ✓ attended  ·  ✗ absent for each stand-up day. Attended = number of days present out of 6.', 'Attended is the number of days marked Present.');
+    next = patchTable(next, 0, 'a', rows => rows.slice(0, 2));
+    next = fillPptTable(next, data.attendance, true);
+  }
   if (slideIndex === 5) next = fillPptTable(next, data.projectRows, false);
   if (slideIndex === 6) {
     // Each card is a code box (empty run), the highlight (empty run) and "Owner:", in that order.
@@ -261,9 +289,10 @@ export async function downloadMonthlyTemplateReport(workspace: Workspace, month:
   const response = await fetch('/templates/monthly-report-template.docx');
   if (!response.ok) throw new Error('Could not load the monthly report template.');
   const zip = await JSZip.loadAsync(await response.blob());
-  const source = await readZipFile(zip, 'word/document.xml');
-  zip.file('word/document.xml', patchMonthlyXml(source, workspace, month, report, profile, projectName, projectType));
-  download(await zip.generateAsync({ type: 'blob' }), `intelligile-monthly-report-${escapeFilename(month)}.docx`);
+  const data = monthlyReportData(workspace, month, report, profile, projectName, projectType, new Date().toISOString().slice(0, 10));
+  zip.file('word/document.xml', fillMonthlyDocument(await readZipFile(zip, 'word/document.xml'), data));
+  const bytes = await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
+  download(new Blob([bytes as BlobPart], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }), `intelligile-monthly-report-${escapeFilename(month)}.docx`);
 }
 
 export async function downloadWeeklyTemplateReport(workspace: Workspace, week: string, report: WeeklyReport, profile: ReportProfile, projectName: ProjectName, projectType: ProjectType) {
@@ -294,7 +323,7 @@ export async function fillWeeklyDeck(zip: JSZip, data: WeeklyDeckData): Promise<
     const workbook = zip.file(workbooks[index]);
     if (!workbook) continue;
     const workbookZip = await JSZip.loadAsync(await workbook.async('uint8array'));
-    const patched = patchEmbeddedWorkbook('', labels, numbers);
+    const patched = patchEmbeddedWorkbook(labels, numbers);
     workbookZip.file('xl/sharedStrings.xml', patched.shared);
     workbookZip.file('xl/worksheets/sheet1.xml', patched.sheet);
     zip.file(workbooks[index], await workbookZip.generateAsync({ type: 'uint8array' }));

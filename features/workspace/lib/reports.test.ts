@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MonthlyReportSchema, WeeklyReportSchema } from '../model';
-import { REPORT_LIMITS, cleanReportRows, newReportRow } from './reports';
+import { REPORT_LIMITS, cleanPersonalAttendance, cleanReportRows, newPersonalAttendance, newReportRow } from './reports';
 
 describe('cleanReportRows', () => {
   it('trims text and drops rows that were added but never filled in', () => {
@@ -9,12 +9,22 @@ describe('cleanReportRows', () => {
     expect(rest).toEqual([]);
     expect(only).toMatchObject({ action: 'Ship v2', status: 'Done' });
   });
-  it('keeps the row id and non-text values untouched', () => {
-    const row = { ...newReportRow.attendance(), name: ' Sara ', attendedDays: 5 };
-    expect(cleanReportRows([row])).toEqual([{ ...row, name: 'Sara' }]);
+});
+
+describe('cleanPersonalAttendance', () => {
+  it('clears an empty draft and retains explicitly recorded zero attendance', () => {
+    const draft = newPersonalAttendance();
+    expect(cleanPersonalAttendance(draft)).toBeNull();
+    draft.days![0] = 'Absent';
+    expect(cleanPersonalAttendance(draft)).toEqual(draft);
+    expect(cleanPersonalAttendance({ attendedDays: 0, comment: '' })).toEqual({ attendedDays: 0, comment: '' });
   });
-  it('drops a row whose only value is a number (no name to report it under)', () => {
-    expect(cleanReportRows([{ ...newReportRow.attendance(), attendedDays: 4 }])).toEqual([]);
+
+  it('counts only present days and trims the comment', () => {
+    const draft = { ...newPersonalAttendance(), comment: '  Client visit  ' };
+    draft.days![0] = 'Present';
+    draft.days![1] = 'Excused';
+    expect(cleanPersonalAttendance(draft)).toMatchObject({ attendedDays: 1, comment: 'Client visit' });
   });
 });
 
@@ -28,7 +38,7 @@ describe('newReportRow', () => {
 describe('REPORT_LIMITS', () => {
   const filled = <T,>(count: number, make: () => T) => Array.from({ length: count }, make);
   it('weekly limits are exactly what the schema accepts', () => {
-    const atLimit = { actions: filled(REPORT_LIMITS.actions, newReportRow.action), attendance: filled(REPORT_LIMITS.attendance, newReportRow.attendance), highlights: filled(REPORT_LIMITS.highlights, newReportRow.highlight), challenges: filled(REPORT_LIMITS.weeklyChallenges, newReportRow.challenge), nextActions: filled(REPORT_LIMITS.nextActions, newReportRow.action) };
+    const atLimit = { actions: filled(REPORT_LIMITS.actions, newReportRow.action), attendance: [], highlights: filled(REPORT_LIMITS.highlights, newReportRow.highlight), challenges: filled(REPORT_LIMITS.weeklyChallenges, newReportRow.challenge), nextActions: filled(REPORT_LIMITS.nextActions, newReportRow.action) };
     expect(WeeklyReportSchema.safeParse(atLimit).success).toBe(true);
     expect(WeeklyReportSchema.safeParse({ ...atLimit, actions: [...atLimit.actions, newReportRow.action()] }).success).toBe(false);
   });

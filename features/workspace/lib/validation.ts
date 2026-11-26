@@ -1,4 +1,5 @@
 import { EXAMPLE_WORKSPACE, WorkspaceSchema, type Workspace } from '../model';
+import { getPersonalAttendance } from './reports';
 
 export const cloneWorkspace = (value: Workspace): Workspace => structuredClone(value);
 
@@ -9,6 +10,14 @@ export function validateWorkspace(input: unknown): Workspace {
   if (new Set(result.data.projects.map(project => project.name.toLowerCase())).size !== result.data.projects.length) throw new Error('Workspace contains duplicate project names.');
   if (result.data.categories.length === 0 || result.data.statuses.length === 0) throw new Error('Workspace must contain at least one category and one status.');
   if (result.data.logs.some(log => !projectIds.has(log.projectId) || !result.data.categories.includes(log.category) || !result.data.statuses.includes(log.status) || !Number.isInteger(log.hours * 2))) throw new Error('Workspace contains an invalid work entry.');
+  // Once recovered, a personal record follows the workspace even if the report profile is renamed.
+  const { profile, weekly } = result.data.reports;
+  for (const report of Object.values(weekly)) {
+    if (report.personalAttendance === undefined) {
+      const attendance = getPersonalAttendance(report, profile.employeeName);
+      if (attendance) report.personalAttendance = attendance;
+    }
+  }
   return result.data;
 }
 

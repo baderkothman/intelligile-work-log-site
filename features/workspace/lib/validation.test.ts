@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EXAMPLE_WORKSPACE, type Workspace } from '../model';
+import { emptyWeeklyReport } from './reports';
 import { cloneWorkspace, safeWorkspace, validateWorkspace } from './validation';
 
 const base = () => cloneWorkspace(EXAMPLE_WORKSPACE);
@@ -31,6 +32,23 @@ describe('validateWorkspace', () => {
   });
   it('requires at least one category and one status', () => {
     expect(() => validateWorkspace({ ...base(), logs: [], categories: [] })).toThrow('at least one category');
+  });
+  it('carries over the profile owner’s legacy attendance and preserves an explicit clear', () => {
+    const old = base();
+    const week = '2026-11-02';
+    const attendance = [
+      { id: 'a1', name: ' omar ', attendedDays: 5, comment: '' },
+      { id: 'a2', name: 'Sara', attendedDays: 6, comment: '' }
+    ];
+    old.reports.weekly[week] = { ...emptyWeeklyReport(), attendance };
+
+    const migrated = validateWorkspace(old);
+    expect(migrated.reports.weekly[week].personalAttendance).toMatchObject({ attendedDays: 5, comment: '' });
+    expect(migrated.reports.weekly[week].attendance).toEqual(attendance);
+    migrated.reports.profile.employeeName = 'New profile name';
+    expect(validateWorkspace(migrated).reports.weekly[week].personalAttendance?.attendedDays).toBe(5);
+    old.reports.weekly[week].personalAttendance = null;
+    expect(validateWorkspace(old).reports.weekly[week].personalAttendance).toBeNull();
   });
 });
 

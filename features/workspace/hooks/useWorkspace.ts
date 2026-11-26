@@ -1,10 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { EXAMPLE_WORKSPACE, type MonthlyReport, type PlanItem, type Project, type ReportProfile, type WeeklyReport, type WorkLog, type Workspace } from '../model';
+import { EXAMPLE_WORKSPACE, type MonthlyReport, type PersonalAttendance, type PlanItem, type Project, type ReportProfile, type WeeklyReport, type WorkLog, type Workspace } from '../model';
 import { readWorkspace, writeWorkspace } from '../lib/storage';
 import { cloneWorkspace, validateWorkspace } from '../lib/validation';
 import { monday, today } from '../lib/date';
+import { emptyWeeklyReport } from '../lib/reports';
 
 // `undo` turns the notice into an undo toast for the action that produced it.
 type Notice = { message: string; error?: boolean; undo?: () => void } | null;
@@ -39,6 +40,10 @@ export function useWorkspace() {
   const deleteSetting = useCallback((kind: 'category' | 'status', index: number) => update(current => ({ ...current, ...(kind === 'category' ? { categories: current.categories.filter((_, itemIndex) => itemIndex !== index) } : { statuses: current.statuses.filter((_, itemIndex) => itemIndex !== index) }) })), [update]);
   const saveReportProfile = useCallback((profile: ReportProfile) => update(current => ({ ...current, reports: { ...current.reports, profile } })), [update]);
   const saveWeeklyReport = useCallback((week: string, report: WeeklyReport) => update(current => ({ ...current, reports: { ...current.reports, weekly: { ...current.reports.weekly, [week]: report } } })), [update]);
+  const saveAttendance = useCallback((week: string, personalAttendance: PersonalAttendance | null) => update(current => {
+    const report = current.reports.weekly[week] ?? emptyWeeklyReport();
+    return { ...current, reports: { ...current.reports, weekly: { ...current.reports.weekly, [week]: { ...report, personalAttendance } } } };
+  }), [update]);
   // Replaces one week's or month's action plan; an empty list removes the key so storage doesn't collect empty plans.
   const savePlan = useCallback((kind: 'weekly' | 'monthly', period: string, items: PlanItem[]) => update(current => { const plans = { ...current.plans, [kind]: { ...current.plans[kind] } }; if (items.length) plans[kind][period] = items; else delete plans[kind][period]; return { ...current, plans }; }), [update]);
   const saveMonthlyReport = useCallback((month: string, report: MonthlyReport) => update(current => ({ ...current, reports: { ...current.reports, monthly: { ...current.reports.monthly, [month]: report } } })), [update]);
@@ -48,5 +53,5 @@ export function useWorkspace() {
   const projectName = useCallback((id: string) => getProject(id)?.name ?? 'Unknown project', [getProject]);
   const projectType = useCallback((id: string) => getProject(id)?.type ?? 'Internal', [getProject]);
 
-  return { workspace, hydrated, notice, setNotice, update, addLog, editLog, setLogStatus, deleteLog, addProject, editProject, deleteProject, replaceWorkspace, clearExamples, reset, renameSetting, addSetting, deleteSetting, saveReportProfile, saveWeeklyReport, saveMonthlyReport, savePlan, getProject, projectName, projectType, currentDate: today(), currentWeek: monday(today()) };
+  return { workspace, hydrated, notice, setNotice, update, addLog, editLog, setLogStatus, deleteLog, addProject, editProject, deleteProject, replaceWorkspace, clearExamples, reset, renameSetting, addSetting, deleteSetting, saveReportProfile, saveWeeklyReport, saveMonthlyReport, saveAttendance, savePlan, getProject, projectName, projectType, currentDate: today(), currentWeek: monday(today()) };
 }

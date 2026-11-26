@@ -35,7 +35,10 @@ const theme = createTheme({
     MuiPaper: { styleOverrides: { root: { backgroundImage: 'none' } } },
     MuiTextField: { defaultProps: { size: 'small' } },
     MuiFormControl: { defaultProps: { size: 'small' } },
-    MuiTableCell: { styleOverrides: { head: ({ theme }) => ({ color: grey[700], fontSize: '0.6875rem', fontWeight: 600, letterSpacing: '.06em', textTransform: 'uppercase', ...theme.applyStyles('dark', { color: '#b3cccd' }) }), body: { fontSize: '0.8125rem' } } },
+    // Tables scroll sideways only when they truly don't fit; that scroll stays inside the table (no swipe-back, no page bounce).
+    MuiTableContainer: { styleOverrides: { root: { overscrollBehaviorX: 'contain' } } },
+    // Tighter horizontal padding (10px, 16px at the table's outer edges) so tables fit desktop widths without scrolling.
+    MuiTableCell: { styleOverrides: { sizeSmall: { paddingLeft: 10, paddingRight: 10, '&:first-of-type': { paddingLeft: 16 }, '&:last-of-type': { paddingRight: 16 } }, head: ({ theme }) => ({ color: grey[700], fontSize: '0.6875rem', fontWeight: 600, letterSpacing: '.06em', textTransform: 'uppercase', ...theme.applyStyles('dark', { color: '#b3cccd' }) }), body: { fontSize: '0.8125rem' } } },
     MuiTypography: { styleOverrides: { root: { '&.MuiTypography-body1': { fontWeight: '400 !important' }, '&.MuiTypography-body2': { fontWeight: '400 !important' }, '&.MuiTypography-caption': { fontWeight: '400 !important' }, '&.MuiTypography-overline': { fontWeight: '600 !important' }, '&.MuiTypography-h4': { fontWeight: '600 !important' }, '&.MuiTypography-h6': { fontWeight: '600 !important' } } } },
     MuiListItemText: { styleOverrides: { primary: { fontWeight: '500 !important' } } },
     MuiLinearProgress: { styleOverrides: { root: ({ theme }) => ({ backgroundColor: '#edf2ed', ...theme.applyStyles('dark', { backgroundColor: 'rgba(214,240,240,.14)' }) }) } }
@@ -85,9 +88,10 @@ const globalStyles = {
   // Scrolling stops at the edges: no rubber-band bounce past the top or end of the page, and an inner scroll area
   // (sidebar, menus, dialogs, pickers, lists) that reaches its end doesn't hand the scroll on to the page behind it.
   // Vertical only: horizontally scrolling tables still pass vertical wheel/swipe through to the page.
-  'html, body': { overscrollBehaviorY: 'none' },
+  'html, body': { overscrollBehaviorY: 'none', overscrollBehaviorX: 'none' },
   '.MuiPopover-paper, .MuiMenu-paper, .MuiDialogContent-root, .MuiDrawer-paper, .MuiAutocomplete-listbox, .MuiPickersLayout-contentWrapper, .MuiYearCalendar-root, .MuiMonthCalendar-root, [data-scroll-contain]': { overscrollBehaviorY: 'contain' },
-  body: { margin: 0 }, '*': { boxSizing: 'border-box', scrollbarColor: 'var(--wl-scrollbar) transparent' }, 'b, strong': { fontWeight: 600 },
+  // Nothing on the page should ever scroll it sideways; wide content scrolls inside its own container.
+  body: { margin: 0, overflowX: 'clip' }, '*': { boxSizing: 'border-box', scrollbarColor: 'var(--wl-scrollbar) transparent' }, 'b, strong': { fontWeight: 600 },
   '*:focus-visible': { outline: '2px solid var(--wl-focus)', outlineOffset: 2, borderRadius: 3 },
   '::selection': { background: 'color-mix(in srgb, #9fd9ca 70%, transparent)' },
   '@media (prefers-reduced-motion: reduce)': { '*, *::before, *::after': { animationDuration: '0.01ms !important', animationIterationCount: '1 !important', transitionDuration: '0.01ms !important', scrollBehavior: 'auto !important' } },

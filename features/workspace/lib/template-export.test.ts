@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import JSZip from 'jszip';
 import { describe, expect, it } from 'vitest';
-import { EXAMPLE_WORKSPACE, type Workspace } from '../model';
-import { emptyWeeklyReport, profileDefaults } from './reports';
-import { fillWeeklyDeck, weeklyDeckData } from './template-export';
+import { EXAMPLE_WORKSPACE, type WeeklyReport, type Workspace } from '../model';
+import { emptyMonthlyReport, emptyWeeklyReport, profileDefaults } from './reports';
+import { fillMonthlyDocument, fillWeeklyDeck, monthlyReportData, weeklyDeckData } from './template-export';
 
 // Fills the real weekly template (public/templates) and reads the result back.
 const template = readFileSync(new URL('../../../public/templates/weekly-team-meeting-template.pptx', import.meta.url));
@@ -35,6 +35,28 @@ describe('weekly deck data', () => {
 });
 
 describe('fillWeeklyDeck', () => {
+  it('exports the profile owner’s daily attendance as a single row', async () => {
+    const report: WeeklyReport = {
+      ...emptyWeeklyReport(),
+      personalAttendance: { attendedDays: 0, days: ['Present', 'Absent', 'Excused', 'Present', '', ''], comment: 'Client visit' },
+      attendance: [{ id: 'other', name: 'Sara', attendedDays: 5, comment: '' }]
+    };
+    const deckData = weeklyDeckData(workspace, '2026-11-02', report, profileDefaults, id => project(id)?.name ?? '', id => project(id)?.type ?? 'Internal', '2026-11-24');
+    expect(deckData.attendanceSummary).toBe('2 / 6');
+    expect(deckData.attendance).toHaveLength(1);
+    const deck = await JSZip.loadAsync(await fillWeeklyDeck(await JSZip.loadAsync(template), deckData));
+    const slide = await deck.file('ppt/slides/slide4.xml')!.async('string');
+    expect(slide.match(/<a:tr\b/g)).toHaveLength(2);
+    expect(slide).toContain('Personal Standup Attendance');
+    const values = [...slide.matchAll(/<a:t>([^<]*)<\/a:t>/g)].map(match => match[1]);
+    expect(values.slice(values.indexOf('Omar'), values.indexOf('Client visit') + 1).filter(Boolean))
+      .toEqual(['Omar', 'Present', 'Absent', 'Excused', 'Present', '2/6', 'Client visit']);
+    const monthly = monthlyReportData({
+      ...workspace, reports: { ...workspace.reports, weekly: { '2026-11-02': report } }
+    }, '2026-11', emptyMonthlyReport(), profileDefaults, id => project(id)?.name ?? '', id => project(id)?.type ?? 'Internal', '2026-11-24');
+    expect(monthly.kpis.at(-1)).toBe('2 / 6 days');
+  });
+
   it('fills the cover', async () => {
     const xml = await filledSlide(1);
     expect(xml).toContain('Week: 45  |  Date: Nov 2, 2026');
@@ -62,5 +84,47 @@ describe('fillWeeklyDeck', () => {
     const xml = await filledSlide(5);
     const hoursCell = xml.match(/<a:tr\b[\s\S]*?<\/a:tr>/g)![1].match(/<a:tc\b[\s\S]*?<\/a:tc>/g)![3];
     expect(hoursCell).toMatch(/<a:r><a:rPr[^>]*>[\s\S]*?<a:t>\d+<\/a:t><\/a:r><a:endParaRPr/);
+  });
+});
+
+// ---- Monthly report (public/templates/monthly-report-template.docx) ----
+
+const monthlyTemplate = readFileSync(new URL('../../../public/templates/monthly-report-template.docx', import.meta.url));
+const monthWorkspace: Workspace = {
+  ...structuredClone(workspace),
+  reports: { ...workspace.reports, weekly: { '2026-11-02': { ...emptyWeeklyReport(), attendance: [{ id: 'a1', name: 'Omar', attendedDays: 5, comment: '' }] } } },
+  plans: { weekly: {}, monthly: { '2026-12': [{ id: 'm1', action: 'Deliver phase 2 model', projectId: 'p1', dueDate: '2026-12-15', priority: 'High', status: 'Not started', notes: '' }] } }
+};
+const monthData = monthlyReportData(monthWorkspace, '2026-11', emptyMonthlyReport(), profileDefaults, id => project(id)?.name ?? '', id => project(id)?.type ?? 'Internal', '2026-11-24');
+
+async function filledMonthly() {
+  const zip = await JSZip.loadAsync(monthlyTemplate);
+  return fillMonthlyDocument(await zip.file('word/document.xml')!.async('string'), monthData);
+}
+const cellsOf = (xmlText: string, table: number, row: number) => xmlText.match(/<w:tbl>[\s\S]*?<\/w:tbl>/g)![table].match(/<w:tr\b[\s\S]*?<\/w:tr>/g)![row].match(/<w:tc\b[\s\S]*?<\/w:tc>/g)!.map(cell => [...cell.matchAll(/<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>/g)].map(match => match[1]).join(''));
+
+describe('monthly report', () => {
+  it('ships a clean template (no leftover example report)', async () => {
+    const xmlText = await (await JSZip.loadAsync(monthlyTemplate)).file('word/document.xml')!.async('string');
+    for (const leftover of ['OEPT', 'E360', 'BPMN', '55h', '63.6%']) expect(xmlText).not.toContain(leftover);
+  });
+  it('fills the title, version line and profile', async () => {
+    const xmlText = await filledMonthly();
+    expect(xmlText).toContain('November 2026 — Omar');
+    expect(xmlText).toContain('Prepared for Intelligile | Version: 1.0 | Status: Final');
+    expect(cellsOf(xmlText, 0, 0)).toEqual(['Employee name', 'Omar', 'Reporting month', 'November 2026']);
+  });
+  it('fills the KPIs, including stand-up attendance from the weekly inputs', async () => {
+    expect(cellsOf(await filledMonthly(), 1, 0)).toEqual(['14h', '5h (35.7%)', '8h (57.1%)', '2', '5 / 6 days']);
+  });
+  it('maps time allocation onto the fixed rows, by week', async () => {
+    const xmlText = await filledMonthly();
+    expect(cellsOf(xmlText, 3, 2)).toEqual(['Example – Internal project 1', '5', '0', '0', '0', '0', '5', '35.7%']);
+    expect(cellsOf(xmlText, 3, 11)[0]).toBe('Example – Client project 1');
+    expect(cellsOf(xmlText, 3, 17)).toEqual(['', '', '', '', '', '', '', '']); // no leftover example row
+    expect(cellsOf(xmlText, 3, 21)).toEqual(['TOTAL HOURS', '14', '0', '0', '0', '0', '14', '100%']);
+  });
+  it("uses next month's action plan for the focus section when no priorities are typed", async () => {
+    expect(cellsOf(await filledMonthly(), 5, 1)).toEqual(['Example – Internal project 1', 'Deliver phase 2 model', 'Dec 15', '']);
   });
 });

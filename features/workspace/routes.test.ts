@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { PAGES, SECTIONS, hrefFor, parsePath, parseSegments } from './routes';
+import { PAGES, SECTIONS, dailyAttentionHref, hrefFor, parsePath, parseSegments } from './routes';
 
 describe('parsePath', () => {
   it.each([
     ['/', { page: 'overview' }],
     ['/daily', { page: 'daily' }],
     ['/daily/2026-11-20', { page: 'daily', period: '2026-11-20' }], // a day stays a day
+    ['/daily/attention', { page: 'daily', attentionOnly: true }],
+    ['/daily/attention/2026-11-20', { page: 'daily', period: '2026-11-20', attentionOnly: true }],
     ['/week-plan/2026-11-26', { page: 'week-plan', period: '2026-11-23' }],
     ['/month-plan/2026-02', { page: 'month-plan', period: '2026-02' }],
     ['/weekly', { page: 'weekly' }],
@@ -26,6 +28,8 @@ describe('parsePath', () => {
     '/yearly/26',
     '/projects/2026', // only period pages take a period
     '/daily/2026-11',
+    '/daily/attention/2026-02-30',
+    '/daily/attention/2026-11-20/extra',
     '/month-plan/2026-13',
     '/weekly/2026-11-23/extra'
   ])('rejects %s', pathname => expect(parsePath(pathname)).toBeNull());
@@ -52,6 +56,11 @@ describe('hrefFor', () => {
   it('round-trips with parsePath for every page', () => {
     for (const page of PAGES) expect(parsePath(hrefFor(page))).toEqual({ page });
   });
+});
+
+it('builds the daily attention link and optionally remembers the selected day', () => {
+  expect(dailyAttentionHref()).toBe('/daily/attention');
+  expect(dailyAttentionHref('2026-11-20')).toBe('/daily/attention/2026-11-20');
 });
 
 describe('SECTIONS', () => {

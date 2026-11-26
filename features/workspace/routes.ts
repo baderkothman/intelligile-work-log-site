@@ -1,9 +1,9 @@
 import { isValidDate, monday } from './lib/date';
 
-// URL scheme. The page is the first path segment; periods are a second segment so the server already knows the
-// full view (no search params, no client-only state), and Back, refresh and bookmarks restore it.
+// URL scheme. The path identifies the page and its period or mode, so Back, refresh and bookmarks restore the view.
 //   /                         overview
 //   /daily[/YYYY-MM-DD]       one day of the daily log (defaults to today)
+//   /daily/attention[/YYYY-MM-DD]   open tasks, with an optional day to return to
 //   /weekly[/YYYY-MM-DD]      week report (any day; normalised to its Monday)
 //   /monthly[/YYYY-MM]        month report
 //   /yearly[/YYYY]            year report
@@ -14,7 +14,7 @@ export type Page = 'overview' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'wee
 export type PeriodPage = 'daily' | 'weekly' | 'monthly' | 'yearly' | 'week-plan' | 'month-plan';
 export type ReportPage = 'weekly' | 'monthly' | 'yearly';
 export type PlanPage = 'week-plan' | 'month-plan';
-export type Route = { page: Page; period?: string };
+export type Route = { page: Page; period?: string; attentionOnly?: true };
 
 export const PAGES: readonly Page[] = ['overview', 'daily', 'weekly', 'monthly', 'yearly', 'week-plan', 'month-plan', 'projects', 'settings', 'guide'];
 export const TITLES: Record<Page, string> = { overview: 'Work overview', daily: 'Daily work log', weekly: 'Weekly report', monthly: 'Monthly report', yearly: 'Year overview', 'week-plan': 'Week action plan', 'month-plan': 'Month action plan', projects: 'Projects', settings: 'Settings & data', guide: 'How it works' };
@@ -39,6 +39,11 @@ export function normalizePeriod(page: PeriodPage, value: string): string | null 
 export function parseSegments(segments: readonly string[] | undefined): Route | null {
   const [first, second, ...rest] = segments ?? [];
   if (first === undefined) return { page: 'overview' };
+  if (first === 'daily' && second === 'attention') {
+    const [day] = rest;
+    if (rest.length > 1 || (day !== undefined && !isValidDate(day))) return null;
+    return day ? { page: 'daily', period: day, attentionOnly: true } : { page: 'daily', attentionOnly: true };
+  }
   if (rest.length || first === 'overview' || !(PAGES as readonly string[]).includes(first)) return null;
   const page = first as Page;
   if (second === undefined) return { page };
@@ -55,4 +60,8 @@ export function hrefFor(page: Page, period?: string): string {
   if (page === 'overview') return '/';
   const normalized = period !== undefined && isPeriodPage(page) ? normalizePeriod(page, period) : null;
   return normalized ? `/${page}/${normalized}` : `/${page}`;
+}
+
+export function dailyAttentionHref(day?: string): string {
+  return day && isValidDate(day) ? `/daily/attention/${day}` : '/daily/attention';
 }

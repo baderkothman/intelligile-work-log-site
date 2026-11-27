@@ -3,8 +3,12 @@
   "version": "2.0.0",
   "private": true,
   "scripts": {
+    "clean": "node scripts/clean.mjs",
     "dev": "next dev",
     "build": "next build",
+    "build:clean": "npm run clean && npm run build",
+    "desktop:build": "node desktop/build.mjs",
+    "desktop:build:windows": "node desktop/build.mjs win32",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
@@ -25,9 +29,11 @@
     "zod": "latest"
   },
   "devDependencies": {
+    "@electron/packager": "20.3.0",
     "@types/node": "latest",
     "@types/react": "latest",
     "@types/react-dom": "latest",
+    "electron": "45.5.0",
     "typescript": "latest",
     "vitest": "^5.1.1"
   }

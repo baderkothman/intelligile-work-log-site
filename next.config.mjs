@@ -9,7 +9,18 @@ const securityHeaders = [
   { key: 'Cross-Origin-Resource-Policy', value: 'same-origin' }
 ];
 
+const desktopBuild = process.env.INTELLIGILE_DESKTOP_BUILD === '1';
+
 const nextConfig = {
+  ...(desktopBuild ? {
+    output: 'standalone',
+    distDir: '.next-desktop',
+    compress: false,
+    images: { unoptimized: true },
+    // The signed app bundle is immutable. Keep the local server's route cache in memory.
+    experimental: { isrFlushToDisk: false },
+    typescript: { tsconfigPath: 'tsconfig.desktop.json' }
+  } : {}),
   poweredByHeader: false,
   reactStrictMode: true,
   turbopack: { root: process.cwd() },

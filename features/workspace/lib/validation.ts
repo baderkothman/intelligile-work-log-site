@@ -1,4 +1,4 @@
-import { EXAMPLE_WORKSPACE, WorkspaceSchema, type Workspace } from '../model';
+import { DEFAULT_WORKSPACE, WorkspaceSchema, type Workspace } from '../model';
 import { getPersonalAttendance } from './reports';
 
 export const cloneWorkspace = (value: Workspace): Workspace => structuredClone(value);
@@ -21,4 +21,4 @@ export function validateWorkspace(input: unknown): Workspace {
   return result.data;
 }
 
-export const safeWorkspace = (input: unknown) => { try { return validateWorkspace(input); } catch { return cloneWorkspace(EXAMPLE_WORKSPACE); } };
+export const safeWorkspace = (input: unknown) => { try { return validateWorkspace(input); } catch { return cloneWorkspace(DEFAULT_WORKSPACE); } };

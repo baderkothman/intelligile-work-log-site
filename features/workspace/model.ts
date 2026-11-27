@@ -41,7 +41,11 @@ export const WeeklyReportSchema = z.object({
 });
 export const MonthlyReportSchema = z.object({ challenges: z.array(ReportChallengeSchema).max(3), priorities: z.array(ReportPrioritySchema).max(4) });
 export const ReportsSchema = z.object({ profile: ReportProfileSchema, weekly: z.record(z.string(), WeeklyReportSchema), monthly: z.record(z.string(), MonthlyReportSchema) });
-export const DEFAULT_REPORTS: z.infer<typeof ReportsSchema> = { profile: { employeeName: 'Omar', role: 'Intern', reportsTo: 'Fadila Al Yassin', facilitator: '', preparedFor: 'Intelligile', weeklyStatus: 'Final', monthlyStatus: 'Final' }, weekly: {}, monthly: {} };
+export const DEFAULT_REPORTS: z.infer<typeof ReportsSchema> = {
+  profile: { employeeName: '', role: '', reportsTo: '', facilitator: '', preparedFor: '', weeklyStatus: 'Final', monthlyStatus: 'Final' },
+  weekly: {},
+  monthly: {}
+};
 // Action plans: what you intend to do in a week or a month, tracked to done. Keyed by the week's Monday (YYYY-MM-DD)
 // or the month (YYYY-MM). Statuses are fixed (not the editable log statuses) so removing a log status can't break a plan.
 export const PLAN_STATUSES = ['Not started', 'In progress', 'On hold', 'Done'] as const;
@@ -74,24 +78,12 @@ export type PlanStatus = PlanItem['status'];
 export type PlanPriority = PlanItem['priority'];
 export type Plans = z.infer<typeof PlansSchema>;
 
-export const EXAMPLE_WORKSPACE: Workspace = {
+export const DEFAULT_WORKSPACE: Workspace = {
   version: 1,
   reports: DEFAULT_REPORTS,
   plans: EMPTY_PLANS,
-  projects: [
-    { id: 'p1', code: 'INT-01', name: 'Example – Internal project 1', type: 'Internal' },
-    { id: 'p2', code: 'INT-02', name: 'Example – Internal project 2', type: 'Internal' },
-    { id: 'p3', code: 'EXT-01', name: 'Example – Client project 1', type: 'External' },
-    { id: 'p4', code: 'EXT-02', name: 'Example – Client project 2', type: 'External' },
-    { id: 'p5', code: 'ADM', name: 'Administrative & other', type: 'Admin' }
-  ],
+  projects: [],
   categories: [...DEFAULT_CATEGORIES],
   statuses: [...DEFAULT_STATUSES],
-  logs: [
-    { id: 'example-1', date: '2026-11-02', projectId: 'p3', task: 'Client meeting to review deliverable', category: DEFAULT_CATEGORIES[0], hours: 2, status: 'Done', output: '', notes: '' },
-    { id: 'example-2', date: '2026-11-02', projectId: 'p3', task: 'Update deliverable after client comments', category: DEFAULT_CATEGORIES[4], hours: 4, status: 'In progress', output: '', notes: 'Waiting for client data' },
-    { id: 'example-3', date: '2026-11-02', projectId: 'p5', task: 'Weekly team meeting', category: DEFAULT_CATEGORIES[1], hours: 1, status: 'Done', output: '', notes: '' },
-    { id: 'example-4', date: '2026-11-03', projectId: 'p1', task: 'Develop model, iteration 2', category: DEFAULT_CATEGORIES[3], hours: 5, status: 'Done', output: 'Model v2', notes: '' },
-    { id: 'example-5', date: '2026-11-03', projectId: 'p4', task: 'Prepare project plan and follow up with team', category: DEFAULT_CATEGORIES[5], hours: 2, status: 'Done', output: 'Project plan', notes: '' }
-  ]
+  logs: []
 };

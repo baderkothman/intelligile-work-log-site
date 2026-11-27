@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EXAMPLE_WORKSPACE } from '../model';
+import { DEFAULT_WORKSPACE } from '../model';
 import { MAX_IMPORT_BYTES, csvCell, normalizeImportedDate, parseCsv, parseJsonBackup } from './export';
 
 describe('parseCsv', () => {
@@ -34,7 +34,7 @@ describe('normalizeImportedDate', () => {
 
 describe('parseJsonBackup', () => {
   it('accepts a valid backup', () => {
-    expect(parseJsonBackup(JSON.stringify(EXAMPLE_WORKSPACE)).logs.length).toBe(EXAMPLE_WORKSPACE.logs.length);
+    expect(parseJsonBackup(JSON.stringify(DEFAULT_WORKSPACE))).toEqual(DEFAULT_WORKSPACE);
   });
   it('rejects malformed JSON', () => {
     expect(() => parseJsonBackup('{not json')).toThrow();
@@ -43,6 +43,6 @@ describe('parseJsonBackup', () => {
     expect(() => parseJsonBackup(' '.repeat(MAX_IMPORT_BYTES + 1))).toThrow('too large');
   });
   it('rejects a backup that fails validation', () => {
-    expect(() => parseJsonBackup(JSON.stringify({ ...EXAMPLE_WORKSPACE, version: 2 }))).toThrow('invalid');
+    expect(() => parseJsonBackup(JSON.stringify({ ...DEFAULT_WORKSPACE, version: 2 }))).toThrow('invalid');
   });
 });

@@ -1,14 +1,15 @@
 import { readFileSync } from 'node:fs';
 import JSZip from 'jszip';
 import { describe, expect, it } from 'vitest';
-import { EXAMPLE_WORKSPACE, type WeeklyReport, type Workspace } from '../model';
-import { emptyMonthlyReport, emptyWeeklyReport, profileDefaults } from './reports';
+import { type WeeklyReport, type Workspace } from '../model';
+import { TEST_PROFILE, TEST_WORKSPACE } from '../test-fixtures';
+import { emptyMonthlyReport, emptyWeeklyReport } from './reports';
 import { fillMonthlyDocument, fillWeeklyDeck, monthlyReportData, weeklyDeckData } from './template-export';
 
 // Fills the real weekly template (public/templates) and reads the result back.
 const template = readFileSync(new URL('../../../public/templates/weekly-team-meeting-template.pptx', import.meta.url));
 const workspace: Workspace = {
-  ...structuredClone(EXAMPLE_WORKSPACE),
+  ...structuredClone(TEST_WORKSPACE),
   plans: {
     weekly: {
       '2026-11-02': [{ id: 'a', action: 'Send revised deliverable', projectId: 'p3', dueDate: '2026-11-04', priority: 'High', status: 'In progress', notes: 'Waiting on data' }],
@@ -18,7 +19,7 @@ const workspace: Workspace = {
   }
 };
 const project = (id: string) => workspace.projects.find(item => item.id === id);
-const data = weeklyDeckData(workspace, '2026-11-02', emptyWeeklyReport(), { ...profileDefaults, facilitator: 'Fadila' }, id => project(id)?.name ?? '', id => project(id)?.type ?? 'Internal', '2026-11-24');
+const data = weeklyDeckData(workspace, '2026-11-02', emptyWeeklyReport(), { ...TEST_PROFILE, facilitator: 'Test Facilitator' }, id => project(id)?.name ?? '', id => project(id)?.type ?? 'Internal', '2026-11-24');
 
 async function filledSlide(index: number) {
   const out = await JSZip.loadAsync(await fillWeeklyDeck(await JSZip.loadAsync(template), data));
@@ -28,8 +29,8 @@ async function filledSlide(index: number) {
 describe('weekly deck data', () => {
   it('totals the week by project type', () => expect(data.totalsLine).toBe('Total time logged: 14 h   |   Internal: 5 h   ·   External: 8 h   ·   Admin: 1 h'));
   it("uses this week's plan for the review and next week's plan for the action plan when no inputs exist", () => {
-    expect(data.actions).toEqual([['Send revised deliverable', 'Example – Client project 1', 'Nov 4', 'Delayed', 'Waiting on data']]); // overdue on Nov 24
-    expect(data.nextActions).toEqual([['Book client workshop', 'Example – Client project 2', 'Nov 12', 'Medium']]);
+    expect(data.actions).toEqual([['Send revised deliverable', 'Client project 1', 'Nov 4', 'Delayed', 'Waiting on data']]); // overdue on Nov 24
+    expect(data.nextActions).toEqual([['Book client workshop', 'Client project 2', 'Nov 12', 'Medium']]);
   });
   it('lists every category for the bar chart', () => expect(data.categories.map(([name]) => name)).toEqual(workspace.categories));
 });
@@ -41,7 +42,7 @@ describe('fillWeeklyDeck', () => {
       personalAttendance: { attendedDays: 0, days: ['Present', 'Absent', 'Excused', 'Present', '', ''], comment: 'Client visit' },
       attendance: [{ id: 'other', name: 'Sara', attendedDays: 5, comment: '' }]
     };
-    const deckData = weeklyDeckData(workspace, '2026-11-02', report, profileDefaults, id => project(id)?.name ?? '', id => project(id)?.type ?? 'Internal', '2026-11-24');
+    const deckData = weeklyDeckData(workspace, '2026-11-02', report, TEST_PROFILE, id => project(id)?.name ?? '', id => project(id)?.type ?? 'Internal', '2026-11-24');
     expect(deckData.attendanceSummary).toBe('2 / 6');
     expect(deckData.attendance).toHaveLength(1);
     const deck = await JSZip.loadAsync(await fillWeeklyDeck(await JSZip.loadAsync(template), deckData));
@@ -49,18 +50,18 @@ describe('fillWeeklyDeck', () => {
     expect(slide.match(/<a:tr\b/g)).toHaveLength(2);
     expect(slide).toContain('Personal Standup Attendance');
     const values = [...slide.matchAll(/<a:t>([^<]*)<\/a:t>/g)].map(match => match[1]);
-    expect(values.slice(values.indexOf('Omar'), values.indexOf('Client visit') + 1).filter(Boolean))
-      .toEqual(['Omar', 'Present', 'Absent', 'Excused', 'Present', '2/6', 'Client visit']);
+    expect(values.slice(values.indexOf('Test User'), values.indexOf('Client visit') + 1).filter(Boolean))
+      .toEqual(['Test User', 'Present', 'Absent', 'Excused', 'Present', '2/6', 'Client visit']);
     const monthly = monthlyReportData({
       ...workspace, reports: { ...workspace.reports, weekly: { '2026-11-02': report } }
-    }, '2026-11', emptyMonthlyReport(), profileDefaults, id => project(id)?.name ?? '', id => project(id)?.type ?? 'Internal', '2026-11-24');
+    }, '2026-11', emptyMonthlyReport(), TEST_PROFILE, id => project(id)?.name ?? '', id => project(id)?.type ?? 'Internal', '2026-11-24');
     expect(monthly.kpis.at(-1)).toBe('2 / 6 days');
   });
 
   it('fills the cover', async () => {
     const xml = await filledSlide(1);
     expect(xml).toContain('Week: 45  |  Date: Nov 2, 2026');
-    expect(xml).toContain('Facilitator: Fadila');
+    expect(xml).toContain('Facilitator: Test Facilitator');
     expect(xml).toContain('Version: 1.0  |  Status: Final');
   });
   it('fills table rows after the header, keeps row numbers, and uses the body colour', async () => {
@@ -92,10 +93,10 @@ describe('fillWeeklyDeck', () => {
 const monthlyTemplate = readFileSync(new URL('../../../public/templates/monthly-report-template.docx', import.meta.url));
 const monthWorkspace: Workspace = {
   ...structuredClone(workspace),
-  reports: { ...workspace.reports, weekly: { '2026-11-02': { ...emptyWeeklyReport(), attendance: [{ id: 'a1', name: 'Omar', attendedDays: 5, comment: '' }] } } },
+  reports: { ...workspace.reports, weekly: { '2026-11-02': { ...emptyWeeklyReport(), attendance: [{ id: 'a1', name: 'Test User', attendedDays: 5, comment: '' }] } } },
   plans: { weekly: {}, monthly: { '2026-12': [{ id: 'm1', action: 'Deliver phase 2 model', projectId: 'p1', dueDate: '2026-12-15', priority: 'High', status: 'Not started', notes: '' }] } }
 };
-const monthData = monthlyReportData(monthWorkspace, '2026-11', emptyMonthlyReport(), profileDefaults, id => project(id)?.name ?? '', id => project(id)?.type ?? 'Internal', '2026-11-24');
+const monthData = monthlyReportData(monthWorkspace, '2026-11', emptyMonthlyReport(), TEST_PROFILE, id => project(id)?.name ?? '', id => project(id)?.type ?? 'Internal', '2026-11-24');
 
 async function filledMonthly() {
   const zip = await JSZip.loadAsync(monthlyTemplate);
@@ -110,21 +111,21 @@ describe('monthly report', () => {
   });
   it('fills the title, version line and profile', async () => {
     const xmlText = await filledMonthly();
-    expect(xmlText).toContain('November 2026 — Omar');
-    expect(xmlText).toContain('Prepared for Intelligile | Version: 1.0 | Status: Final');
-    expect(cellsOf(xmlText, 0, 0)).toEqual(['Employee name', 'Omar', 'Reporting month', 'November 2026']);
+    expect(xmlText).toContain('November 2026 — Test User');
+    expect(xmlText).toContain('Prepared for Test Organization | Version: 1.0 | Status: Final');
+    expect(cellsOf(xmlText, 0, 0)).toEqual(['Employee name', 'Test User', 'Reporting month', 'November 2026']);
   });
   it('fills the KPIs, including stand-up attendance from the weekly inputs', async () => {
     expect(cellsOf(await filledMonthly(), 1, 0)).toEqual(['14h', '5h (35.7%)', '8h (57.1%)', '2', '5 / 6 days']);
   });
   it('maps time allocation onto the fixed rows, by week', async () => {
     const xmlText = await filledMonthly();
-    expect(cellsOf(xmlText, 3, 2)).toEqual(['Example – Internal project 1', '5', '0', '0', '0', '0', '5', '35.7%']);
-    expect(cellsOf(xmlText, 3, 11)[0]).toBe('Example – Client project 1');
+    expect(cellsOf(xmlText, 3, 2)).toEqual(['Internal project 1', '5', '0', '0', '0', '0', '5', '35.7%']);
+    expect(cellsOf(xmlText, 3, 11)[0]).toBe('Client project 1');
     expect(cellsOf(xmlText, 3, 17)).toEqual(['', '', '', '', '', '', '', '']); // no leftover example row
     expect(cellsOf(xmlText, 3, 21)).toEqual(['TOTAL HOURS', '14', '0', '0', '0', '0', '14', '100%']);
   });
   it("uses next month's action plan for the focus section when no priorities are typed", async () => {
-    expect(cellsOf(await filledMonthly(), 5, 1)).toEqual(['Example – Internal project 1', 'Deliver phase 2 model', 'Dec 15', '']);
+    expect(cellsOf(await filledMonthly(), 5, 1)).toEqual(['Internal project 1', 'Deliver phase 2 model', 'Dec 15', '']);
   });
 });

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { EXAMPLE_WORKSPACE, type PlanItem } from '../model';
+import { type PlanItem } from '../model';
+import { TEST_WORKSPACE } from '../test-fixtures';
 import { validateWorkspace } from './validation';
 import { carryOver, deckStatus, isOverdue, nextPeriod, planProgress, planToActions, planToPriorities, previousPeriod, sortPlan } from './plans';
 
@@ -40,11 +41,11 @@ describe('carryOver', () => {
 
 describe('workspace compatibility', () => {
   it('loads saved data from before action plans existed', () => {
-    const { plans: _plans, ...old } = structuredClone(EXAMPLE_WORKSPACE);
+    const { plans: _plans, ...old } = structuredClone(TEST_WORKSPACE);
     expect(validateWorkspace(old).plans).toEqual({ weekly: {}, monthly: {} });
   });
   it('rejects a malformed plan item', () => {
-    expect(() => validateWorkspace({ ...structuredClone(EXAMPLE_WORKSPACE), plans: { weekly: { '2026-11-23': [{ id: 'x', action: '' }] }, monthly: {} } })).toThrow();
+    expect(() => validateWorkspace({ ...structuredClone(TEST_WORKSPACE), plans: { weekly: { '2026-11-23': [{ id: 'x', action: '' }] }, monthly: {} } })).toThrow();
   });
 });
 

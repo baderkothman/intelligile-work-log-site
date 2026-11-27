@@ -1,4 +1,4 @@
-import { STANDUP_DAYS, type MonthlyReport, type PersonalAttendance, type ReportAction, type ReportChallenge, type ReportHighlight, type ReportPriority, type ReportProfile, type WeeklyReport } from '../model';
+import { STANDUP_DAYS, type MonthlyReport, type PersonalAttendance, type ReportAction, type ReportChallenge, type ReportHighlight, type ReportPriority, type WeeklyReport } from '../model';
 
 export const emptyWeeklyReport = (): WeeklyReport => ({ actions: [], attendance: [], highlights: [], challenges: [], nextActions: [] });
 export const emptyMonthlyReport = (): MonthlyReport => ({ challenges: [], priorities: [] });
@@ -40,5 +40,3 @@ export function cleanReportRows<T extends { id: string }>(rows: T[]): T[] {
     .map(row => Object.fromEntries(Object.entries(row).map(([key, value]) => [key, typeof value === 'string' && key !== 'id' ? value.trim() : value])) as T)
     .filter(row => Object.entries(row).some(([key, value]) => key !== 'id' && typeof value === 'string' && value !== ''));
 }
-
-export const profileDefaults: ReportProfile = { employeeName: 'Omar', role: 'Intern', reportsTo: 'Fadila Al Yassin', facilitator: '', preparedFor: 'Intelligile', weeklyStatus: 'Final', monthlyStatus: 'Final' };

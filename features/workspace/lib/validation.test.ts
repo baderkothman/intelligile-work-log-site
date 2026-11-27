@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { EXAMPLE_WORKSPACE, type Workspace } from '../model';
+import { DEFAULT_WORKSPACE, type Workspace } from '../model';
+import { TEST_WORKSPACE } from '../test-fixtures';
 import { emptyWeeklyReport } from './reports';
 import { cloneWorkspace, safeWorkspace, validateWorkspace } from './validation';
 
-const base = () => cloneWorkspace(EXAMPLE_WORKSPACE);
+const base = () => cloneWorkspace(TEST_WORKSPACE);
 const firstLog = (workspace: Workspace) => workspace.logs[0]!;
 
 // These invariants are why undo checks before restoring: validateWorkspace runs inside the state updater.
 describe('validateWorkspace', () => {
-  it('accepts the example workspace', () => {
+  it('accepts a valid workspace', () => {
     expect(() => validateWorkspace(base())).not.toThrow();
   });
   it('rejects a task whose project no longer exists', () => {
@@ -37,7 +38,7 @@ describe('validateWorkspace', () => {
     const old = base();
     const week = '2026-11-02';
     const attendance = [
-      { id: 'a1', name: ' omar ', attendedDays: 5, comment: '' },
+      { id: 'a1', name: ' test user ', attendedDays: 5, comment: '' },
       { id: 'a2', name: 'Sara', attendedDays: 6, comment: '' }
     ];
     old.reports.weekly[week] = { ...emptyWeeklyReport(), attendance };
@@ -53,19 +54,19 @@ describe('validateWorkspace', () => {
 });
 
 describe('safeWorkspace', () => {
-  it('falls back to the example workspace instead of throwing on corrupt data', () => {
-    expect(safeWorkspace({ nonsense: true })).toEqual(EXAMPLE_WORKSPACE);
+  it('falls back to a clean workspace instead of throwing on corrupt data', () => {
+    expect(safeWorkspace({ nonsense: true })).toEqual(DEFAULT_WORKSPACE);
   });
 });
 
 describe('project codes', () => {
   it('loads saved projects from before codes existed, with an empty code', () => {
-    const old = structuredClone(EXAMPLE_WORKSPACE) as unknown as { projects: Record<string, unknown>[] };
+    const old = structuredClone(TEST_WORKSPACE) as unknown as { projects: Record<string, unknown>[] };
     old.projects.forEach(project => delete project.code);
     expect(validateWorkspace(old).projects.every(project => project.code === '')).toBe(true);
   });
   it('rejects a code longer than 12 characters', () => {
-    const workspace = structuredClone(EXAMPLE_WORKSPACE);
+    const workspace = structuredClone(TEST_WORKSPACE);
     workspace.projects[0].code = 'X'.repeat(13);
     expect(() => validateWorkspace(workspace)).toThrow();
   });

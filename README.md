@@ -13,14 +13,26 @@ Open <http://localhost:3000>.
 
 Fresh installs and workspace resets start clean: the standard category and status choices are available, but no sample projects, tasks, reports, plans, or personal profile details are included.
 
-## Desktop apps
+## Desktop app (Tauri)
 
-- **macOS**. Run `npm install` and `npm run desktop:build` on a Mac. Open the resulting disk image in `out/desktop/` and drag **Intelligile Work Log** into **Applications**. The local build is ad-hoc signed.
-- **Windows**. Install NSIS 3 in its default location or put `makensis` on your PATH. Run `npm install` and `npm run desktop:build:windows` to create offline installers and portable ZIPs for x64 and ARM64 in `out/desktop/`. Use `npm run desktop:build:windows -- x64` or `-- arm64` to build one architecture. Setup installs for the current user and adds a Start menu shortcut. For the portable version, extract the whole archive and open `Intelligile Work Log.exe` from the extracted folder. Local Windows builds are unsigned.
+The desktop app is a [Tauri 2](https://tauri.app) shell around a static export of the site: no bundled browser or Node server, about 6 MB on macOS, and offline by default.
 
-On Windows on Arm, use the ARM64 build for native execution. The x64 setup also accepts Windows 11 on Arm. If the app starts and displays a diagnostic message, the dialog shows the location of its startup log.
+- **Prerequisites**: Rust (`rustup`), Node, and on Windows the WebView2 runtime (preinstalled on Windows 11).
+- **Develop**: `npm run desktop:dev` (runs `next dev` in a native window).
+- **Build**: `npm run desktop:build`. It runs `npm run build:desktop` (static export to `.next-desktop/`), then bundles a `.app`/`.dmg` on macOS or an NSIS installer on Windows into `src-tauri/target/release/bundle/`. Build each OS on that OS (or use the release workflow).
+- **Exports** (JSON, CSV, Word, PowerPoint) open a native Save dialog in the desktop app.
+- **Data** lives in the app's own webview storage, separate from the browser and from the previous Electron app. To move it, download a JSON backup in **Settings & data** and import it on the other side.
 
-The desktop app bundles its runtime and report templates for offline use. Each device has its own workspace. To move your existing data, download a JSON backup from **Settings & data** on the source device and import it from the same screen on the destination.
+### Updates
+
+The app checks for signed updates from **Settings & data → App updates** (and once when that page opens) and installs them with one click.
+
+1. Generate a signing key once: `npx tauri signer generate -w ~/.tauri/intelligile.key`. Keep the private key secret and backed up; losing it means installed apps can no longer be updated.
+2. Put the printed **public** key in `plugins.updater.pubkey` in `src-tauri/tauri.conf.json`, and set `plugins.updater.endpoints` to your repository's `https://github.com/<owner>/<repo>/releases/latest/download/latest.json`.
+3. Add repository secrets `TAURI_SIGNING_PRIVATE_KEY` (the key file's contents) and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
+4. Bump `version` in `src-tauri/tauri.conf.json` and `package.json`, then push a tag such as `v2.1.0`. `.github/workflows/release.yml` builds macOS (Apple silicon and Intel) and Windows, signs the update bundles and publishes `latest.json`.
+
+For local signed builds set `TAURI_SIGNING_PRIVATE_KEY` to the key's contents. Installers are not yet code-signed (Apple notarization, Windows certificate), so first launch shows an OS warning; in-app updates are unaffected.
 
 ## Architecture
 

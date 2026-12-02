@@ -13,20 +13,17 @@ const desktopBuild = process.env.INTELLIGILE_DESKTOP_BUILD === '1';
 
 const nextConfig = {
   ...(desktopBuild ? {
-    output: 'standalone',
+    // Tauri serves this static export from the app bundle; there is no Node server in the desktop app.
+    output: 'export',
     distDir: '.next-desktop',
-    compress: false,
     images: { unoptimized: true },
-    // The signed app bundle is immutable. Keep the local server's route cache in memory.
-    experimental: { isrFlushToDisk: false },
     typescript: { tsconfigPath: 'tsconfig.desktop.json' }
   } : {}),
   poweredByHeader: false,
   reactStrictMode: true,
   turbopack: { root: process.cwd() },
-  async headers() {
-    return [{ source: '/(.*)', headers: securityHeaders }];
-  }
+  // Static exports can't set response headers; the desktop CSP lives in src-tauri/tauri.conf.json instead.
+  ...(desktopBuild ? {} : { async headers() { return [{ source: '/(.*)', headers: securityHeaders }]; } })
 };
 
 export default nextConfig;

@@ -1,4 +1,5 @@
 import JSZip from 'jszip';
+import { saveFile } from './desktop';
 import { loggedHours, sumHours } from './hours';
 import { STANDUP_DAYS, type MonthlyReport, type ReportProfile, type WeeklyReport, type WorkLog, type Workspace } from '../model';
 import { planToActions, planToPriorities } from './plans';
@@ -46,7 +47,7 @@ function totalHours(logs: WorkLog[]) { return sumHours(logs); } // Not started w
 function hoursFor(logs: WorkLog[], test: (log: WorkLog) => boolean) { return totalHours(logs.filter(test)); }
 function isoWeekNumber(iso: string) { const date = parseLocal(iso); date.setDate(date.getDate() + 3 - ((date.getDay() + 6) % 7)); const firstThursday = new Date(date.getFullYear(), 0, 4, 12); return 1 + Math.round((date.getTime() - firstThursday.getTime()) / 604800000); }
 function escapeFilename(value: string) { return value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
-function download(blob: Blob, filename: string) { const url = URL.createObjectURL(blob); const anchor = document.createElement('a'); anchor.href = url; anchor.download = filename; anchor.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000); }
+function download(blob: Blob, filename: string) { void saveFile(blob, filename); }
 function readZipFile(zip: JSZip, name: string) { const file = zip.file(name); if (!file) throw new Error(`Template is missing ${name}.`); return file.async('string'); }
 
 function fallbackChallenges(report: MonthlyReport | WeeklyReport, logs: WorkLog[], projectName: ProjectName) {

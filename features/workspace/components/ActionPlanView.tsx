@@ -85,7 +85,6 @@ export function ActionPlanView({ kind, period, setPeriod, onSwitchKind, items, p
     </Panel>}
 
     <Panel>
-      <AddActionForm projects={projects} onAdd={add} disabled={items.length >= PLAN_LIMIT} />
       {sorted.length ? <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }} aria-label="Planned actions">
         {sorted.map(item => { const done = item.status === 'Done'; const overdue = isOverdue(item, today()); return <Box component="li" key={item.id} sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, px: { xs: 1.5, sm: 2.5 }, py: 1.5, borderTop: 1, borderColor: 'divider', ...(overdue ? { bgcolor: 'var(--wl-chip-hold-bg)' } : {}) }}>
           <Checkbox checked={done} onChange={event => patch(item.id, { status: event.target.checked ? 'Done' : 'Not started' })} slotProps={{ input: { 'aria-label': `Mark "${item.action}" ${done ? 'not done' : 'done'}` } }} sx={{ mt: -.5, ml: -1 }} />
@@ -116,21 +115,6 @@ function ProjectSelect({ projects, value, onChange, fullWidth }: { projects: Pro
 }
 function PrioritySelect({ value, onChange, fullWidth }: { value: PlanPriority; onChange: (value: PlanPriority) => void; fullWidth?: boolean }) {
   return <TextField select size="small" label="Priority" value={value} onChange={event => onChange(event.target.value as PlanPriority)} fullWidth={fullWidth} sx={fullWidth ? undefined : { minWidth: 120 }}>{PLAN_PRIORITIES.map(priority => <MenuItem key={priority} value={priority}>{priority}</MenuItem>)}</TextField>;
-}
-
-function AddActionForm({ projects, onAdd, disabled }: { projects: Project[]; onAdd: (item: Omit<PlanItem, 'id'>) => boolean; disabled: boolean }) {
-  const [action, setAction] = useState(''); const [projectId, setProjectId] = useState(''); const [dueDate, setDueDate] = useState(''); const [priority, setPriority] = useState<PlanPriority>('Medium');
-  // Add stays disabled until an action is typed (Enter on an empty field does nothing either).
-  const submit = (event: FormEvent) => { event.preventDefault(); const text = action.trim(); if (!text) return; if (onAdd({ action: text, projectId, dueDate, priority, status: 'Not started', notes: '' })) { setAction(''); setDueDate(''); } };
-  return <Stack className="no-print" component="form" onSubmit={submit} direction={{ xs: 'column', lg: 'row' }} spacing={1.25} sx={{ p: 2 }}>
-    <TextField id="add-action" size="small" fullWidth label="Add an action" placeholder="What will you get done?" value={action} onChange={event => setAction(event.target.value)} disabled={disabled} slotProps={{ htmlInput: { maxLength: 300 } }} />
-    <Stack direction="row" spacing={1.25} flexWrap={{ xs: 'wrap', lg: 'nowrap' }} useFlexGap sx={{ flexShrink: 0 }}>
-      <ProjectSelect projects={projects} value={projectId} onChange={setProjectId} />
-      <IsoDatePicker label="Due" value={dueDate} onChange={setDueDate} clearable width={170} />
-      <PrioritySelect value={priority} onChange={setPriority} />
-      <Button type="submit" variant="contained" startIcon={<AddRoundedIcon />} disabled={disabled || !action.trim()} sx={{ flexShrink: 0 }}>Add</Button>
-    </Stack>
-  </Stack>;
 }
 
 function ActionDialog({ item, projects, onClose, onSave }: { item?: PlanItem; projects: Project[]; onClose: () => void; onSave: (change: Omit<PlanItem, 'id'>) => void }) {

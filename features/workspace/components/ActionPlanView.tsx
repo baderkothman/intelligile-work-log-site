@@ -30,6 +30,10 @@ type Props = {
   onSave: (items: PlanItem[]) => void; notify: Notify;
   /** Applies an undo to the latest saved plan (not a stale copy), so later edits survive it. */
   onUndo: (change: (current: PlanItem[]) => PlanItem[]) => void;
+  /** Asks for confirmation, then moves the action to the Recycle Bin. */
+  onRequestRemove: (item: PlanItem) => void;
+  /** The header's "New action" button opens this page's creation form. */
+  creating: boolean; onCloseCreate: () => void;
 };
 
 const makeId = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? `plan-${crypto.randomUUID()}` : `plan-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`);
@@ -37,7 +41,7 @@ const PRIORITY_SX: Record<PlanPriority, object> = { High: { color: 'var(--wl-chi
 const currentPeriod = (kind: Kind) => (kind === 'week' ? monday(today()) : today().slice(0, 7));
 const periodLabel = (kind: Kind, period: string) => (kind === 'week' ? `${fmtDate(period, { month: 'short', day: 'numeric' })} – ${fmtDate(addDays(period, 6), { month: 'short', day: 'numeric', year: 'numeric' })}` : longMonth(period));
 
-export function ActionPlanView({ kind, period, setPeriod, onSwitchKind, items, previousItems, projects, projectName, projectType, onSave, notify, onUndo }: Props) {
+export function ActionPlanView({ kind, period, setPeriod, onSwitchKind, items, previousItems, projects, projectName, projectType, onSave, notify, onUndo, onRequestRemove, creating, onCloseCreate }: Props) {
   const [editing, setEditing] = useState<PlanItem | null>(null);
   const filters = useWorkFilters()?.filters ?? {};
   const visibleItems = filterPlan(items, filters, projectType);
@@ -48,7 +52,6 @@ export function ActionPlanView({ kind, period, setPeriod, onSwitchKind, items, p
   const unit = kind === 'week' ? 'week' : 'month';
   const save = (next: PlanItem[]) => { try { onSave(next); return true; } catch (error) { notify(error instanceof Error ? error.message : 'Could not save the plan.', { error: true }); return false; } };
   const patch = (id: string, change: Partial<PlanItem>) => save(items.map(item => (item.id === id ? { ...item, ...change } : item)));
-  const remove = (item: PlanItem) => { if (save(items.filter(entry => entry.id !== item.id))) notify(`Removed "${item.action}".`, { undo: () => onUndo(current => (current.some(entry => entry.id === item.id) ? current : [...current, item])) }); };
   const add = (item: Omit<PlanItem, 'id'>) => {
     if (items.length >= PLAN_LIMIT) { notify(`A plan holds up to ${PLAN_LIMIT} actions.`, { error: true }); return false; }
     return save([...items, { ...item, id: makeId() }]);
@@ -98,12 +101,13 @@ export function ActionPlanView({ kind, period, setPeriod, onSwitchKind, items, p
           <Select size="small" variant="standard" disableUnderline value={item.status} onChange={event => patch(item.id, { status: event.target.value as PlanStatus })} renderValue={value => <StatusChip label={value} />} inputProps={{ 'aria-label': `Status of "${item.action}"` }} sx={{ flexShrink: 0, '& .MuiSelect-select': { py: .25, display: 'flex', alignItems: 'center' } }}>{PLAN_STATUSES.map(status => <MenuItem key={status} value={status}><StatusChip label={status} /></MenuItem>)}</Select>
           <Stack direction="row" sx={{ flexShrink: 0 }}>
             <Tooltip title="Edit"><IconButton size="small" aria-label={`Edit "${item.action}"`} onClick={() => setEditing(item)}><EditRoundedIcon fontSize="small" /></IconButton></Tooltip>
-            <Tooltip title="Remove"><IconButton size="small" color="error" aria-label={`Remove "${item.action}"`} onClick={() => remove(item)}><DeleteOutlineRoundedIcon fontSize="small" /></IconButton></Tooltip>
+            <Tooltip title="Delete"><IconButton size="small" color="error" aria-label={`Delete "${item.action}"`} onClick={() => onRequestRemove(item)}><DeleteOutlineRoundedIcon fontSize="small" /></IconButton></Tooltip>
           </Stack>
         </Box>; })}
       </Box> : <EmptyState sx={{ borderTop: 1, borderColor: 'divider' }} icon={ChecklistRoundedIcon} title={items.length ? 'No actions match your filters' : `Nothing planned for this ${unit} yet`} description={items.length ? 'Clear the filters to see the full plan.' : `Add the actions you intend to finish${carry.length ? `, or carry over the ${carry.length} unfinished from last ${unit}` : ''}.`} />}
     </Panel>
-    {editing && <EditActionDialog item={editing} projects={projects} onClose={() => setEditing(null)} onSave={change => { if (patch(editing.id, change)) setEditing(null); }} />}
+    {creating && <ActionDialog projects={projects} onClose={onCloseCreate} onSave={change => { if (add(change)) onCloseCreate(); }} />}
+    {editing && <ActionDialog item={editing} projects={projects} onClose={() => setEditing(null)} onSave={change => { if (patch(editing.id, change)) setEditing(null); }} />}
   </>;
 }
 
@@ -129,11 +133,11 @@ function AddActionForm({ projects, onAdd, disabled }: { projects: Project[]; onA
   </Stack>;
 }
 
-function EditActionDialog({ item, projects, onClose, onSave }: { item: PlanItem; projects: Project[]; onClose: () => void; onSave: (change: Omit<PlanItem, 'id'>) => void }) {
-  const [draft, setDraft] = useState<Omit<PlanItem, 'id'>>({ action: item.action, projectId: item.projectId, dueDate: item.dueDate, priority: item.priority, status: item.status, notes: item.notes });
+function ActionDialog({ item, projects, onClose, onSave }: { item?: PlanItem; projects: Project[]; onClose: () => void; onSave: (change: Omit<PlanItem, 'id'>) => void }) {
+  const [draft, setDraft] = useState<Omit<PlanItem, 'id'>>({ action: item?.action ?? '', projectId: item?.projectId ?? '', dueDate: item?.dueDate ?? '', priority: item?.priority ?? 'Medium', status: item?.status ?? 'Not started', notes: item?.notes ?? '' });
   const set = (change: Partial<typeof draft>) => setDraft(current => ({ ...current, ...change }));
   return <Dialog open onClose={onClose} fullWidth maxWidth="sm">
-    <DialogTitle sx={{ pb: 1 }}><Stack direction="row" justifyContent="space-between" alignItems="center"><Typography variant="h6">Edit action</Typography><IconButton onClick={onClose} aria-label="Close"><CloseRoundedIcon /></IconButton></Stack></DialogTitle>
+    <DialogTitle sx={{ pb: 1 }}><Stack direction="row" justifyContent="space-between" alignItems="center"><Typography variant="h6">{item ? 'Edit action' : 'New action'}</Typography><IconButton onClick={onClose} aria-label="Close"><CloseRoundedIcon /></IconButton></Stack></DialogTitle>
     <Box component="form" onSubmit={(event: FormEvent) => { event.preventDefault(); if (draft.action.trim()) onSave({ ...draft, action: draft.action.trim(), notes: draft.notes.trim() }); }}>
       <DialogContent dividers><Grid container spacing={2}>
         <Grid size={12}><TextField fullWidth required autoFocus label="Action" value={draft.action} onChange={event => set({ action: event.target.value })} slotProps={{ htmlInput: { maxLength: 300 } }} /></Grid>
@@ -143,7 +147,7 @@ function EditActionDialog({ item, projects, onClose, onSave }: { item: PlanItem;
         <Grid size={{ xs: 12, sm: 6 }}><TextField select fullWidth size="small" label="Status" value={draft.status} onChange={event => set({ status: event.target.value as PlanStatus })}>{PLAN_STATUSES.map(status => <MenuItem key={status} value={status}>{status}</MenuItem>)}</TextField></Grid>
         <Grid size={12}><TextField fullWidth multiline minRows={2} label="Notes" value={draft.notes} onChange={event => set({ notes: event.target.value })} slotProps={{ htmlInput: { maxLength: 1000 } }} /></Grid>
       </Grid></DialogContent>
-      <DialogActions sx={{ px: 3, py: 2 }}><Button color="inherit" onClick={onClose}>Cancel</Button><Button type="submit" variant="contained" disabled={!draft.action.trim()}>Save</Button></DialogActions>
+      <DialogActions sx={{ px: 3, py: 2 }}><Button color="inherit" onClick={onClose}>Cancel</Button><Button type="submit" variant="contained" disabled={!draft.action.trim()}>{item ? 'Save' : 'Add action'}</Button></DialogActions>
     </Box>
   </Dialog>;
 }

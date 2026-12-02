@@ -1,11 +1,17 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DEFAULT_WORKSPACE, type MonthlyReport, type PersonalAttendance, type PlanItem, type Project, type ReportProfile, type WeeklyReport, type WorkLog, type Workspace } from '../model';
 import { readWorkspace, writeWorkspace } from '../lib/storage';
 import { cloneWorkspace, validateWorkspace } from '../lib/validation';
 import { monday, today } from '../lib/date';
 import { emptyWeeklyReport } from '../lib/reports';
+import { assertLogRules, outputRequired } from '../lib/logRules';
+import { isDone } from '../lib/hours';
+import { STORAGE_KEY } from '../lib/storage';
+import { nextProjectCode, normalizeProjectCode, projectCodeProblem, projectNameProblem } from '../lib/projectCode';
+import { purgeExpired, restoreFromTrash, trashLog, trashPlanItem, trashProject } from '../lib/trash';
+import { addSessionToLog } from '../lib/timers';
 
 // `undo` turns the notice into an undo toast for the action that produced it.
 type Notice = { message: string; error?: boolean; undo?: () => void } | null;
@@ -15,26 +21,75 @@ function makeId(prefix: string) {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
+const PURGE_INTERVAL_MS = 60_000;
+
 export function useWorkspace() {
   const [workspace, setWorkspace] = useState<Workspace>(() => cloneWorkspace(DEFAULT_WORKSPACE));
   const [hydrated, setHydrated] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
+  // The latest committed workspace. Mutations read and write it synchronously, so two actions in the same tick (a double
+  // click, two tabs' worth of rapid saves) compose instead of both starting from the same stale copy. That makes every
+  // uniqueness check (project names and codes, duplicate entries) atomic with the write that follows it.
+  const latestRef = useRef(workspace);
+  const commit = useCallback((next: Workspace) => { latestRef.current = next; setWorkspace(next); }, []);
 
-  useEffect(() => { setWorkspace(readWorkspace(DEFAULT_WORKSPACE)); setHydrated(true); }, []);
+  useEffect(() => { commit(purgeExpired(readWorkspace(DEFAULT_WORKSPACE), Date.now())); setHydrated(true); }, [commit]);
   useEffect(() => { if (hydrated) { try { writeWorkspace(workspace); } catch (error) { setNotice({ message: error instanceof Error ? error.message : 'Could not save workspace.', error: true }); } } }, [workspace, hydrated]);
+  // Another tab saved a newer workspace: adopt it, so this tab never writes its stale copy back over it.
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => { if (event.key === STORAGE_KEY && event.newValue !== null) commit(purgeExpired(readWorkspace(DEFAULT_WORKSPACE), Date.now())); };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [commit]);
+  // Expired Recycle Bin items are removed for good: on load, once a minute, and when the tab becomes visible again
+  // (timers are throttled in background tabs). The deletion time is stored, so a restart never resets the countdown.
+  useEffect(() => {
+    if (!hydrated) return;
+    const purge = () => { const next = purgeExpired(latestRef.current, Date.now()); if (next !== latestRef.current) commit(next); };
+    const interval = window.setInterval(purge, PURGE_INTERVAL_MS);
+    const onVisible = () => { if (document.visibilityState === 'visible') purge(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { window.clearInterval(interval); document.removeEventListener('visibilitychange', onVisible); };
+  }, [hydrated, commit]);
 
-  const update = useCallback((mutator: (current: Workspace) => Workspace) => setWorkspace(current => validateWorkspace(mutator(cloneWorkspace(current)))), []);
+  /** Applies a change and saves it. Throws (nothing is changed) when the result would be invalid: callers show the message. */
+  const update = useCallback((mutator: (current: Workspace) => Workspace) => commit(validateWorkspace(mutator(cloneWorkspace(latestRef.current)))), [commit]);
   // Returns the new entry's id so callers can offer Undo.
-  const addLog = useCallback((input: Omit<WorkLog, 'id'>) => { const id = makeId('log'); update(current => ({ ...current, logs: [...current.logs, { ...input, id }] })); return id; }, [update]);
-  const editLog = useCallback((id: string, input: Omit<WorkLog, 'id'>) => update(current => ({ ...current, logs: current.logs.map(log => log.id === id ? { ...input, id } : log) })), [update]);
-  const setLogStatus = useCallback((id: string, status: string) => update(current => ({ ...current, logs: current.logs.map(log => log.id === id ? { ...log, status } : log) })), [update]);
-  const deleteLog = useCallback((id: string) => update(current => ({ ...current, logs: current.logs.filter(log => log.id !== id) })), [update]);
-  const addProject = useCallback((input: Omit<Project, 'id'>) => update(current => ({ ...current, projects: [...current.projects, { ...input, id: makeId('project') }] })), [update]);
-  const editProject = useCallback((id: string, input: Omit<Project, 'id'>) => update(current => ({ ...current, projects: current.projects.map(project => project.id === id ? { ...input, id } : project) })), [update]);
-  const deleteProject = useCallback((id: string) => update(current => ({ ...current, projects: current.projects.filter(project => project.id !== id) })), [update]);
+  const addLog = useCallback((input: Omit<WorkLog, 'id'>) => { assertLogRules(input); const id = makeId('log'); update(state => ({ ...state, logs: [...state.logs, { ...input, id }] })); return id; }, [update]);
+  const editLog = useCallback((id: string, input: Omit<WorkLog, 'id'>) => { assertLogRules(input); update(state => ({ ...state, logs: state.logs.map(log => log.id === id ? { ...input, id, trackedMs: input.hours === log.hours ? log.trackedMs : undefined } : log) })); }, [update]);
+  const setLogStatus = useCallback((id: string, status: string) => update(state => ({ ...state, logs: state.logs.map(log => { if (log.id !== id) return log; assertLogRules({ status, output: log.output }); return { ...log, status }; }) })), [update]);
+  /** Soft delete: the entry moves to the Recycle Bin. Returns the bin item's id. */
+  const deleteLog = useCallback((id: string) => { const trashId = makeId('trash'); update(state => trashLog(state, id, Date.now(), trashId)); return trashId; }, [update]);
+  /** Adds one finished timer session to an entry (hours and tracked time only). */
+  const addTrackedTime = useCallback((id: string, sessionMs: number) => { let result: ReturnType<typeof addSessionToLog> | undefined; update(state => ({ ...state, logs: state.logs.map(log => { if (log.id !== id) return log; result = addSessionToLog(log, sessionMs); return result.log; }) })); if (!result) throw new Error('That entry no longer exists.'); return result as ReturnType<typeof addSessionToLog>; }, [update]);
+  /** Creates a project. A blank code is generated; a given one must be valid and unused. Returns the new id. */
+  const addProject = useCallback((input: Omit<Project, 'id'>) => {
+    const id = makeId('project');
+    update(state => {
+      const nameProblem = projectNameProblem(input.name, state.projects); if (nameProblem) throw new Error(nameProblem);
+      const typed = normalizeProjectCode(input.code);
+      const code = typed || nextProjectCode(input.type, [...state.projects, ...state.trash.flatMap(item => item.kind === 'project' ? [item.project] : [])].map(project => project.code));
+      const codeProblem = projectCodeProblem(code, state.projects); if (codeProblem) throw new Error(codeProblem);
+      return { ...state, projects: [...state.projects, { ...input, name: input.name.trim(), code, id }] };
+    });
+    return id;
+  }, [update]);
+  // A project's existing code is left alone unless it is the thing being changed.
+  const editProject = useCallback((id: string, input: Omit<Project, 'id'>) => update(state => {
+    const existing = state.projects.find(project => project.id === id); if (!existing) throw new Error('That project no longer exists.');
+    const nameProblem = projectNameProblem(input.name, state.projects, id); if (nameProblem) throw new Error(nameProblem);
+    const code = normalizeProjectCode(input.code);
+    if (code !== existing.code) { const codeProblem = code === '' && existing.code === '' ? null : projectCodeProblem(code, state.projects, id); if (codeProblem) throw new Error(codeProblem); }
+    return { ...state, projects: state.projects.map(project => project.id === id ? { ...input, name: input.name.trim(), code: code === normalizeProjectCode(existing.code) ? existing.code : code, id } : project) };
+  }), [update]);
+  /** Soft delete; refused while the project still has logged tasks. Returns the bin item's id. */
+  const deleteProject = useCallback((id: string) => { const trashId = makeId('trash'); update(state => trashProject(state, id, Date.now(), trashId)); return trashId; }, [update]);
+  const trashPlanEntry = useCallback((scope: 'weekly' | 'monthly', period: string, itemId: string) => { const trashId = makeId('trash'); update(state => trashPlanItem(state, scope, period, itemId, Date.now(), trashId)); return trashId; }, [update]);
+  /** Puts a Recycle Bin item back. Throws a readable message when it can't be restored. Returns an optional note to show. */
+  const restoreTrash = useCallback((trashId: string) => { let note: string | undefined; update(state => { const restored = restoreFromTrash(state, trashId, Date.now()); note = restored.note; return restored.workspace; }); return note; }, [update]);
   const replaceWorkspace = useCallback((next: Workspace) => update(() => next), [update]);
-  const reset = useCallback(() => setWorkspace(cloneWorkspace(DEFAULT_WORKSPACE)), []);
-  const renameSetting = useCallback((kind: 'category' | 'status', index: number, value: string) => update(current => { const values = kind === 'category' ? [...current.categories] : [...current.statuses]; const previous = values[index]; values[index] = value; return { ...current, ...(kind === 'category' ? { categories: values, logs: current.logs.map(log => log.category === previous ? { ...log, category: value } : log) } : { statuses: values, logs: current.logs.map(log => log.status === previous ? { ...log, status: value } : log) }) }; }), [update]);
+  const reset = useCallback(() => commit(cloneWorkspace(DEFAULT_WORKSPACE)), [commit]);
+  const renameSetting = useCallback((kind: 'category' | 'status', index: number, value: string) => update(current => { if (kind === 'status' && isDone(value) && current.logs.some(log => log.status === current.statuses[index] && outputRequired(value, log.output))) throw new Error('Some entries with this status have no outputs or deliverables, so they can\'t become Done.'); const values = kind === 'category' ? [...current.categories] : [...current.statuses]; const previous = values[index]; values[index] = value; return { ...current, ...(kind === 'category' ? { categories: values, logs: current.logs.map(log => log.category === previous ? { ...log, category: value } : log) } : { statuses: values, logs: current.logs.map(log => log.status === previous ? { ...log, status: value } : log) }) }; }), [update]);
   const addSetting = useCallback((kind: 'category' | 'status', value: string) => update(current => ({ ...current, ...(kind === 'category' ? { categories: [...current.categories, value] } : { statuses: [...current.statuses, value] }) })), [update]);
   const deleteSetting = useCallback((kind: 'category' | 'status', index: number) => update(current => ({ ...current, ...(kind === 'category' ? { categories: current.categories.filter((_, itemIndex) => itemIndex !== index) } : { statuses: current.statuses.filter((_, itemIndex) => itemIndex !== index) }) })), [update]);
   const saveReportProfile = useCallback((profile: ReportProfile) => update(current => ({ ...current, reports: { ...current.reports, profile } })), [update]);
@@ -52,5 +107,5 @@ export function useWorkspace() {
   const projectName = useCallback((id: string) => getProject(id)?.name ?? 'Unknown project', [getProject]);
   const projectType = useCallback((id: string) => getProject(id)?.type ?? 'Internal', [getProject]);
 
-  return { workspace, hydrated, notice, setNotice, update, addLog, editLog, setLogStatus, deleteLog, addProject, editProject, deleteProject, replaceWorkspace, reset, renameSetting, addSetting, deleteSetting, saveReportProfile, saveWeeklyReport, saveMonthlyReport, saveAttendance, savePlan, getProject, projectName, projectType, currentDate: today(), currentWeek: monday(today()) };
+  return { workspace, hydrated, notice, setNotice, update, addLog, editLog, setLogStatus, deleteLog, addTrackedTime, addProject, editProject, deleteProject, trashPlanEntry, restoreTrash, replaceWorkspace, reset, renameSetting, addSetting, deleteSetting, saveReportProfile, saveWeeklyReport, saveMonthlyReport, saveAttendance, savePlan, getProject, projectName, projectType, currentDate: today(), currentWeek: monday(today()) };
 }

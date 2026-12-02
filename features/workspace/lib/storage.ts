@@ -1,7 +1,7 @@
 import { safeWorkspace } from './validation';
 import type { Workspace } from '../model';
 
-const STORAGE_KEY = 'intelligile.daily-work-log.v2';
+export const STORAGE_KEY = 'intelligile.daily-work-log.v2';
 const MAX_STORAGE_BYTES = 5 * 1024 * 1024;
 
 export function readWorkspace(fallback: Workspace): Workspace {

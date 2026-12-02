@@ -1,4 +1,5 @@
 import JSZip from 'jszip';
+import { loggedHours, sumHours } from './hours';
 import { STANDUP_DAYS, type MonthlyReport, type ReportProfile, type WeeklyReport, type WorkLog, type Workspace } from '../model';
 import { planToActions, planToPriorities } from './plans';
 import { addDays, fmtDate, formatNumber, longMonth, monday, monthMondays, parseLocal, reportMonth } from './date';
@@ -41,7 +42,7 @@ function patchTable(source: string, tableIndex: number, tag: 'w' | 'a', patchRow
 }
 
 
-function totalHours(logs: WorkLog[]) { return logs.reduce((sum, log) => sum + log.hours, 0); }
+function totalHours(logs: WorkLog[]) { return sumHours(logs); } // Not started work isn't counted: see lib/hours.ts
 function hoursFor(logs: WorkLog[], test: (log: WorkLog) => boolean) { return totalHours(logs.filter(test)); }
 function isoWeekNumber(iso: string) { const date = parseLocal(iso); date.setDate(date.getDate() + 3 - ((date.getDay() + 6) % 7)); const firstThursday = new Date(date.getFullYear(), 0, 4, 12); return 1 + Math.round((date.getTime() - firstThursday.getTime()) / 604800000); }
 function escapeFilename(value: string) { return value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
@@ -100,8 +101,8 @@ export function monthlyReportData(workspace: Workspace, month: string, report: M
   const attendance = myWeeks.length ? `${myWeeks.reduce((sum, item) => sum + attendanceCount(item), 0)} / ${myWeeks.length * STANDUP_DAYS} days` : '—';
 
   // 01: outputs first (largest first), then finished work.
-  const achievements = [...logs].filter(log => log.output.trim() || log.status === 'Done').sort((a, b) => Number(Boolean(b.output.trim())) - Number(Boolean(a.output.trim())) || b.hours - a.hours).slice(0, 6)
-    .map(log => [projectName(log.projectId), log.output || log.task, log.task, log.status, formatNumber(log.hours)]);
+  const achievements = [...logs].filter(log => log.output.trim() || log.status === 'Done').sort((a, b) => Number(Boolean(b.output.trim())) - Number(Boolean(a.output.trim())) || loggedHours(b) - loggedHours(a)).slice(0, 6)
+    .map(log => [projectName(log.projectId), log.output || log.task, log.task, log.status, formatNumber(loggedHours(log))]);
 
   // 02: seven rows per type; extra projects fold into an "Other" row so no hours go missing.
   const allocation = (type: 'Internal' | 'External') => {

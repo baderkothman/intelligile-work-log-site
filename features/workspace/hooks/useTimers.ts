@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createTimer, isRunning, parseTimers, pauseTimer, resumeTimer, type Timer, type TimerInput } from '../lib/timers';
 import { today } from '../lib/date';
 
@@ -23,6 +23,9 @@ export function useTimers() {
   const [timers, setTimers] = useState<Timer[]>([]);
   const [hydrated, setHydrated] = useState(false);
   const [now, setNow] = useState(() => Date.now());
+  // Always the latest list, so two starts in the same tick both survive (a captured copy would drop one).
+  const latest = useRef<Timer[]>([]);
+  latest.current = timers;
 
   useEffect(() => {
     setTimers(read()); setHydrated(true);
@@ -41,7 +44,7 @@ export function useTimers() {
   }, [running]);
 
   /** Throws when the input is invalid or the timer limit is reached. */
-  const start = useCallback((input: TimerInput) => { const next = createTimer(timers, input, makeId(), today(), Date.now()); setTimers(next); }, [timers]);
+  const start = useCallback((input: TimerInput) => { const next = createTimer(latest.current, input, makeId(), today(), Date.now()); latest.current = next; setTimers(next); }, []);
   const resume = useCallback((id: string) => setTimers(current => resumeTimer(current, id, Date.now())), []);
   const pause = useCallback((id: string) => setTimers(current => pauseTimer(current, id, Date.now())), []);
   const remove = useCallback((id: string) => setTimers(current => current.filter(timer => timer.id !== id)), []);

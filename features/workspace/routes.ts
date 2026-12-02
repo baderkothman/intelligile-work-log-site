@@ -9,17 +9,17 @@ import { isValidDate, monday } from './lib/date';
 //   /yearly[/YYYY]            year report
 //   /week-plan[/YYYY-MM-DD]   week action plan (normalised to its Monday)
 //   /month-plan[/YYYY-MM]     month action plan
-//   /projects /settings /guide
-export type Page = 'overview' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'week-plan' | 'month-plan' | 'projects' | 'settings' | 'guide';
+//   /projects /trash /settings /guide
+export type Page = 'overview' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'week-plan' | 'month-plan' | 'projects' | 'trash' | 'settings' | 'guide';
 export type PeriodPage = 'daily' | 'weekly' | 'monthly' | 'yearly' | 'week-plan' | 'month-plan';
 export type ReportPage = 'weekly' | 'monthly' | 'yearly';
 export type PlanPage = 'week-plan' | 'month-plan';
 export type Route = { page: Page; period?: string; attentionOnly?: true };
 
-export const PAGES: readonly Page[] = ['overview', 'daily', 'weekly', 'monthly', 'yearly', 'week-plan', 'month-plan', 'projects', 'settings', 'guide'];
-export const TITLES: Record<Page, string> = { overview: 'Work overview', daily: 'Daily work log', weekly: 'Weekly report', monthly: 'Monthly report', yearly: 'Year overview', 'week-plan': 'Week action plan', 'month-plan': 'Month action plan', projects: 'Projects', settings: 'Settings & data', guide: 'How it works' };
+export const PAGES: readonly Page[] = ['overview', 'daily', 'weekly', 'monthly', 'yearly', 'week-plan', 'month-plan', 'projects', 'trash', 'settings', 'guide'];
+export const TITLES: Record<Page, string> = { overview: 'Work overview', daily: 'Daily work log', weekly: 'Weekly report', monthly: 'Monthly report', yearly: 'Year overview', 'week-plan': 'Week action plan', 'month-plan': 'Month action plan', projects: 'Projects', trash: 'Recycle Bin', settings: 'Settings & data', guide: 'How it works' };
 /** The header's section label: the sidebar item a page lives under, so the two always read the same. */
-export const SECTIONS: Record<Page, string> = { overview: 'Overview', daily: 'Daily log', weekly: 'Reports', monthly: 'Reports', yearly: 'Reports', 'week-plan': 'Action plans', 'month-plan': 'Action plans', projects: 'Projects', settings: 'Settings & data', guide: 'How it works' };
+export const SECTIONS: Record<Page, string> = { overview: 'Overview', daily: 'Daily log', weekly: 'Reports', monthly: 'Reports', yearly: 'Reports', 'week-plan': 'Action plans', 'month-plan': 'Action plans', projects: 'Projects', trash: 'Recycle Bin', settings: 'Settings & data', guide: 'How it works' };
 
 const PERIOD_KIND: Record<PeriodPage, 'day' | 'week' | 'month' | 'year'> = { daily: 'day', weekly: 'week', monthly: 'month', yearly: 'year', 'week-plan': 'week', 'month-plan': 'month' };
 export const isPeriodPage = (page: Page): page is PeriodPage => page in PERIOD_KIND;

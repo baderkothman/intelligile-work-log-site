@@ -1,6 +1,7 @@
 'use client';
 
 import { Box, TableCell, TableRow, Typography } from '@mui/material';
+import { loggedHours } from '../lib/hours';
 import type { Project, WorkLog } from '../model';
 import { formatNumber } from '../lib/date';
 import { SortableTable, type SortableColumn } from './SortableTable';
@@ -18,8 +19,8 @@ function summarize(logs: WorkLog[], projectType: (id: string) => string) {
   let outputs = 0;
   for (const log of logs) {
     const type = projectType(log.projectId);
-    if (type === 'Internal' || type === 'External' || type === 'Admin') byType[type] += log.hours;
-    hours += log.hours;
+    if (type === 'Internal' || type === 'External' || type === 'Admin') byType[type] += loggedHours(log);
+    hours += loggedHours(log);
     outputs += Number(Boolean(log.output.trim()));
     dates.add(log.date);
   }
@@ -47,7 +48,7 @@ export function PeriodSummaryTable({ title, caption, unit, buckets, logs, projec
   ];
   const columns: SortableColumn<Row>[] = [
     { key: 'period', label: unit, value: row => row.id, render: row => row.label },
-    ...(weeks ? [{ key: 'dates', label: 'Dates (Mon – Fri)', value: (row: Row) => row.id, render: (row: Row) => row.dates }] : []),
+    ...(weeks ? [{ key: 'dates', label: 'Dates (Mon – Sun)', value: (row: Row) => row.id, render: (row: Row) => row.dates }] : []),
     ...metrics
   ];
   return <Panel sx={{ mb: 2.5 }}>
@@ -68,7 +69,7 @@ export function PeriodSummaryTable({ title, caption, unit, buckets, logs, projec
 
 function projectHours(logs: WorkLog[]) {
   const totals = new Map<string, number>();
-  for (const log of logs) totals.set(log.projectId, (totals.get(log.projectId) ?? 0) + log.hours);
+  for (const log of logs) totals.set(log.projectId, (totals.get(log.projectId) ?? 0) + loggedHours(log));
   return totals;
 }
 

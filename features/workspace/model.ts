@@ -13,8 +13,10 @@ export const ProjectSchema = z.object({ id: z.string().min(1).max(120), code: z.
 export const LogSchema = z.object({
   id: z.string().min(1).max(120), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), projectId: z.string().min(1).max(120),
   task: z.string().trim().min(1).max(300), category: z.string().trim().min(1).max(120),
-  hours: z.number().finite().min(0.5).max(24), status: z.string().trim().min(1).max(60),
-  output: z.string().max(300), notes: z.string().max(2000)
+  // Hours may be 0 for work that hasn't started or has only just begun. `trackedMs` is the time recorded by timers (see lib/timers.ts),
+  // kept so repeated timer sessions add up without rounding drift. Older entries have neither concern and stay valid.
+  hours: z.number().finite().min(0).max(24), status: z.string().trim().min(1).max(60),
+  output: z.string().max(300), notes: z.string().max(2000), trackedMs: z.number().finite().min(0).optional()
 });
 const ReportId = z.string().min(1).max(120);
 export const ReportProfileSchema = z.object({ employeeName: z.string().max(120), role: z.string().max(120), reportsTo: z.string().max(120), facilitator: z.string().max(120), preparedFor: z.string().max(120), weeklyStatus: z.string().max(40), monthlyStatus: z.string().max(40) });
@@ -59,7 +61,18 @@ export const PLAN_LIMIT = 50;
 const PlanListSchema = z.array(PlanItemSchema).max(PLAN_LIMIT);
 export const PlansSchema = z.object({ weekly: z.record(z.string().regex(/^\d{4}-\d{2}-\d{2}$/), PlanListSchema), monthly: z.record(z.string().regex(/^\d{4}-\d{2}$/), PlanListSchema) });
 export const EMPTY_PLANS: z.infer<typeof PlansSchema> = { weekly: {}, monthly: {} };
-export const WorkspaceSchema = z.object({ version: z.literal(1), projects: z.array(ProjectSchema).max(500), categories: z.array(z.string().trim().min(1).max(120)).max(200), statuses: z.array(z.string().trim().min(1).max(60)).max(100), logs: z.array(LogSchema).max(10000), reports: ReportsSchema.default(DEFAULT_REPORTS), plans: PlansSchema.default(EMPTY_PLANS) });
+// Recycle Bin: deleted records are moved here (not erased) and purged once RETENTION has passed since `deletedAt`.
+// `deletedAt` is epoch milliseconds so the countdown survives reloads and restarts.
+export const TRASH_RETENTION_HOURS = 72;
+export const TRASH_RETENTION_MS = TRASH_RETENTION_HOURS * 60 * 60 * 1000;
+const TrashBase = { id: z.string().min(1).max(120), label: z.string().max(300), deletedAt: z.number().int().min(0) };
+export const TrashItemSchema = z.discriminatedUnion('kind', [
+  z.object({ ...TrashBase, kind: z.literal('log'), log: LogSchema }),
+  z.object({ ...TrashBase, kind: z.literal('project'), project: ProjectSchema }),
+  z.object({ ...TrashBase, kind: z.literal('plan'), scope: z.enum(['weekly', 'monthly']), period: z.string().max(10), item: PlanItemSchema })
+]);
+export const TRASH_LIMIT = 1000;
+export const WorkspaceSchema = z.object({ version: z.literal(1), projects: z.array(ProjectSchema).max(500), categories: z.array(z.string().trim().min(1).max(120)).max(200), statuses: z.array(z.string().trim().min(1).max(60)).max(100), logs: z.array(LogSchema).max(10000), reports: ReportsSchema.default(DEFAULT_REPORTS), plans: PlansSchema.default(EMPTY_PLANS), trash: z.array(TrashItemSchema).max(TRASH_LIMIT).default([]) });
 
 export type Project = z.infer<typeof ProjectSchema>;
 export type WorkLog = z.infer<typeof LogSchema>;
@@ -77,11 +90,13 @@ export type PlanItem = z.infer<typeof PlanItemSchema>;
 export type PlanStatus = PlanItem['status'];
 export type PlanPriority = PlanItem['priority'];
 export type Plans = z.infer<typeof PlansSchema>;
+export type TrashItem = z.infer<typeof TrashItemSchema>;
 
 export const DEFAULT_WORKSPACE: Workspace = {
   version: 1,
   reports: DEFAULT_REPORTS,
   plans: EMPTY_PLANS,
+  trash: [],
   projects: [],
   categories: [...DEFAULT_CATEGORIES],
   statuses: [...DEFAULT_STATUSES],

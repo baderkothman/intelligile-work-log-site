@@ -43,17 +43,17 @@ export function TimerControls({ timers, now, projects, categories, projectName, 
       slotProps={{ paper: { role: 'dialog', 'aria-label': 'Timers', sx: { mt: 1, width: 'min(380px, calc(100vw - 32px))', borderRadius: 3 } } }}>
       <Box sx={{ p: 2, pb: 1 }}>
         <Typography variant="h6">Timers</Typography>
-        <Typography variant="caption" color="text.secondary">Finishing a timer adds it to your daily log, rounded to the nearest half hour.</Typography>
+        <Typography variant="caption" color="text.secondary">Finishing a timer adds its time to your daily log (to the entry it was started from, or as a new in-progress entry), rounded to the nearest half hour.</Typography>
       </Box>
       {timers.length ? <Stack component="ul" spacing={.75} sx={{ listStyle: 'none', m: 0, px: 1.5, py: .5, maxHeight: 340, overflowY: 'auto', overscrollBehaviorY: 'contain' }}>
         {timers.map(timer => { const on = isRunning(timer); const ms = elapsed(timer, now); return <Box component="li" key={timer.id} sx={{ p: 1.25, borderRadius: 2, border: 1, borderColor: on ? 'warning.main' : 'divider', bgcolor: on ? 'var(--wl-chip-hold-bg)' : 'transparent' }}>
           <Stack direction="row" spacing={1} alignItems="flex-start">
             <Box flex={1} minWidth={0}><Typography variant="body2" fontWeight={800} noWrap>{timer.task}</Typography><Typography variant="caption" color="text.secondary" noWrap component="p">{projectName(timer.projectId)}</Typography></Box>
-            <Box textAlign="right"><Typography variant="body2" sx={clockSx}>{formatClock(ms)}</Typography><Typography variant="caption" color="text.secondary">{on ? 'Running' : 'Paused'} · logs {toLoggedHours(ms)}h</Typography></Box>
+            <Box textAlign="right"><Typography variant="body2" sx={clockSx}>{formatClock(ms)}</Typography><Typography variant="caption" color="text.secondary">{on ? 'Running' : 'Paused'} · {timer.logId ? 'adds' : 'logs'} {toLoggedHours(ms)}h</Typography></Box>
           </Stack>
           <Stack direction="row" spacing={.5} sx={{ mt: 1 }}>
             {on ? <Button size="small" startIcon={<PauseRoundedIcon />} onClick={() => onPause(timer.id)}>Pause</Button> : <Button size="small" startIcon={<PlayArrowRoundedIcon />} onClick={() => onResume(timer.id)}>Resume</Button>}
-            <Button size="small" startIcon={<CheckRoundedIcon />} onClick={() => onFinish(timer)}>Finish &amp; log</Button>
+            <Button size="small" startIcon={<CheckRoundedIcon />} onClick={() => onFinish(timer)}>{timer.logId ? 'Stop & add to entry' : 'Finish & log'}</Button>
             <Box flex={1} />
             <Tooltip title="Discard without logging"><IconButton size="small" aria-label={`Discard timer "${timer.task}"`} onClick={() => onDiscard(timer)}><DeleteOutlineRoundedIcon fontSize="small" /></IconButton></Tooltip>
           </Stack>

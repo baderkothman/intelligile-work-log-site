@@ -9,12 +9,14 @@ export const TimerSchema = z.object({
   projectId: z.string().min(1).max(120),
   category: z.string().trim().min(1).max(120),
   notes: z.string().max(2000),
+  // Set when the timer was started from an existing daily-log entry: finishing it adds its time to that entry.
+  logId: z.string().min(1).max(120).optional(),
   startedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), // the log date: the day the timer was first started
   elapsedMs: z.number().finite().min(0),
   runningSince: z.number().finite().nullable()
 });
 export type Timer = z.infer<typeof TimerSchema>;
-export type TimerInput = Pick<Timer, 'task' | 'projectId' | 'category' | 'notes'>;
+export type TimerInput = Pick<Timer, 'task' | 'projectId' | 'category' | 'notes'> & { logId?: string };
 
 export const MAX_TIMERS = 10;
 /** Work shorter than this is treated as an accidental start: finishing it logs nothing. */
@@ -44,6 +46,22 @@ export function createTimer(timers: readonly Timer[], input: TimerInput, id: str
   if (timers.length >= MAX_TIMERS) throw new Error(`You can keep up to ${MAX_TIMERS} timers. Finish or discard one first.`);
   const timer = TimerSchema.parse({ ...input, id, startedOn: today, elapsedMs: 0, runningSince: null });
   return resumeTimer([...timers, timer], id, now);
+}
+
+/** Hours that tracked time stands for: nearest half hour, at least 0.5h once anything was tracked. */
+export const trackedHours = (ms: number) => (ms <= 0 ? 0 : Math.max(0.5, Math.round(ms / HALF_HOUR_MS) / 2));
+
+/**
+ * Adds one timer session to an existing entry. Only the hours and the tracked-time total change: status, output and
+ * every other detail stay as they were. Hours the user typed themselves are kept as a base and only the timer's share
+ * is re-rounded, so several short sessions add up correctly. Capped at 24h per entry (`capped` says when that bit).
+ */
+export function addSessionToLog(log: WorkLog, sessionMs: number): { log: WorkLog; capped: boolean } {
+  const previous = log.trackedMs ?? 0;
+  const base = Math.max(0, log.hours - trackedHours(previous));
+  const trackedMs = previous + Math.max(0, sessionMs);
+  const wanted = base + trackedHours(trackedMs);
+  return { log: { ...log, trackedMs, hours: Math.min(24, wanted) }, capped: wanted > 24 };
 }
 
 /** The daily-log entry a finished timer becomes. */

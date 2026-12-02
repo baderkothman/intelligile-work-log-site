@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { softLink } from '../lib/desktop';
 import { Box, Button, Grid, LinearProgress, Stack, Typography } from '@mui/material';
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import ReportProblemRoundedIcon from '@mui/icons-material/ReportProblemRounded';
@@ -28,7 +29,7 @@ function PlanColumn({ column, items: filtered, projectName }: { column: Column; 
   return <Box>
     <Stack direction="row" justifyContent="space-between" alignItems="baseline" spacing={1}>
       <Box minWidth={0}><Typography variant="subtitle2" component="h3">{column.title}</Typography><Typography variant="caption" color="text.secondary">{column.caption}</Typography></Box>
-      <Button size="small" component={Link} href={column.href} endIcon={<ArrowForwardRoundedIcon />} className="no-print" sx={{ flexShrink: 0 }}>{column.items.length ? 'Open plan' : 'Plan it'}</Button>
+      <Button size="small" component={Link} {...softLink(column.href)} endIcon={<ArrowForwardRoundedIcon />} className="no-print" sx={{ flexShrink: 0 }}>{column.items.length ? 'Open plan' : 'Plan it'}</Button>
     </Stack>
     {column.showProgress && filtered.length > 0 && <Box sx={{ mt: 1.25 }}>
       <Stack direction="row" justifyContent="space-between" sx={{ mb: .5 }}><Typography variant="caption" fontWeight={700}>{progress.done} of {progress.total} done</Typography>{progress.overdue > 0 && <Stack direction="row" spacing={.5} alignItems="center" sx={{ color: 'var(--wl-chip-hold-fg)' }}><ReportProblemRoundedIcon sx={{ fontSize: 14 }} /><Typography variant="caption" fontWeight={700}>{progress.overdue} overdue</Typography></Stack>}</Stack>

@@ -17,6 +17,7 @@ import { IsoDatePicker } from './IsoDatePicker';
 import { PeriodStepper } from './PeriodStepper';
 import { StatusChip } from './StatusChip';
 import Link from 'next/link';
+import { softLink } from '../lib/desktop';
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import { hrefFor } from '../routes';
 import { EmptyState, PageHeading, Panel } from './ui';
@@ -59,7 +60,7 @@ export function ActionPlanView({ kind, period, setPeriod, onSwitchKind, items, p
   const carryForward = () => { const room = PLAN_LIMIT - items.length; const moved = carry.slice(0, room); if (moved.length && save([...items, ...moved])) notify(`Carried over ${moved.length} unfinished action${moved.length === 1 ? '' : 's'}.`, { undo: () => { const ids = new Set(moved.map(entry => entry.id)); onUndo(current => current.filter(entry => !ids.has(entry.id))); } }); };
 
   return <>
-    <PageHeading title={kind === 'week' ? 'Week action plan' : 'Month action plan'} subtitle={`${periodLabel(kind, period)} · what you plan to get done, tracked to finished.`} action={<Button className="no-print" variant="outlined" component={Link} href={hrefFor(kind === 'week' ? 'weekly' : 'monthly', period)} endIcon={<ArrowForwardRoundedIcon />}>{kind === 'week' ? 'Weekly report' : 'Monthly report'}</Button>} />
+    <PageHeading title={kind === 'week' ? 'Week action plan' : 'Month action plan'} subtitle={`${periodLabel(kind, period)} · what you plan to get done, tracked to finished.`} action={<Button className="no-print" variant="outlined" component={Link} {...softLink(hrefFor(kind === 'week' ? 'weekly' : 'monthly', period))} endIcon={<ArrowForwardRoundedIcon />}>{kind === 'week' ? 'Weekly report' : 'Monthly report'}</Button>} />
     <Typography variant="body2" color="text.secondary" sx={{ mt: -1.5, mb: 2.5 }}>{kind === 'week' ? 'Feeds the weekly meeting deck: reviewed on slide 2 of this week\'s deck, and listed as next week\'s actions (slide 8) in last week\'s.' : 'Feeds the monthly Word report: shown on this month\'s report, and as "Focus for next month" in last month\'s.'}</Typography>
 
     <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" spacing={1.5} sx={{ mb: 2.5 }}>

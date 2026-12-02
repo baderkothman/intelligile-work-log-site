@@ -30,7 +30,7 @@
   "plugins": {
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEQ2QTgxN0FGN0ZFQzI2NDQKUldSRUp1eC9yeGVvMXBzQ3JtbUhyMkxROTFIc0ZULzRYeXp4ZERhV01raytHRklqRUpUQVlSOTgK",
-      "endpoints": ["https://github.com/OWNER/REPO/releases/latest/download/latest.json"]
+      "endpoints": ["https://github.com/baderkothman/intelligile-work-log-site/releases/latest/download/latest.json"]
     }
   }
 }

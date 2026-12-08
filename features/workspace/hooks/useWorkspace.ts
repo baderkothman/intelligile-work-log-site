@@ -10,6 +10,7 @@ import { STORAGE_KEY } from '../lib/storage';
 import { nextProjectCode, normalizeProjectCode, projectCodeProblem, projectNameProblem } from '../lib/projectCode';
 import { purgeExpired, restoreFromTrash, trashLog, trashPlanItem, trashProject } from '../lib/trash';
 import { addSessionToLog } from '../lib/timers';
+import { relinkPlanProject } from '../lib/plans';
 
 // `undo` turns the notice into an undo toast for the action that produced it.
 type Notice = { message: string; error?: boolean; undo?: () => void } | null;
@@ -61,8 +62,8 @@ export function useWorkspace() {
   /** Adds one finished timer session to an entry (hours and tracked time only). */
   const addTrackedTime = useCallback((id: string, sessionMs: number) => { let result: ReturnType<typeof addSessionToLog> | undefined; update(state => ({ ...state, logs: state.logs.map(log => { if (log.id !== id) return log; result = addSessionToLog(log, sessionMs); return result.log; }) })); if (!result) throw new Error('That entry no longer exists.'); return result as ReturnType<typeof addSessionToLog>; }, [update]);
   /** Creates a project. A blank code is generated; a given one must be valid and unused. Returns the new id. */
-  const addProject = useCallback((input: Omit<Project, 'id'>) => {
-    const id = makeId('project');
+  // `id` is given only when recreating a project that plan items still point to, so they resolve without being edited.
+  const addProject = useCallback((input: Omit<Project, 'id'>, id: string = makeId('project')) => {
     update(state => {
       const nameProblem = projectNameProblem(input.name, state.projects); if (nameProblem) throw new Error(nameProblem);
       const typed = normalizeProjectCode(input.code);
@@ -86,6 +87,7 @@ export function useWorkspace() {
   /** Puts a Recycle Bin item back. Throws a readable message when it can't be restored. Returns an optional note to show. */
   const restoreTrash = useCallback((trashId: string) => { let note: string | undefined; update(state => { const restored = restoreFromTrash(state, trashId, Date.now()); note = restored.note; return restored.workspace; }); return note; }, [update]);
   const replaceWorkspace = useCallback((next: Workspace) => update(() => next), [update]);
+  const linkPlanProject = useCallback((fromId: string, toId: string) => update(state => { if (!state.projects.some(project => project.id === toId)) throw new Error('Choose a project to link these actions to.'); return relinkPlanProject(state, fromId, toId); }), [update]);
   const reset = useCallback(() => commit(cloneWorkspace(DEFAULT_WORKSPACE)), [commit]);
   const renameSetting = useCallback((kind: 'category' | 'status', index: number, value: string) => update(current => { const values = kind === 'category' ? [...current.categories] : [...current.statuses]; const previous = values[index]; values[index] = value; return { ...current, ...(kind === 'category' ? { categories: values, logs: current.logs.map(log => log.category === previous ? { ...log, category: value } : log) } : { statuses: values, logs: current.logs.map(log => log.status === previous ? { ...log, status: value } : log) }) }; }), [update]);
   const addSetting = useCallback((kind: 'category' | 'status', value: string) => update(current => ({ ...current, ...(kind === 'category' ? { categories: [...current.categories, value] } : { statuses: [...current.statuses, value] }) })), [update]);
@@ -105,5 +107,5 @@ export function useWorkspace() {
   const projectName = useCallback((id: string) => getProject(id)?.name ?? 'Unknown project', [getProject]);
   const projectType = useCallback((id: string) => getProject(id)?.type ?? 'Internal', [getProject]);
 
-  return { workspace, hydrated, notice, setNotice, update, addLog, editLog, setLogStatus, deleteLog, addTrackedTime, addProject, editProject, deleteProject, trashPlanEntry, restoreTrash, replaceWorkspace, reset, renameSetting, addSetting, deleteSetting, saveReportProfile, saveWeeklyReport, saveMonthlyReport, saveAttendance, savePlan, getProject, projectName, projectType, currentDate: today(), currentWeek: monday(today()) };
+  return { workspace, hydrated, notice, setNotice, update, addLog, editLog, setLogStatus, deleteLog, addTrackedTime, addProject, editProject, deleteProject, trashPlanEntry, restoreTrash, replaceWorkspace, linkPlanProject, reset, renameSetting, addSetting, deleteSetting, saveReportProfile, saveWeeklyReport, saveMonthlyReport, saveAttendance, savePlan, getProject, projectName, projectType, currentDate: today(), currentWeek: monday(today()) };
 }

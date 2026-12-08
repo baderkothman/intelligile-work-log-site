@@ -6,6 +6,7 @@ import { loggedHours, sumHours } from './hours';
 import { isOnboardingComplete, markOnboardingComplete, ONBOARDING_KEY, resetOnboarding } from './onboarding';
 import { nextProjectCode, normalizeProjectCode, projectCodeProblem } from './projectCode';
 import { addSessionToLog } from './timers';
+import { findOrphanPlanProjects, relinkPlanProject } from './plans';
 import { isExpired, purgeExpired, restoreFromTrash, trashLog, trashPlanItem, trashProject } from './trash';
 import { cloneWorkspace, validateWorkspace } from './validation';
 
@@ -135,13 +136,13 @@ describe('release requirements: Recycle Bin retention and integrity', () => {
     expect(() => restoreFromTrash(workspace, 'trash-log', 1)).toThrow(/project was deleted/i);
   });
 
-  it('restores a plan without a missing project and reports that relationship change', () => {
+  it('restores a plan exactly as it was, keeping a missing project for the person to resolve', () => {
     const workspace = base();
     workspace.plans.weekly['2026-12-07'] = [{ id: 'plan-release', action: 'Verify release', projectId: 'missing', dueDate: '', priority: 'High', status: 'Not started', notes: '' }];
     const deleted = trashPlanItem(workspace, 'weekly', '2026-12-07', 'plan-release', 0, 'trash-plan');
     const restored = restoreFromTrash(deleted, 'trash-plan', 1);
-    expect(restored.note).toMatch(/without a project/i);
-    expect(restored.workspace.plans.weekly['2026-12-07'][0].projectId).toBe('');
+    expect(restored.workspace.plans.weekly['2026-12-07'][0].projectId).toBe('missing');
+    expect(findOrphanPlanProjects(restored.workspace).map(group => group.projectId)).toEqual(['missing']);
   });
 
   it('blocks deleting a project that is still used by an action plan', () => {
@@ -188,10 +189,30 @@ describe('release requirements: backup compatibility and tampering', () => {
     expect(() => validateWorkspace(duplicateProject)).toThrow(/duplicate identifiers/i);
   });
 
-  it('rejects action-plan references to projects that do not exist', () => {
+  it('keeps action-plan items whose project is missing and reports them for the person to resolve', () => {
     const workspace = base();
-    workspace.plans.monthly['2026-12'] = [{ id: 'orphan', action: 'Orphan action', projectId: 'missing', dueDate: '', priority: 'Medium', status: 'Not started', notes: '' }];
-    expect(() => validateWorkspace(workspace)).toThrow(/invalid action plan project/i);
+    const orphan = { id: 'orphan', action: 'Orphan action', projectId: 'missing', dueDate: '', priority: 'Medium' as const, status: 'Not started' as const, notes: '' };
+    workspace.plans.monthly['2026-12'] = [orphan, { ...orphan, id: 'unassigned', projectId: '' }];
+    workspace.plans.weekly['2026-12-07'] = [{ ...orphan, id: 'orphan-2' }, { ...orphan, id: 'linked', projectId: 'p1' }];
+    const loaded = validateWorkspace(workspace);
+    expect(loaded.plans.monthly['2026-12']).toHaveLength(2);
+    const groups = findOrphanPlanProjects(loaded);
+    expect(groups).toHaveLength(1);
+    expect(groups[0].projectId).toBe('missing');
+    expect(groups[0].items.map(entry => entry.item.id).sort()).toEqual(['orphan', 'orphan-2']);
+  });
+
+  it('relinks only the items of the missing project, in weekly and monthly plans', () => {
+    const workspace = base();
+    const orphan = { id: 'a', action: 'A', projectId: 'missing', dueDate: '', priority: 'Medium' as const, status: 'Not started' as const, notes: '' };
+    workspace.plans.monthly['2026-12'] = [orphan, { ...orphan, id: 'b', projectId: 'p2' }];
+    workspace.plans.weekly['2026-12-07'] = [{ ...orphan, id: 'c' }];
+    const relinked = relinkPlanProject(workspace, 'missing', 'p1');
+    expect(relinked.plans.monthly['2026-12'].map(item => item.projectId)).toEqual(['p1', 'p2']);
+    expect(relinked.plans.weekly['2026-12-07'][0].projectId).toBe('p1');
+    expect(findOrphanPlanProjects(relinked)).toEqual([]);
+    // Recreating a project with the missing id resolves its actions without editing them.
+    expect(findOrphanPlanProjects({ ...workspace, projects: [...workspace.projects, { id: 'missing', code: 'NEW-01', name: 'Recreated', type: 'Internal' }] })).toEqual([]);
   });
 
   it('accepts a legacy imported workspace without In progress for timer-finish repair', () => {

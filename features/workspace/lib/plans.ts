@@ -1,4 +1,4 @@
-import type { MonthlyReport, PlanItem, WeeklyReport } from '../model';
+import type { MonthlyReport, PlanItem, WeeklyReport, Workspace } from '../model';
 import { addDays, fmtDate } from './date';
 
 const PRIORITY_ORDER = { High: 0, Medium: 1, Low: 2 } as const;
@@ -64,4 +64,34 @@ export function planToActions(items: readonly PlanItem[], projectName: (id: stri
 /** Open plan items as the monthly report's "Focus for next month" rows. */
 export function planToPriorities(items: readonly PlanItem[], projectName: (id: string) => string): ReportPriority[] {
   return sortPlan(items).filter(item => item.status !== 'Done').map(item => ({ id: `plan-${item.id}`, project: item.projectId ? projectName(item.projectId) : '', priority: item.action, targetDate: shortDate(item.dueDate), estimatedHours: '' }));
+}
+
+export type PlanScope = 'weekly' | 'monthly';
+export type OrphanPlanProject = { projectId: string; items: { scope: PlanScope; period: string; item: PlanItem }[] };
+
+/**
+ * Plan items whose project isn't in the workspace (from an old or hand-edited backup, or a restored action), grouped by
+ * the missing project id. The app never drops or unlinks these itself: the person decides (create, link or restore).
+ * Recycle Bin entries are left out; they are checked when restored.
+ */
+export function findOrphanPlanProjects(workspace: Pick<Workspace, 'projects' | 'plans'>): OrphanPlanProject[] {
+  const known = new Set(workspace.projects.map(project => project.id));
+  const groups = new Map<string, OrphanPlanProject>();
+  for (const scope of ['weekly', 'monthly'] as const) {
+    for (const [period, items] of Object.entries(workspace.plans[scope])) {
+      for (const item of items) {
+        if (!item.projectId || known.has(item.projectId)) continue;
+        const group = groups.get(item.projectId) ?? { projectId: item.projectId, items: [] };
+        group.items.push({ scope, period, item });
+        groups.set(item.projectId, group);
+      }
+    }
+  }
+  return [...groups.values()];
+}
+
+/** Moves every weekly and monthly plan item from one project id to another; everything else is untouched. */
+export function relinkPlanProject<T extends Pick<Workspace, 'plans'>>(workspace: T, fromId: string, toId: string): T {
+  const relink = (byPeriod: Record<string, PlanItem[]>) => Object.fromEntries(Object.entries(byPeriod).map(([period, items]) => [period, items.map(item => (item.projectId === fromId ? { ...item, projectId: toId } : item))]));
+  return { ...workspace, plans: { ...workspace.plans, weekly: relink(workspace.plans.weekly), monthly: relink(workspace.plans.monthly) } };
 }

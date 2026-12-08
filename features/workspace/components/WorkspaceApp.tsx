@@ -33,7 +33,8 @@ import { IsoDatePicker } from './IsoDatePicker';
 import { SECTIONS, TITLES, dailyAttentionHref, hrefFor, parsePath, type Page, type PeriodPage } from '../routes';
 import { ActionPlanView } from './ActionPlanView';
 import { PeriodStepper } from './PeriodStepper';
-import { nextPeriod, planToActions, planToPriorities, previousPeriod } from '../lib/plans';
+import { findOrphanPlanProjects, nextPeriod, planToActions, planToPriorities, previousPeriod } from '../lib/plans';
+import { MissingProjectsDialog } from './MissingProjectsDialog';
 import { PlanReportPanel } from './PlanReportPanel';
 import { ReportDataModal } from './ReportDataModal';
 import { DateRangeInput } from './DateRangeInput';
@@ -651,6 +652,13 @@ export function WorkspaceApp() {
     try { if (!workspace.statuses.includes(status)) data.update(current => ({ ...current, statuses: [...current.statuses, status] })); const id = data.addLog(entry); timers.remove(timer.id); setNotice({ message: `Logged ${formatNumber(entry.hours)}h for "${timer.task}" as ${status}.`, undo: () => { data.update(current => ({ ...current, logs: current.logs.filter(log => log.id !== id) })); timers.restore(pausedAt(timer, ms)); release(); notify('Entry removed; the timer is back (paused).'); } }); } catch (error) { release(); notify(error instanceof Error ? error.message : 'Could not log this timer.', true); }
   };
   const discardTimer = (timer: Timer) => { const ms = elapsed(timer, Date.now()); timers.remove(timer.id); setNotice({ message: `Discarded the timer for "${timer.task}".`, undo: () => { timers.restore(pausedAt(timer, ms)); notify('Timer restored (paused).'); } }); };
+  // Plan actions whose project is missing: the person decides (create, link or restore); the app never drops them.
+  // "Decide later" hides the dialog until the set of missing projects changes (e.g. after an import) or the next launch.
+  const orphans = useMemo(() => findOrphanPlanProjects(workspace), [workspace]);
+  const orphanKey = orphans.map(group => `${group.projectId}:${group.items.length}`).join('|');
+  const [orphansDeferred, setOrphansDeferred] = useState('');
+  const createMissingProject = (input: Omit<Project, 'id'>, id: string) => { try { data.addProject(input, id); notify(`Created "${input.name.trim()}". Its actions are linked to it.`); return null; } catch (error) { return error instanceof Error ? error.message : 'Could not create the project.'; } };
+  const linkMissingProject = (fromId: string, toId: string, count: number) => { try { data.linkPlanProject(fromId, toId); notify(`Linked ${count} action${count === 1 ? '' : 's'} to "${projectName(toId)}".`); } catch (error) { notify(error instanceof Error ? error.message : 'Could not link the actions.', true); } };
   // Guided tour: shown once per browser profile after the workspace loads; Settings can replay it.
   const [tourOpen, setTourOpen] = useState(false);
   useEffect(() => { if (data.hydrated && !isOnboardingComplete()) setTourOpen(true); }, [data.hydrated]);
@@ -743,6 +751,7 @@ export function WorkspaceApp() {
     </main>
     {modal?.kind === 'task' && <TaskModal key={modal.id ?? 'new'} log={selectedLog} defaultDate={modal.date} initialStatus={modal.status} projects={workspace.projects} categories={workspace.categories} statuses={workspace.statuses} suggestCode={suggestCode} onCreateProject={(input, onCreated) => saveProject(input, onCreated)} onClose={() => setModal(null)} onSave={saveLog} />}
     {modal?.kind === 'project' && <ProjectModal project={selectedProject} projects={workspace.projects} suggestCode={suggestCode} onClose={() => setModal(null)} onSave={input => { const problem = saveProject(input); if (!problem) setModal(null); return problem; }} />}
+    {data.hydrated && !tourOpen && orphans.length > 0 && orphanKey !== orphansDeferred && <MissingProjectsDialog orphans={orphans} projects={workspace.projects} trash={workspace.trash} suggestCode={suggestCode} onCreate={createMissingProject} onLink={linkMissingProject} onRestore={restoreFromBin} onLater={() => setOrphansDeferred(orphanKey)} />}
     {tourOpen && !!parsePath(pathname) && <OnboardingTour onClose={closeTour} onNavigate={go} />}
     {reportModal?.kind === 'weekly' && <ReportDataModal key={`weekly-${week}`} fromPlan={{ actions: planToActions(workspace.plans.weekly[week] ?? [], projectName, today(), 'review'), nextActions: planToActions(workspace.plans.weekly[addDays(week, 7)] ?? [], projectName, today(), 'next') }} mode="weekly" periodLabel={`Week of ${fmtDate(week, { month: 'short', day: 'numeric', year: 'numeric' })}`} profile={workspace.reports.profile} weekly={workspace.reports.weekly[week] ?? emptyWeeklyReport()} onClose={() => setReportModal(null)} onSave={saveReport} />}
     {reportModal?.kind === 'monthly' && <ReportDataModal key={`monthly-${month}`} fromPlan={{ priorities: planToPriorities(workspace.plans.monthly[nextPeriod('month', month)] ?? [], projectName) }} mode="monthly" periodLabel={longMonth(month)} profile={workspace.reports.profile} monthly={workspace.reports.monthly[month] ?? emptyMonthlyReport()} onClose={() => setReportModal(null)} onSave={saveReport} />}

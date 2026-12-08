@@ -1,4 +1,4 @@
-import { PLAN_LIMIT, TRASH_LIMIT, TRASH_RETENTION_MS, type Project, type TrashItem, type WorkLog, type Workspace, type PlanItem } from '../model';
+import { PLAN_LIMIT, TRASH_LIMIT, TRASH_RETENTION_MS, type Project, type TrashItem, type WorkLog, type Workspace } from '../model';
 
 // The Recycle Bin. A deleted record leaves its collection and sits in `workspace.trash` for 72 hours. Because the bin
 // is part of the workspace, every total, chart, search and export already ignores it, and it survives restarts.
@@ -93,8 +93,8 @@ function restorePlanItem(workspace: Workspace, entry: Extract<TrashItem, { kind:
   const items = workspace.plans[entry.scope][entry.period] ?? [];
   if (items.some(item => item.id === entry.item.id)) throw new Error('That action is already back.');
   if (items.length >= PLAN_LIMIT) throw new Error(`Can't restore "${entry.label}": that plan already holds ${PLAN_LIMIT} actions.`);
-  const projectGone = Boolean(entry.item.projectId) && !workspace.projects.some(project => project.id === entry.item.projectId);
-  const item: PlanItem = projectGone ? { ...entry.item, projectId: '' } : entry.item;
-  const plans = { ...workspace.plans, [entry.scope]: { ...workspace.plans[entry.scope], [entry.period]: [...items, item] } };
-  return { workspace: { ...workspace, plans }, note: projectGone ? 'Its project no longer exists, so the action was restored without a project.' : undefined };
+  // An action comes back exactly as it was. If its project is gone, the app asks the person what to do with it
+  // (create, link or restore a project) instead of unlinking it here.
+  const plans = { ...workspace.plans, [entry.scope]: { ...workspace.plans[entry.scope], [entry.period]: [...items, entry.item] } };
+  return { workspace: { ...workspace, plans } };
 }

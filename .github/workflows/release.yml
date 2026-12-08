@@ -10,7 +10,6 @@ jobs:
       matrix:
         include:
           - { platform: macos-latest, args: '--target aarch64-apple-darwin' }
-          - { platform: macos-latest, args: '--target x86_64-apple-darwin' }
           - { platform: windows-latest, args: '' }
     runs-on: ${{ matrix.platform }}
     steps:
@@ -18,7 +17,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: npm }
       - uses: dtolnay/rust-toolchain@stable
-        with: { targets: "${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}" }
+        with: { targets: "${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin' || '' }}" }
       - run: npm ci
       - uses: tauri-apps/tauri-action@v0
         env:

@@ -30,7 +30,7 @@ The app checks for signed updates from **Settings & data → App updates** (and 
 1. Generate a signing key once: `npx tauri signer generate -w ~/.tauri/intelligile.key`. Keep the private key secret and backed up; losing it means installed apps can no longer be updated.
 2. Put the printed **public** key in `plugins.updater.pubkey` in `src-tauri/tauri.conf.json`, and set `plugins.updater.endpoints` to your repository's `https://github.com/<owner>/<repo>/releases/latest/download/latest.json`.
 3. Add repository secrets `TAURI_SIGNING_PRIVATE_KEY` (the key file's contents) and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
-4. Bump `version` in `src-tauri/tauri.conf.json` and `package.json`, then push a tag such as `v2.1.0`. `.github/workflows/release.yml` builds macOS (Apple silicon and Intel) and Windows, signs the update bundles and publishes `latest.json`.
+4. Bump `version` in `src-tauri/tauri.conf.json` and `package.json`, then push a tag such as `v2.1.0`. `.github/workflows/release.yml` builds macOS (Apple silicon) and Windows, signs the update bundles and publishes `latest.json`.
 
 For local signed builds set `TAURI_SIGNING_PRIVATE_KEY` to the key's contents. Installers are not yet code-signed (Apple notarization, Windows certificate), so first launch shows an OS warning; in-app updates are unaffected.
 

@@ -1,6 +1,6 @@
 [package]
 name = "intelligile-work-log"
-version = "2.1.2"
+version = "2.1.3"
 description = "Intelligile Work Log"
 edition = "2021"
 

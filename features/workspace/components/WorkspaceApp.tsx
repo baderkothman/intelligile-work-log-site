@@ -515,7 +515,7 @@ function Sidebar({ page, collapsed, mobile, logCount, trashCount, onToggleCollap
       {item.id === 'trash' && !!trashCount && chip(trashCount, `${trashCount} deleted items`)}
     </Link>, item.id);
   };
-  const section = (label: string, first = false) => <><p className={cn('mb-2 px-2 text-xs font-semibold tracking-[.14em] text-[var(--wl-nav-muted)] rail:hidden', first ? 'mt-0' : 'mt-6')}>{label}</p><Separator className={cn('mx-2 mb-3 hidden w-auto bg-[var(--wl-nav-line)] rail:block', first ? 'mt-0' : 'mt-4')} /></>;
+  const section = (label: string, first = false) => <><p className={cn('mb-2 px-2 text-xs font-semibold tracking-[.14em] text-[var(--wl-nav-muted)] rail:hidden', first ? 'mt-0' : 'mt-6')}>{label}</p><Separator className={cn('mx-2 mb-3 hidden data-horizontal:w-auto bg-[var(--wl-nav-line)] rail:block', first ? 'mt-0' : 'mt-4')} /></>;
   return <div className="flex h-full flex-col overflow-x-hidden overflow-y-auto overscroll-y-contain bg-[var(--wl-nav-bg)] p-4 text-[var(--wl-nav-fg)] rail:p-3">
     <Link href="/" aria-label="Intelligile Work Log, go to overview" className="mb-3 block rounded-2xl px-2 pt-2 pb-4 text-inherit no-underline rail:mb-0 rail:flex rail:h-[60px] rail:items-center rail:justify-center rail:rounded-none rail:p-0">
       {/* The white logo from the brand kit: full lockup in the sidebar, the pill mark alone in the rail. */}

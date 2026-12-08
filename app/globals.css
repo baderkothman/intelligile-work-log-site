@@ -1,0 +1,248 @@
+@import 'tailwindcss';
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+/* The collapsed sidebar rail: desktop only, keyed on the attribute an inline script sets before first paint. */
+@custom-variant rail {
+    @media (min-width: 900px) {
+        html[data-sidebar="collapsed"] & { @slot; }
+    }
+}
+
+/* MUI's breakpoints (sm 600, md 900, lg 1200, xl 1536) so responsive behaviour, and the 900px sidebar rail, are unchanged. */
+@theme {
+    --breakpoint-sm: 600px;
+    --breakpoint-md: 900px;
+    --breakpoint-lg: 1200px;
+    --breakpoint-xl: 1536px;
+    --font-sans: "Avenir Next LT Pro", "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
+    --font-heading: var(--font-sans);
+}
+
+@theme inline {
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --color-mint: var(--mint);
+    --color-mint-foreground: var(--mint-foreground);
+    --color-mint-hover: var(--mint-hover);
+    --color-success: var(--success);
+    --color-warning: var(--warning);
+    --color-info: var(--info);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+    /* Brand palette (Design.md). Hex values, not the preset's greys. */
+    --background: #f3f6f5;
+    --foreground: #17363a;
+    --card: #ffffff;
+    --card-foreground: #17363a;
+    --popover: #ffffff;
+    --popover-foreground: #17363a;
+    --primary: #006362;
+    --primary-foreground: #ffffff;
+    --secondary: #dcf1ea;
+    --secondary-foreground: #004a49;
+    --muted: #edf2ed;
+    --muted-foreground: #546a6d;
+    --accent: #e6f0ee;
+    --accent-foreground: #17363a;
+    --destructive: #b3261e;
+    --mint: #9fd9ca;
+    --mint-foreground: #004a49;
+    --mint-hover: #86cbba;
+    --success: #2a7a4b;
+    --warning: #b8400f;
+    --info: #005cab;
+    --border: #dde6e5;
+    --input: #bccbca;
+    --ring: #0089fa;
+    --chart-1: #2a78d6;
+    --chart-2: #eb6834;
+    --chart-3: #1baf7a;
+    --chart-4: #eda100;
+    --chart-5: #e87ba4;
+    --radius: 0.5rem;
+    --sidebar: #006362;
+    --sidebar-foreground: #ffffff;
+    --sidebar-primary: #9fd9ca;
+    --sidebar-primary-foreground: #004a49;
+    --sidebar-accent: #9fd9ca;
+    --sidebar-accent-foreground: #004a49;
+    --sidebar-border: transparent;
+    --sidebar-ring: #0089fa;
+    color-scheme: light;
+    --wl-sidebar-width: 260px;
+    --wl-focus: #0089fa; --wl-scrollbar: #c9d5d4;
+    --wl-appbar-bg: rgba(255,255,255,.85); --wl-appbar-filter: saturate(160%) blur(10px);
+    --wl-tint-total: rgba(0,99,98,.07); --wl-tint-primary: rgba(0,99,98,.10); --wl-tint-success: rgba(42,122,75,.12);
+    --wl-bar-project: #018e8f;
+    /* Project types in the brand colours: Internal purple, External teal, Admin the neutral grey of "other". */
+    --wl-type-internal: #9a4d9e; --wl-type-external: #00a0af; --wl-type-admin: #8b9b9d;
+    /* Chart series, in fixed order (never cycled). Validated for colour-blind separation on the light surface. */
+    --wl-series-1: #2a78d6; --wl-series-2: #eb6834; --wl-series-3: #1baf7a; --wl-series-4: #eda100; --wl-series-5: #e87ba4; --wl-series-6: #008300; --wl-series-other: #9aa7a8;
+    --wl-nav-bg: #006362; --wl-nav-fg: #ffffff; --wl-nav-muted: #cdeee6; --wl-nav-hover: rgba(255,255,255,.12); --wl-nav-selected-bg: #9fd9ca; --wl-nav-selected-fg: #004a49; --wl-nav-line: rgba(255,255,255,.2); --wl-nav-chip: rgba(255,255,255,.16); --wl-nav-border: transparent;
+    --wl-chip-internal-fg: #68007f; --wl-chip-internal-bg: #f0e5f1; --wl-chip-external-fg: #006362; --wl-chip-external-bg: #e1f3ef; --wl-chip-admin-fg: #5d7477; --wl-chip-admin-bg: #edf1f1;
+    --wl-chip-done-fg: #2a7a4b; --wl-chip-done-bg: #e7f7ed; --wl-chip-progress-fg: #005cab; --wl-chip-progress-bg: #e6f2ff; --wl-chip-hold-fg: #a35a00; --wl-chip-hold-bg: #fff3df; --wl-chip-todo-fg: #5d7477; --wl-chip-todo-bg: #edf0ee;
+}
+
+.dark {
+    --background: #0b1d20;
+    --foreground: #eef8f7;
+    --card: #122b2f;
+    --card-foreground: #eef8f7;
+    --popover: #122b2f;
+    --popover-foreground: #eef8f7;
+    --primary: #4cc3bd;
+    --primary-foreground: #062b2a;
+    --secondary: rgba(159,217,202,.16);
+    --secondary-foreground: #c9ebe2;
+    --muted: rgba(214,240,240,.14);
+    --muted-foreground: #a9c3c4;
+    --accent: rgba(88,208,215,.14);
+    --accent-foreground: #eef8f7;
+    --destructive: #f27a72;
+    --mint: #9fd9ca;
+    --mint-foreground: #0b2a29;
+    --mint-hover: #86cbba;
+    --success: #70c48a;
+    --warning: #f2a35d;
+    --info: #6dbbff;
+    --border: rgba(214,240,240,.12);
+    --input: rgba(214,240,240,.2);
+    --ring: #6dbbff;
+    --chart-1: #3987e5;
+    --chart-2: #d95926;
+    --chart-3: #199e70;
+    --chart-4: #c98500;
+    --chart-5: #d55181;
+    --sidebar: #0a1f1f;
+    --sidebar-foreground: #d9ecec;
+    --sidebar-primary: #9fd9ca;
+    --sidebar-primary-foreground: #9fd9ca;
+    --sidebar-accent: rgba(159,217,202,.16);
+    --sidebar-accent-foreground: #9fd9ca;
+    --sidebar-border: rgba(214,240,240,.12);
+    --sidebar-ring: #6dbbff;
+    color-scheme: dark;
+    --wl-focus: #6dbbff; --wl-scrollbar: rgba(214,240,240,.22);
+    --wl-appbar-bg: rgba(18,43,47,.85);
+    --wl-tint-total: rgba(76,195,189,.14); --wl-tint-primary: rgba(76,195,189,.20); --wl-tint-success: rgba(112,196,138,.18);
+    --wl-bar-project: #4cc3bd;
+    --wl-type-internal: #944c99; --wl-type-external: #0fa6b2; --wl-type-admin: #6f8183;
+    --wl-series-1: #3987e5; --wl-series-2: #d95926; --wl-series-3: #199e70; --wl-series-4: #c98500; --wl-series-5: #d55181; --wl-series-6: #0ca30c; --wl-series-other: #6f8183;
+    --wl-nav-bg: #0a1f1f; --wl-nav-fg: #d9ecec; --wl-nav-muted: #8fb3b5; --wl-nav-hover: rgba(214,240,240,.08); --wl-nav-selected-bg: rgba(159,217,202,.16); --wl-nav-selected-fg: #9fd9ca; --wl-nav-line: rgba(214,240,240,.12); --wl-nav-chip: rgba(214,240,240,.1); --wl-nav-border: rgba(214,240,240,.12);
+    --wl-chip-internal-fg: #e2a6e6; --wl-chip-internal-bg: rgba(154,77,158,.28); --wl-chip-external-fg: #7de0e4; --wl-chip-external-bg: rgba(0,160,175,.24); --wl-chip-admin-fg: #d6e4e5; --wl-chip-admin-bg: rgba(139,155,157,.24);
+    --wl-chip-done-fg: #a9e6bc; --wl-chip-done-bg: rgba(42,122,75,.28); --wl-chip-progress-fg: #9ed0ff; --wl-chip-progress-bg: rgba(0,92,171,.28); --wl-chip-hold-fg: #ffc28f; --wl-chip-hold-bg: rgba(163,90,0,.28); --wl-chip-todo-fg: #c2d1d2; --wl-chip-todo-bg: rgba(93,116,119,.28);
+}
+
+/* The rail only exists on desktop; the attribute is set by an inline script before first paint (preferences.ts). */
+@media (min-width: 900px) { html[data-sidebar="collapsed"] { --wl-sidebar-width: 76px; } }
+/* Translucent chrome becomes solid paper when people ask for less transparency or more contrast. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    :root { --wl-appbar-bg: #ffffff; --wl-appbar-filter: none; }
+    :root.dark { --wl-appbar-bg: #122b2f; }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    box-sizing: border-box;
+    scrollbar-color: var(--wl-scrollbar) transparent;
+  }
+  html {
+    @apply font-sans;
+    /* Scrolling stops at the edges: no rubber-band bounce past the page, and no sideways swipe-back. */
+    overscroll-behavior: none;
+  }
+  body {
+    @apply bg-background text-foreground;
+    margin: 0;
+    overflow-x: clip;
+    overscroll-behavior: none;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  b, strong { font-weight: 600; }
+  button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
+  *:focus-visible { outline: 2px solid var(--wl-focus); outline-offset: 2px; border-radius: 3px; }
+  ::selection { background: color-mix(in srgb, #9fd9ca 70%, transparent); }
+  /* An inner scroll area (menus, dialogs, pickers, lists) that reaches its end doesn't hand the scroll to the page behind it. */
+  [data-slot="popover-content"], [data-slot="select-content"], [data-slot="dropdown-menu-content"], [data-slot="dialog-content"], [data-slot="sheet-content"], [data-scroll-contain] { overscroll-behavior-y: contain; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Print: always the light theme on white paper, no app chrome, nothing split across pages that doesn't need to be. */
+.print-only { display: none; }
+@page { size: A4; margin: 12mm; }
+@media print {
+  html:root, html:root.dark {
+    color-scheme: light;
+    --background: #ffffff; --foreground: #17363a; --card: #ffffff; --card-foreground: #17363a; --popover: #ffffff; --popover-foreground: #17363a;
+    --primary: #006362; --primary-foreground: #ffffff; --secondary: #dcf1ea; --secondary-foreground: #004a49; --muted: #edf2ed; --muted-foreground: #546a6d;
+    --accent: #e6f0ee; --accent-foreground: #17363a; --destructive: #b3261e; --success: #2a7a4b; --warning: #b8400f; --info: #005cab; --border: #dde6e5; --input: #bccbca;
+    --wl-tint-total: rgba(0,99,98,.07); --wl-tint-primary: rgba(0,99,98,.10); --wl-tint-success: rgba(42,122,75,.12); --wl-bar-project: #018e8f;
+    --wl-type-internal: #9a4d9e; --wl-type-external: #00a0af; --wl-type-admin: #8b9b9d;
+    --wl-series-1: #2a78d6; --wl-series-2: #eb6834; --wl-series-3: #1baf7a; --wl-series-4: #eda100; --wl-series-5: #e87ba4; --wl-series-6: #008300; --wl-series-other: #9aa7a8;
+    --wl-chip-internal-fg: #68007f; --wl-chip-internal-bg: #f0e5f1; --wl-chip-external-fg: #006362; --wl-chip-external-bg: #e1f3ef; --wl-chip-admin-fg: #5d7477; --wl-chip-admin-bg: #edf1f1;
+    --wl-chip-done-fg: #2a7a4b; --wl-chip-done-bg: #e7f7ed; --wl-chip-progress-fg: #005cab; --wl-chip-progress-bg: #e6f2ff; --wl-chip-hold-fg: #a35a00; --wl-chip-hold-bg: #fff3df; --wl-chip-todo-fg: #5d7477; --wl-chip-todo-bg: #edf0ee;
+  }
+  html, body { background: #fff !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .no-print, [data-sonner-toaster], [data-slot="tooltip-content"] { display: none !important; }
+  .print-only { display: block !important; }
+  /* Shadows print as grey bands, and the container's screen padding wastes the page. */
+  [data-slot="card"], [data-panel] { box-shadow: none !important; border-color: #dde6e5 !important; }
+  [data-page-container] { padding: 0 !important; max-width: none !important; }
+  /* Keep each chart or card whole; long tables may break between rows, with the header repeated. */
+  [data-slot="card"], [data-panel]:not(:has(table)) { break-inside: avoid; }
+  tr { break-inside: avoid; }
+  thead { display: table-header-group; }
+  /* Tables fit the page width: wrap instead of scrolling sideways, with tighter cells. */
+  [data-slot="table-container"] { overflow: visible !important; }
+  table { width: 100% !important; table-layout: auto; }
+  [data-slot="table-cell"], [data-slot="table-head"] { padding: 4px 6px !important; font-size: 8.5pt !important; min-width: 0 !important; white-space: normal !important; }
+  [data-slot="table-head"] { font-size: 7pt !important; }
+  h1, h2, h3, h6 { break-after: avoid; }
+  /* Inline status dropdowns print as their chip, without the arrow. */
+  [data-slot="select-icon"] { display: none !important; }
+}

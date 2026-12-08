@@ -201,7 +201,7 @@ A disciplined palette drawn from the logo, deep teal, teal and mint, on cool, al
 ### Status
 
 - **Done Green** (#2a7a4b on #e7f7ed), **In-progress Navy** (#005cab on #e6f2ff), **On-hold Amber** (#a35a00 on #fff3df), **Not-started Grey** (#5d7477 on #edf0ee). Each chip is text on a wash, so the label always carries the meaning.
-- **Danger Red** (#b3261e): destructive actions (delete icons, Reset workspace) and errors. **Warning Orange** (#b8400f) is MUI's warning tone and appears only in alerts.
+- **Danger Red** (#b3261e): destructive actions (delete icons, Reset workspace) and errors. **Warning Orange** (#b8400f) is the warning tone and appears only in alerts.
 - **Focus Blue** (#0089fa light, #6dbbff dark): the focus ring, and nothing else.
 
 ### Data
@@ -308,7 +308,7 @@ Borders are always 1px hairlines; no element carries a thick coloured edge.
 
 ### Inputs / Fields
 
-- **Style:** an MUI outlined field, small (40px), 8px corners, a 1px border, and labels that float above the outline. In the dark theme the field sits on a 14% black wash with a 20% light border.
+- **Style:** a shadcn/ui input, 40px tall, 8px corners, a 1px border, and a label above the field. In the dark theme the field sits on a 14% black wash with a 20% light border.
 - **Dates:** a single date field with a calendar popover. It shows "Nov 3, 2026" and stores ISO. Date ranges are one field with a two-click calendar and quick ranges (Today, This week, Last month…).
 - **Period stepper:** ‹ [date field] › plus a "Today" / "This week" button. It steps through days, weeks or months; the next arrow is disabled at today.
 - **Error:** inline error-red helper text, with `role="alert"` in dialogs.
@@ -328,7 +328,7 @@ The one warm surface in the app. It is an Attention Wash panel with a 1px Attent
 
 ### Charts
 
-MUI X Charts, using single-series teal bars, type-stacked columns, ranked horizontal bars, a counts line chart, and part-to-whole donuts. Every chart has a hover tooltip. Charts with two or more series have a legend, and donuts list each slice with its name, hours and share. The grid is dashed and recessive, and axis lines use the divider colour. An empty chart shows a compact muted panel ("No hours logged in this period") instead of empty axes.
+shadcn/ui Chart (Recharts), using single-series teal bars, type-stacked columns, ranked horizontal bars, a counts line chart, and part-to-whole donuts. Every chart has a hover tooltip. Charts with two or more series have a legend, and donuts list each slice with its name, hours and share. The grid is dashed and recessive, and axis lines use the divider colour. An empty chart shows a compact muted panel ("No hours logged in this period") instead of empty axes.
 
 ## Do's and Don'ts
 

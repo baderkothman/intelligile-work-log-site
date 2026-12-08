@@ -1,6 +1,6 @@
 'use client';
 
-import { Box, TableCell, TableRow, Typography } from '@mui/material';
+import { TableCell, TableRow } from '@/components/ui/table';
 import { loggedHours } from '../lib/hours';
 import type { Project, WorkLog } from '../model';
 import { formatNumber } from '../lib/date';
@@ -9,7 +9,7 @@ import { FilterValue } from './WorkFilters';
 import { Panel } from './ui';
 
 type Bucket = { id: string; label: string; logs: WorkLog[]; dates?: string };
-const totalRowSx = { bgcolor: 'var(--wl-tint-total)' };
+const TOTAL_ROW = 'bg-[var(--wl-tint-total)] hover:bg-[var(--wl-tint-total)]';
 const hours = (value: number) => `${formatNumber(value)}h`;
 
 function summarize(logs: WorkLog[], projectType: (id: string) => string) {
@@ -51,13 +51,13 @@ export function PeriodSummaryTable({ title, caption, unit, buckets, logs, projec
     ...(weeks ? [{ key: 'dates', label: 'Dates (Mon – Sun)', value: (row: Row) => row.id, render: (row: Row) => row.dates }] : []),
     ...metrics
   ];
-  return <Panel sx={{ mb: 2.5 }}>
-    <Box sx={{ p: 2.5, pb: 1.5 }}>
-      <Typography variant="h6" component="h2">{title}</Typography>
-      <Typography variant="caption" color="text.secondary">{caption}</Typography>
-    </Box>
+  return <Panel className="mb-5">
+    <div className="p-5 pb-3">
+      <h2 className="text-[1.05rem] font-semibold">{title}</h2>
+      <p className="text-xs text-muted-foreground">{caption}</p>
+    </div>
     <SortableTable label={title} rows={rows} columns={columns} rowKey={row => row.id} initialSort={{ key: 'period', direction: 'asc' }}
-      footer={<TableRow sx={totalRowSx}><TableCell component="th" scope="row" colSpan={weeks ? 2 : 1}>
+      footer={<TableRow className={TOTAL_ROW}><TableCell colSpan={weeks ? 2 : 1} className="font-semibold">
         <b>{weeks ? 'MONTH TOTAL' : 'YEAR TOTAL'}</b></TableCell>
         <TableCell><b>{hours(total.hours)}</b></TableCell>
         <TableCell>{hours(total.Internal)}</TableCell><TableCell>{hours(total.External)}</TableCell><TableCell>{hours(total.Admin)}</TableCell>
@@ -92,7 +92,7 @@ export function ProjectHoursTable({ label, buckets, projects, logs, monthly }: {
   ];
   const sum = (values: Map<string, number>) => [...values.values()].reduce((total, value) => total + value, 0);
   return <SortableTable label={label} rows={projects} columns={columns} rowKey={project => project.id} footer={
-    <TableRow sx={totalRowSx}><TableCell component="th" scope="row"><b>TOTAL</b></TableCell>
+    <TableRow className={TOTAL_ROW}><TableCell className="font-semibold">TOTAL</TableCell>
       {buckets.map((bucket, index) => <TableCell key={bucket.id}><b>{display(sum(periodTotals[index]))}</b></TableCell>)}
       <TableCell><b>{display(sum(totals))}</b></TableCell>
     </TableRow>

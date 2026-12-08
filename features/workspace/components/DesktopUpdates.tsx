@@ -1,11 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Alert from '@mui/material/Alert';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
+import { CircleCheck, Info, TriangleAlert } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 import type { Update } from '@tauri-apps/plugin-updater';
 import { isDesktopApp } from '../lib/desktop';
 import { Panel } from './ui';
@@ -44,15 +42,15 @@ export function DesktopUpdates() {
 
   if (!desktop) return null;
   const busy = state.kind === 'checking' || state.kind === 'installing';
-  return <Panel sx={{ mb: 2.5 }}><Box sx={{ p: 2.5 }}>
-    <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ sm: 'center' }} spacing={1.5}>
-      <Box><Typography variant="h6">App updates</Typography><Typography variant="caption" color="text.secondary">Updates are signed and verified before they install. Your workspace is kept.</Typography></Box>
+  return <Panel className="mb-5"><div className="p-5">
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div><h2 className="text-[1.05rem] font-semibold">App updates</h2><p className="text-xs text-muted-foreground">Updates are signed and verified before they install. Your workspace is kept.</p></div>
       {state.kind === 'available'
-        ? <Button variant="contained" onClick={() => void install(state.update)} sx={{ flexShrink: 0 }}>Install {state.update.version} and restart</Button>
-        : <Button variant="outlined" disabled={busy} onClick={() => void check()} sx={{ flexShrink: 0 }}>{state.kind === 'checking' ? 'Checking…' : state.kind === 'installing' ? 'Installing…' : 'Check for updates'}</Button>}
-    </Stack>
-    {state.kind === 'current' && <Alert severity="success" sx={{ mt: 2 }}>You're on the latest version.</Alert>}
-    {state.kind === 'available' && <Alert severity="info" sx={{ mt: 2 }}>Version {state.update.version} is available.</Alert>}
-    {state.kind === 'error' && <Alert severity="warning" sx={{ mt: 2 }}>Couldn't check for updates: {state.message}</Alert>}
-  </Box></Panel>;
+        ? <Button onClick={() => void install(state.update)} className="shrink-0">Install {state.update.version} and restart</Button>
+        : <Button variant="outline" disabled={busy} onClick={() => void check()} className="shrink-0">{state.kind === 'checking' ? 'Checking…' : state.kind === 'installing' ? 'Installing…' : 'Check for updates'}</Button>}
+    </div>
+    {state.kind === 'current' && <Alert variant="success" className="mt-4"><CircleCheck /><AlertDescription>You&apos;re on the latest version.</AlertDescription></Alert>}
+    {state.kind === 'available' && <Alert variant="info" className="mt-4"><Info /><AlertDescription>Version {state.update.version} is available.</AlertDescription></Alert>}
+    {state.kind === 'error' && <Alert variant="warning" className="mt-4"><TriangleAlert /><AlertDescription>Couldn&apos;t check for updates: {state.message}</AlertDescription></Alert>}
+  </div></Panel>;
 }

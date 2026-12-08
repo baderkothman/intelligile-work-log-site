@@ -1,6 +1,6 @@
 # Intelligile — Next.js Work Log
 
-The workbook conversion is now a typed Next.js App Router project with feature-based boundaries and a Material UI implementation aligned to `Design.md`.
+The workbook conversion is now a typed Next.js App Router project with feature-based boundaries and a [shadcn/ui](https://ui.shadcn.com) (Radix, Tailwind CSS v4) implementation aligned to `Design.md`.
 
 ## Run it
 
@@ -45,7 +45,8 @@ For local signed builds set `TAURI_SIGNING_PRIVATE_KEY` to the key's contents. I
 - `features/workspace/hooks/useWorkspace.ts` — client workspace state and CRUD operations.
 - `features/workspace/components/WorkspaceApp.tsx` — feature views and interaction components.
 - `features/workspace/components/ReportDataModal.tsx` — structured weekly and monthly report inputs.
-- `components/providers/AppProviders.tsx` — the MUI 7 theme, brand tokens, focus treatment, reduced-motion behavior, and print rules.
+- `app/globals.css` — the Tailwind v4 theme: shadcn tokens mapped to the brand palette, the `--wl-*` chart/chip/sidebar tokens, MUI-equivalent breakpoints, focus treatment, reduced-motion behavior, and print rules.
+- `components/ui/` — the shadcn/ui components (source, edit freely); `components/providers/` — the colour-mode and tooltip/toast providers.
 - `proxy.ts` and `next.config.mjs` — security response headers.
 
 ## Security posture

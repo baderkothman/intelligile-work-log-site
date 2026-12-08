@@ -1,51 +1,40 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Alert, AppBar, Avatar, Box, Button, Card, CardContent, Chip, Container, Dialog, DialogActions, DialogContent, DialogTitle,
-  Divider, Drawer, Fab, Grid, IconButton, InputAdornment, LinearProgress, List, ListItemButton,
-  ListItemIcon, ListItemText, MenuItem, Paper, Select, Skeleton, Snackbar, Stack, Tab, Tabs, TextField, Toolbar, Tooltip, Typography, useMediaQuery, useTheme
-} from '@mui/material';
-import AddRoundedIcon from '@mui/icons-material/AddRounded';
-import PrintRoundedIcon from '@mui/icons-material/PrintRounded';
-import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
-import AssessmentRoundedIcon from '@mui/icons-material/AssessmentRounded';
-import CalendarMonthRoundedIcon from '@mui/icons-material/CalendarMonthRounded';
-import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded';
-import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
-import CheckCircleOutlineRoundedIcon from '@mui/icons-material/CheckCircleOutlineRounded';
-import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
-import CloudDownloadRoundedIcon from '@mui/icons-material/CloudDownloadRounded';
-import CloudUploadRoundedIcon from '@mui/icons-material/CloudUploadRounded';
-import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
-import DarkModeRoundedIcon from '@mui/icons-material/DarkModeRounded';
-import EditRoundedIcon from '@mui/icons-material/EditRounded';
-import FolderOpenRoundedIcon from '@mui/icons-material/FolderOpenRounded';
-import GridViewRoundedIcon from '@mui/icons-material/GridViewRounded';
-import HelpOutlineRoundedIcon from '@mui/icons-material/HelpOutlineRounded';
-import FilterAltOutlinedIcon from '@mui/icons-material/FilterAltOutlined';
-import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
-import ListAltRoundedIcon from '@mui/icons-material/ListAltRounded';
-import MenuRoundedIcon from '@mui/icons-material/MenuRounded';
-import ReportProblemRoundedIcon from '@mui/icons-material/ReportProblemRounded';
-import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
-import SettingsRoundedIcon from '@mui/icons-material/SettingsRounded';
-import TimelineRoundedIcon from '@mui/icons-material/TimelineRounded';
-import LightModeRoundedIcon from '@mui/icons-material/LightModeRounded';
-import { useColorMode } from '@/components/providers/AppProviders';
-import { DARK_SELECTOR, SIDEBAR_COLLAPSED_SELECTOR, SIDEBAR_RAIL_MEDIA, SIDEBAR_STORAGE_KEY } from '@/components/providers/preferences';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { toast } from 'sonner';
+import {
+  ArrowRight, CalendarCheck, CalendarDays, ChartColumn, ChevronLeft, ChevronRight, CircleCheck, CircleHelp, ClipboardList, CloudDownload, CloudUpload, Loader2,
+  Filter, FolderOpen, Info, LayoutGrid, ListChecks, type LucideIcon, Menu, Moon, Pencil, Play, Plus, Printer, Search, Settings, Sun, Trash2, TrendingUp, TriangleAlert
+} from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Field, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
+import { Progress } from '@/components/ui/progress';
+import { Separator } from '@/components/ui/separator';
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { useColorMode } from '@/components/providers/color-mode';
+import { SIDEBAR_STORAGE_KEY } from '@/components/providers/preferences';
+import { useMediaQuery } from '@/hooks/use-media-query';
+import { cn } from '@/lib/utils';
 import { saveFile } from '../lib/desktop';
 import { DesktopUpdates } from './DesktopUpdates';
-import { usePathname, useRouter } from 'next/navigation';
 import { IsoDatePicker } from './IsoDatePicker';
 import { SECTIONS, TITLES, dailyAttentionHref, hrefFor, parsePath, type Page, type PeriodPage } from '../routes';
 import { ActionPlanView } from './ActionPlanView';
 import { PeriodStepper } from './PeriodStepper';
 import { nextPeriod, planToActions, planToPriorities, previousPeriod } from '../lib/plans';
 import { PlanReportPanel } from './PlanReportPanel';
-import ChecklistRoundedIcon from '@mui/icons-material/ChecklistRounded';
-import TodayRoundedIcon from '@mui/icons-material/TodayRounded';
 import { ReportDataModal } from './ReportDataModal';
 import { DateRangeInput } from './DateRangeInput';
 import { StatusChip } from './StatusChip';
@@ -53,20 +42,20 @@ import { FilterValue, WorkFilterBar, WorkFilterContext, useWorkFilters, type Ext
 import { OnboardingTour } from './OnboardingTour';
 import { ProjectModal, TaskModal } from './EntryDialogs';
 import { RecycleBinView } from './RecycleBinView';
-import DeleteSweepRoundedIcon from '@mui/icons-material/DeleteSweepRounded';
 import { outputRequired } from '../lib/logRules';
-import { countsTowardHours, isDone, isNotStarted, loggedHours, sumHours } from '../lib/hours';
+import { countsTowardHours, loggedHours, sumHours } from '../lib/hours';
 import { nextProjectCode } from '../lib/projectCode';
 import { isOnboardingComplete, markOnboardingComplete, resetOnboarding } from '../lib/onboarding';
+import { StatusSelect } from './StatusSelect';
+import { TextField } from './fields';
 import { SortableTable, type SortableColumn } from './SortableTable';
 import { PeriodSummaryTable, ProjectHoursTable } from './ReportTables';
 import { StandupAttendance } from './StandupAttendance';
 import { filterWorkspace, workFilterOptions, type WorkFacet, type WorkFilters } from '../lib/workFilters';
-import { ChartPanel, EmptyState, PageHeading, Panel } from './ui';
+import { ChartPanel, EmptyState, PageHeading, Panel, TokenChip } from './ui';
 import { TimerControls } from './TimerControls';
 import { useTimers } from '../hooks/useTimers';
 import { MIN_LOGGABLE_MS, elapsed, isRunning, timerToLog, type Timer, type TimerInput } from '../lib/timers';
-import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded';
 import { CountLines, HoursColumns, RankedBars, ShareDonut, StackedColumns, type StackSeries } from './ReportCharts';
 import { OTHER_COLOR, colorAt, foldSlices, type Slice } from '../lib/chartData';
 import { EMPTY_RANGE, inRange, type DateRange } from '../lib/dateRange';
@@ -83,8 +72,8 @@ type Modal = { kind: 'task' | 'project'; id?: string; date?: string; status?: st
 type ReportModal = { kind: 'weekly' | 'monthly' } | null;
 // Kept after closing so the dialog's text doesn't blank out during its exit transition.
 type Confirm = { open: boolean; title: string; body: string; confirmLabel: string; onConfirm: () => void };
-const NAV = [{ id: 'overview', label: 'Overview', icon: GridViewRoundedIcon }, { id: 'daily', label: 'Daily log', icon: ListAltRoundedIcon }, { id: 'week-plan', label: 'Action plans', icon: ChecklistRoundedIcon, also: ['month-plan'] }, { id: 'weekly', label: 'Reports', icon: AssessmentRoundedIcon, also: ['monthly', 'yearly'] }] as const;
-const MANAGE = [{ id: 'projects', label: 'Projects', icon: FolderOpenRoundedIcon }, { id: 'trash', label: 'Recycle Bin', icon: DeleteSweepRoundedIcon }, { id: 'settings', label: 'Settings & data', icon: SettingsRoundedIcon }, { id: 'guide', label: 'How it works', icon: HelpOutlineRoundedIcon }] as const;
+const NAV = [{ id: 'overview', label: 'Overview', icon: LayoutGrid }, { id: 'daily', label: 'Daily log', icon: ClipboardList }, { id: 'week-plan', label: 'Action plans', icon: ListChecks, also: ['month-plan'] }, { id: 'weekly', label: 'Reports', icon: ChartColumn, also: ['monthly', 'yearly'] }] as const;
+const MANAGE = [{ id: 'projects', label: 'Projects', icon: FolderOpen }, { id: 'trash', label: 'Recycle Bin', icon: Trash2 }, { id: 'settings', label: 'Settings & data', icon: Settings }, { id: 'guide', label: 'How it works', icon: CircleHelp }] as const;
 
 // Hours always go through lib/hours: Not started work is recorded but never counted.
 const totalHours = (logs: WorkLog[]) => sumHours(logs);
@@ -101,11 +90,8 @@ function groupHours(logs: WorkLog[], key: (log: WorkLog) => string) {
 }
 // Work that isn't finished: shown in amber with a warning icon wherever it's listed, so it's never colour alone.
 const needsAttention = (log: WorkLog) => log.status === 'In progress' || log.status === 'On hold';
-const attentionRowSx = { bgcolor: 'var(--wl-chip-hold-bg)' };
+const ATTENTION_ROW = 'bg-[var(--wl-chip-hold-bg)] hover:bg-[var(--wl-chip-hold-bg)]';
 const sortedLogs = (logs: WorkLog[]) => [...logs].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
-const iconSx = { fontSize: 20 };
-// Row and card actions: 20px icon + 10px padding each side = 40px target, kept 8px apart (Fitts, WCAG 2.5.8).
-const actionButtonSx = { p: 1.25 };
 const typeColor = (type: string) => `var(--wl-type-${type === 'Internal' ? 'internal' : type === 'External' ? 'external' : 'admin'})`;
 const PROJECT_TYPE_KEYS = ['Internal', 'External', 'Admin'] as const;
 const typeLabel = (type: string) => (type === 'Admin' ? 'Admin & other' : type);
@@ -122,9 +108,20 @@ function projectSeries(groups: WorkLog[][], logs: WorkLog[], projects: Project[]
   return other.some(value => value > 0) ? [...series, { label: 'Other projects', color: OTHER_COLOR, data: other }] : series;
 }
 
-function StatCard({ title, value, foot, icon: Icon }: { title: string; value: string | number; foot: string; icon: typeof TimelineRoundedIcon }) { return <Card sx={{ height: '100%' }}><CardContent><Stack direction="row" justifyContent="space-between" alignItems="center"><Typography variant="body2" color="text.secondary" fontWeight={700}>{title}</Typography><Avatar sx={{ bgcolor: 'var(--wl-tint-success)', color: 'success.main', width: 34, height: 34, display: { xs: 'none', sm: 'flex' } }}><Icon sx={{ fontSize: 19 }} /></Avatar></Stack><Typography variant="h4" sx={{ mt: 1, fontWeight: 900, fontSize: { xs: '1.75rem', sm: '2.125rem' } }}>{value}</Typography><Typography variant="caption" color="text.secondary">{foot}</Typography></CardContent></Card>; }
+function StatCard({ title, value, foot, icon: Icon }: { title: string; value: string | number; foot: string; icon: LucideIcon }) {
+  return <Card className="h-full gap-0 rounded-lg border py-0 shadow-sm ring-0"><CardContent className="p-5">
+    <div className="flex items-center justify-between"><p className="text-sm font-bold text-muted-foreground">{title}</p><Avatar className="hidden size-[34px] sm:flex"><AvatarFallback className="bg-[var(--wl-tint-success)] text-success"><Icon className="size-[19px]" /></AvatarFallback></Avatar></div>
+    <p className="mt-2 text-[1.75rem] leading-tight font-black sm:text-[2.125rem]">{value}</p>
+    <p className="text-xs text-muted-foreground">{foot}</p>
+  </CardContent></Card>;
+}
 
-function MetricSummary({ logs }: { logs: WorkLog[] }) { const days = countDays(logs); return <Grid container spacing={2} sx={{ mb: 2.5 }}>{[["Total hours", `${formatNumber(totalHours(logs))}h`, 'For this reporting period', TimelineRoundedIcon], ["Tasks logged", logs.length, 'Daily work entries', ListAltRoundedIcon], ["Outputs delivered", countOutputs(logs), 'Entries with a deliverable', CheckCircleOutlineRoundedIcon], ["Days worked", days, `${formatNumber(days ? totalHours(logs) / days : 0)}h average per day`, CalendarMonthRoundedIcon]].map(([title, value, foot, Icon]) => <Grid key={String(title)} size={{ xs: 6, lg: 3 }}><StatCard title={String(title)} value={value as string | number} foot={String(foot)} icon={Icon as typeof TimelineRoundedIcon} /></Grid>)}</Grid>; }
+function MetricSummary({ logs }: { logs: WorkLog[] }) {
+  const days = countDays(logs);
+  const stats: [string, string | number, string, LucideIcon][] = [['Total hours', `${formatNumber(totalHours(logs))}h`, 'For this reporting period', TrendingUp], ['Tasks logged', logs.length, 'Daily work entries', ClipboardList], ['Outputs delivered', countOutputs(logs), 'Entries with a deliverable', CircleCheck], ['Days worked', days, `${formatNumber(days ? totalHours(logs) / days : 0)}h average per day`, CalendarDays]];
+  return <div className="mb-5 grid grid-cols-2 gap-5 lg:grid-cols-4">{stats.map(([title, value, foot, icon]) => <StatCard key={title} title={title} value={value} foot={foot} icon={icon} />)}</div>;
+}
+
 type LogTableProps = {
   logs: WorkLog[];
   projectName: (id: string) => string;
@@ -138,67 +135,90 @@ type LogTableProps = {
 
 function LogTable({ logs, projectName, actions = true, onEdit, onDelete, statuses, onStatusChange, onStartTimer }: LogTableProps) {
   const columns: SortableColumn<WorkLog>[] = [
-    { key: 'date', label: 'Date', value: log => log.date, cellProps: { sx: { whiteSpace: 'nowrap' } }, render: log => <>
-      <Stack direction="row" spacing={.5} alignItems="center">
-        {needsAttention(log) && <ReportProblemRoundedIcon titleAccess="Needs attention" sx={{ fontSize: 15, color: 'var(--wl-chip-hold-fg)' }} />}
-        <Typography variant="caption" color="text.primary" fontWeight={700}>{fmtDate(log.date, { weekday: 'short' })}</Typography>
-      </Stack>
-      <Typography variant="caption" display="block" color="text.secondary">{fmtDate(log.date)}</Typography>
+    { key: 'date', label: 'Date', value: log => log.date, cellClassName: 'whitespace-nowrap', render: log => <>
+      <div className="flex items-center gap-1">
+        {needsAttention(log) && <TriangleAlert aria-label="Needs attention" role="img" className="size-[15px] text-[var(--wl-chip-hold-fg)]" />}
+        <span className="text-xs font-bold">{fmtDate(log.date, { weekday: 'short' })}</span>
+      </div>
+      <span className="block text-xs text-muted-foreground">{fmtDate(log.date)}</span>
     </> },
-    { key: 'task', label: 'Task description', value: log => log.task, cellProps: { sx: { minWidth: 160 } }, render: log => <>
-      <Typography variant="body2" fontWeight={800}>{log.task}</Typography>
-      {log.notes && <Stack direction="row" spacing={.5} alignItems="center" sx={{ mt: .5 }}>
-        <InfoOutlinedIcon sx={{ fontSize: 14, color: 'text.secondary' }} />
-        <Typography variant="caption" color="text.secondary" noWrap>{log.notes}</Typography>
-      </Stack>}
+    { key: 'task', label: 'Task description', value: log => log.task, cellClassName: 'min-w-40', render: log => <>
+      <p className="text-sm font-extrabold">{log.task}</p>
+      {log.notes && <div className="mt-1 flex items-center gap-1">
+        <Info className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+        <span className="truncate text-xs text-muted-foreground">{log.notes}</span>
+      </div>}
     </> },
-    { key: 'project', label: 'Project', value: log => projectName(log.projectId), cellProps: { sx: { minWidth: 120, maxWidth: 190 } }, render: log =>
-      <FilterValue facet="project" value={log.projectId}><Typography component="span" variant="body2" fontWeight={700}>{projectName(log.projectId)}</Typography></FilterValue> },
-    { key: 'category', label: 'Category', value: log => log.category, cellProps: { sx: { minWidth: 120, maxWidth: 190 } }, render: log =>
-      <FilterValue facet="category" value={log.category}><Typography variant="caption">{log.category}</Typography></FilterValue> },
-    { key: 'hours', label: 'Hours', value: log => log.hours, render: log => countsTowardHours(log) ? <Typography fontWeight={800}>{formatNumber(log.hours)}h</Typography> : <><Typography fontWeight={800} color="text.secondary">{formatNumber(log.hours)}h</Typography><Typography variant="caption" color="text.secondary" display="block">Not counted</Typography></> },
+    { key: 'project', label: 'Project', value: log => projectName(log.projectId), cellClassName: 'min-w-30 max-w-[190px]', render: log =>
+      <FilterValue facet="project" value={log.projectId}><span className="text-sm font-bold">{projectName(log.projectId)}</span></FilterValue> },
+    { key: 'category', label: 'Category', value: log => log.category, cellClassName: 'min-w-30 max-w-[190px]', render: log =>
+      <FilterValue facet="category" value={log.category}><span className="text-xs">{log.category}</span></FilterValue> },
+    { key: 'hours', label: 'Hours', value: log => log.hours, render: log => countsTowardHours(log) ? <span className="font-extrabold">{formatNumber(log.hours)}h</span> : <><span className="font-extrabold text-muted-foreground">{formatNumber(log.hours)}h</span><span className="block text-xs text-muted-foreground">Not counted</span></> },
     { key: 'status', label: 'Status', value: log => log.status, render: log =>
-      statuses && onStatusChange ? <Stack direction="row" alignItems="center" spacing={.5}>
-        <Select size="small" variant="standard" disableUnderline value={log.status}
-          onChange={event => onStatusChange(log.id, event.target.value)} renderValue={value => <StatusChip label={value} />}
-          inputProps={{ 'aria-label': `Status of "${log.task}"` }}
-          sx={{ '& .MuiSelect-select': { py: .25, display: 'flex', alignItems: 'center' } }}>
-          {(statuses.includes(log.status) ? statuses : [log.status, ...statuses]).map(item => <MenuItem value={item} key={item}><StatusChip label={item} /></MenuItem>)}
-        </Select>
-        <Box className="no-print"><FilterValue facet="status" value={log.status}><FilterAltOutlinedIcon sx={{ fontSize: 18, mx: .5 }} /></FilterValue></Box>
-      </Stack> : <FilterValue facet="status" value={log.status}><StatusChip label={log.status} /></FilterValue> },
-    { key: 'output', label: 'Output', value: log => log.output, cellProps: { sx: { maxWidth: 180 } }, render: log =>
-      <Typography variant="caption">{log.output || '—'}</Typography> },
+      statuses && onStatusChange ? <div className="flex items-center gap-1">
+        <StatusSelect value={log.status} options={statuses.includes(log.status) ? statuses : [log.status, ...statuses]} label={`Status of "${log.task}"`} onChange={status => onStatusChange(log.id, status)} />
+        <span className="no-print"><FilterValue facet="status" value={log.status}><Filter className="mx-1 size-[18px]" /></FilterValue></span>
+      </div> : <FilterValue facet="status" value={log.status}><StatusChip label={log.status} /></FilterValue> },
+    { key: 'output', label: 'Output', value: log => log.output, cellClassName: 'max-w-[180px]', render: log =>
+      <span className="text-xs">{log.output || '—'}</span> },
   ];
   if (actions) columns.push({
-    key: 'actions', label: 'Actions', cellProps: { align: 'right', className: 'no-print' }, render: log =>
-      <Stack direction="row" spacing={1} justifyContent="flex-end">
-        {onStartTimer && <Tooltip title="Start a timer for this task"><IconButton aria-label={`Start a timer for "${log.task}"`} sx={actionButtonSx} onClick={() => onStartTimer(log)}><PlayArrowRoundedIcon sx={iconSx} /></IconButton></Tooltip>}
-        <Tooltip title="Edit"><IconButton aria-label={`Edit "${log.task}"`} sx={actionButtonSx} onClick={() => onEdit?.(log.id)}><EditRoundedIcon sx={iconSx} /></IconButton></Tooltip>
-        <Tooltip title="Delete"><IconButton aria-label={`Delete "${log.task}"`} color="error" sx={actionButtonSx} onClick={() => onDelete?.(log.id)}><DeleteOutlineRoundedIcon sx={iconSx} /></IconButton></Tooltip>
-      </Stack>
+    key: 'actions', label: 'Actions', align: 'right', cellClassName: 'no-print', render: log =>
+      <div className="flex justify-end gap-2">
+        {onStartTimer && <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon-lg" aria-label={`Start a timer for "${log.task}"`} onClick={() => onStartTimer(log)}><Play /></Button></TooltipTrigger><TooltipContent>Start a timer for this task</TooltipContent></Tooltip>}
+        <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon-lg" aria-label={`Edit "${log.task}"`} onClick={() => onEdit?.(log.id)}><Pencil /></Button></TooltipTrigger><TooltipContent>Edit</TooltipContent></Tooltip>
+        <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon-lg" className="text-destructive" aria-label={`Delete "${log.task}"`} onClick={() => onDelete?.(log.id)}><Trash2 /></Button></TooltipTrigger><TooltipContent>Delete</TooltipContent></Tooltip>
+      </div>
   });
   if (!logs.length) return <EmptyState title="No matching entries" description="Add a daily task or adjust your filters to see activity." />;
   return <SortableTable label="Work entries" rows={logs} columns={columns} rowKey={log => log.id}
-    initialSort={{ key: 'date', direction: 'desc' }} rowSx={log => needsAttention(log) ? attentionRowSx : undefined} />;
+    initialSort={{ key: 'date', direction: 'desc' }} rowClassName={log => needsAttention(log) ? ATTENTION_ROW : undefined} />;
 }
 
-function ProjectBars({ logs, projects }: { logs: WorkLog[]; projects: Project[] }) { const rows = projects.map(project => [project, totalFor(logs, log => log.projectId === project.id)] as [Project, number]).filter(([, hours]) => hours > 0).sort((a, b) => b[1] - a[1]).slice(0, 6); if (!rows.length) return <EmptyState title="No project hours yet" description="Your project breakdown appears as you log work." icon={FolderOpenRoundedIcon} />; const total = totalHours(logs); return <Stack spacing={2.5}>{rows.map(([project, hours]) => <Box key={project.id}><Stack direction="row" justifyContent="space-between" spacing={2} sx={{ mb: .75 }}><FilterValue facet="project" value={project.id}><Typography component="span" variant="body2" fontWeight={700}>{project.name}</Typography></FilterValue><Typography variant="body2" fontWeight={800} whiteSpace="nowrap">{formatNumber(hours)}h <Typography component="span" variant="caption" color="text.secondary">({total ? Math.round(hours / total * 100) : 0}%)</Typography></Typography></Stack><LinearProgress variant="determinate" value={total ? hours / total * 100 : 0} sx={{ height: 8, borderRadius: 99, bgcolor: 'background.default', '& .MuiLinearProgress-bar': { bgcolor: 'var(--wl-bar-project)', borderRadius: 99 } }} /></Box>)}<Divider /><Typography variant="caption" color="text.secondary">{formatNumber(total)} total hours across {rows.length} active project{rows.length !== 1 ? 's' : ''}</Typography></Stack>; }
-
+function ProjectBars({ logs, projects }: { logs: WorkLog[]; projects: Project[] }) {
+  const rows = projects.map(project => [project, totalFor(logs, log => log.projectId === project.id)] as [Project, number]).filter(([, hours]) => hours > 0).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  if (!rows.length) return <EmptyState title="No project hours yet" description="Your project breakdown appears as you log work." icon={FolderOpen} />;
+  const total = totalHours(logs);
+  return <div className="flex flex-col gap-5">
+    {rows.map(([project, hours]) => <div key={project.id}>
+      <div className="mb-1.5 flex justify-between gap-4">
+        <FilterValue facet="project" value={project.id}><span className="text-sm font-bold">{project.name}</span></FilterValue>
+        <p className="text-sm font-extrabold whitespace-nowrap">{formatNumber(hours)}h <span className="text-xs font-normal text-muted-foreground">({total ? Math.round(hours / total * 100) : 0}%)</span></p>
+      </div>
+      <Progress value={total ? hours / total * 100 : 0} aria-label={`${project.name}: ${formatNumber(hours)} hours`} className="h-2 bg-background" indicatorClassName="bg-[var(--wl-bar-project)]" />
+    </div>)}
+    <Separator />
+    <p className="text-xs text-muted-foreground">{formatNumber(total)} total hours across {rows.length} active project{rows.length !== 1 ? 's' : ''}</p>
+  </div>;
+}
 
 // Shown until the saved workspace is read from this browser. The server can't know it, so it renders shapes, not
 // sample data that would then visibly swap (and briefly show someone else's tasks).
-function LoadingView() { const block = (height: number) => <Skeleton variant="rounded" height={height} sx={{ borderRadius: 3 }} />; return <Box role="status" aria-label="Loading your workspace"><Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ sm: 'flex-end' }} spacing={2} sx={{ mb: 3 }}><Box flex={1}><Skeleton variant="text" sx={{ fontSize: '2.125rem', maxWidth: 420 }} /><Skeleton variant="text" sx={{ fontSize: '0.9375rem', maxWidth: 520 }} /></Box><Skeleton variant="rounded" width={120} height={32} sx={{ borderRadius: 99 }} /></Stack><Grid container spacing={2.5} sx={{ mb: 2.5 }}><Grid size={{ xs: 12, lg: 5 }} sx={{ order: { lg: 2 } }}>{block(180)}</Grid><Grid size={{ xs: 12, lg: 7 }} sx={{ order: { lg: 1 } }}><Grid container spacing={2.5}>{[0, 1, 2, 3].map(index => <Grid key={index} size={{ xs: 6 }}>{block(128)}</Grid>)}</Grid></Grid></Grid><Grid container spacing={2.5} sx={{ mb: 2.5 }}><Grid size={{ xs: 12, lg: 7 }}>{block(360)}</Grid><Grid size={{ xs: 12, lg: 5 }}>{block(360)}</Grid></Grid>{block(300)}</Box>; }
+function LoadingView() {
+  const block = (height: number) => <Skeleton className="rounded-3xl" style={{ height }} />;
+  return <div role="status" aria-label="Loading your workspace">
+    <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div className="flex-1"><Skeleton className="mb-2 h-9 max-w-[420px]" /><Skeleton className="h-5 max-w-[520px]" /></div><Skeleton className="h-8 w-[120px] rounded-full" /></div>
+    <div className="mb-5 grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <div className="lg:order-2 lg:col-span-5">{block(180)}</div>
+      <div className="grid grid-cols-2 gap-5 lg:order-1 lg:col-span-7">{[0, 1, 2, 3].map(index => <div key={index}>{block(128)}</div>)}</div>
+    </div>
+    <div className="mb-5 grid grid-cols-1 gap-5 lg:grid-cols-12"><div className="lg:col-span-7">{block(360)}</div><div className="lg:col-span-5">{block(360)}</div></div>
+    {block(300)}
+  </div>;
+}
 
 // What still needs action leads the overview, beside the month's numbers, so it's seen without scrolling.
 function AttentionPanel({ pending, projectName }: { pending: WorkLog[]; projectName: (id: string) => string }) {
-  if (!pending.length) return <Panel><Stack direction="row" spacing={1.5} alignItems="center" sx={{ p: 2.5, height: '100%' }}><Avatar sx={{ bgcolor: 'var(--wl-chip-done-bg)', color: 'var(--wl-chip-done-fg)', width: 38, height: 38 }}><CheckCircleOutlineRoundedIcon sx={{ fontSize: 21 }} /></Avatar><Box><Typography variant="subtitle1" fontWeight={800}>All clear</Typography><Typography variant="body2" color="text.secondary">Nothing in progress or on hold this month.</Typography></Box></Stack></Panel>;
-  return <Paper variant="outlined" component="section" aria-labelledby="attention-title" sx={{ borderRadius: 3, display: 'flex', flexDirection: 'column', borderColor: 'var(--wl-chip-hold-fg)', bgcolor: 'var(--wl-chip-hold-bg)', overflow: 'hidden' }}>
-    <Stack direction="row" alignItems="center" spacing={1.25} sx={{ px: 2.5, pt: 2, pb: 1.25 }}><ReportProblemRoundedIcon sx={{ color: 'var(--wl-chip-hold-fg)' }} /><Typography id="attention-title" variant="h6" sx={{ flex: 1 }}>Needs your attention</Typography><Chip size="small" label={pending.length} sx={{ fontWeight: 800, bgcolor: 'var(--wl-chip-hold-fg)', color: 'background.paper' }} /></Stack>
-    <Typography variant="caption" color="text.secondary" sx={{ px: 2.5, mt: -.75, mb: 1 }}>In progress or on hold this month</Typography>
-    <Stack spacing={.75} sx={{ px: 1.5, pb: 1.5, flex: 1, minHeight: 0, maxHeight: 236, overflowY: 'auto', overscrollBehaviorY: 'contain' }}>{pending.map(log => <Stack key={log.id} direction="row" alignItems="center" spacing={1.5} sx={{ px: 1.25, py: 1, borderRadius: 2, bgcolor: 'background.paper' }}><Box flex={1} minWidth={0}><Typography variant="body2" fontWeight={800} noWrap>{log.task}</Typography><Typography variant="caption" color="text.secondary" noWrap component="p"><FilterValue facet="project" value={log.projectId}>{projectName(log.projectId)}</FilterValue> · {fmtDate(log.date, { month: 'short', day: 'numeric' })}</Typography></Box><StatusChip label={log.status} /><Typography variant="body2" fontWeight={800} sx={{ minWidth: 36, textAlign: 'right' }}>{formatNumber(log.hours)}h</Typography></Stack>)}</Stack>
-    <Box sx={{ px: 1.5, pb: 1.25 }}><Button size="small" endIcon={<ArrowForwardRoundedIcon />} component={Link} href={dailyAttentionHref()}>Update in daily log</Button></Box>
-  </Paper>;
+  if (!pending.length) return <Panel className="h-full"><div className="flex h-full items-center gap-3 p-5"><Avatar className="size-[38px]"><AvatarFallback className="bg-[var(--wl-chip-done-bg)] text-[var(--wl-chip-done-fg)]"><CircleCheck className="size-[21px]" /></AvatarFallback></Avatar><div><p className="text-base font-extrabold">All clear</p><p className="text-sm text-muted-foreground">Nothing in progress or on hold this month.</p></div></div></Panel>;
+  return <section aria-labelledby="attention-title" className="flex flex-col overflow-hidden rounded-3xl border border-[var(--wl-chip-hold-fg)] bg-[var(--wl-chip-hold-bg)]">
+    <div className="flex items-center gap-2.5 px-5 pt-4 pb-2.5"><TriangleAlert className="text-[var(--wl-chip-hold-fg)]" aria-hidden /><h2 id="attention-title" className="flex-1 text-[1.05rem] font-semibold">Needs your attention</h2><span className="rounded-full bg-[var(--wl-chip-hold-fg)] px-2 text-xs font-extrabold text-card">{pending.length}</span></div>
+    <p className="-mt-1.5 mb-2 px-5 text-xs text-muted-foreground">In progress or on hold this month</p>
+    <ul className="m-0 flex max-h-[236px] min-h-0 flex-1 list-none flex-col gap-1.5 overflow-y-auto overscroll-y-contain px-3 pb-3">{pending.map(log => <li key={log.id} className="flex items-center gap-3 rounded-2xl bg-card px-2.5 py-2">
+      <div className="min-w-0 flex-1"><p className="truncate text-sm font-extrabold">{log.task}</p><p className="truncate text-xs text-muted-foreground"><FilterValue facet="project" value={log.projectId}>{projectName(log.projectId)}</FilterValue> · {fmtDate(log.date, { month: 'short', day: 'numeric' })}</p></div>
+      <StatusChip label={log.status} /><span className="min-w-9 text-right text-sm font-extrabold">{formatNumber(log.hours)}h</span>
+    </li>)}</ul>
+    <div className="px-3 pb-2.5"><Button size="sm" variant="ghost" asChild><Link href={dailyAttentionHref()}>Update in daily log<ArrowRight data-icon="inline-end" /></Link></Button></div>
+  </section>;
 }
 
 function OverviewView({ workspace, month, projectName, projectType, go }: { workspace: ReturnType<typeof useWorkspace>['workspace']; month: string; projectName: (id: string) => string; projectType: (id: string) => string; go: (page: Page) => void }) {
@@ -207,33 +227,59 @@ function OverviewView({ workspace, month, projectName, projectType, go }: { work
   const recent = sortedLogs(workspace.logs).slice(0, 5);
   const weeks = monthMondays(month).map((week, index) => ({ week, index: index + 1, logs: workspace.logs.filter(log => monday(log.date) === week) }));
   const days = countDays(logs);
-  const stats: [string, string | number, string, typeof TimelineRoundedIcon][] = [['Total hours', `${formatNumber(totalHours(logs))}h`, 'Logged for the selected month', TimelineRoundedIcon], ['Tasks logged', logs.length, 'For the selected month', ListAltRoundedIcon], ['Outputs delivered', countOutputs(logs), 'Entries with a deliverable', CheckCircleOutlineRoundedIcon], ['Days worked', days, `${formatNumber(days ? totalHours(logs) / days : 0)}h average per day`, CalendarMonthRoundedIcon]];
+  const stats: [string, string | number, string, LucideIcon][] = [['Total hours', `${formatNumber(totalHours(logs))}h`, 'Logged for the selected month', TrendingUp], ['Tasks logged', logs.length, 'For the selected month', ClipboardList], ['Outputs delivered', countOutputs(logs), 'Entries with a deliverable', CircleCheck], ['Days worked', days, `${formatNumber(days ? totalHours(logs) / days : 0)}h average per day`, CalendarDays]];
   // Attention comes first in the DOM (first on phones, first for screen readers) and sits right of the stats on wide screens.
-  return <><PageHeading title="A clearer view of your work." subtitle="Track what you did, where your time went, and what you delivered." action={<Chip label={longMonth(month)} color="success" variant="outlined" />} />
+  return <><PageHeading title="A clearer view of your work." subtitle="Track what you did, where your time went, and what you delivered." action={<Badge variant="outline" className="h-8 border-success px-3.5 text-[0.8125rem] text-success">{longMonth(month)}</Badge>} />
     <WorkFilterBar />
-    <Grid container spacing={2.5} sx={{ mb: 2.5 }}>
-      <Grid size={{ xs: 12, lg: 5 }} sx={{ order: { lg: 2 } }}><AttentionPanel pending={pending} projectName={projectName} /></Grid>
-      <Grid size={{ xs: 12, lg: 7 }} sx={{ order: { lg: 1 } }}><Grid container spacing={2.5} sx={{ height: '100%' }}>{stats.map(([title, value, foot, Icon]) => <Grid key={title} size={{ xs: 6 }}><StatCard title={title} value={value} foot={foot} icon={Icon} /></Grid>)}</Grid></Grid>
-    </Grid>
-    <Grid container spacing={2.5} sx={{ mb: 2.5 }}><Grid size={{ xs: 12, lg: 7 }}><ChartPanel title="Hours across the month" caption="Each week belongs to the month of its Monday" action={<Button size="small" endIcon={<ArrowForwardRoundedIcon />} onClick={() => go('monthly')} sx={{ flexShrink: 0 }}>Monthly report</Button>}><StackedColumns filter="type" buckets={weeks.map(week => `Week ${week.index}`)} series={typeSeries(weeks.map(week => week.logs), projectType)} height={250} /></ChartPanel></Grid><Grid size={{ xs: 12, lg: 5 }}><ChartPanel title="Time by project" caption="Your project effort, ranked by hours" action={<Button size="small" endIcon={<ArrowForwardRoundedIcon />} onClick={() => go('projects')} sx={{ flexShrink: 0 }}>All projects</Button>}><ProjectBars logs={logs} projects={workspace.projects} /></ChartPanel></Grid></Grid>
-    <Panel><Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ p: 2.5, pb: 1.5 }}><Box><Typography variant="h6">Recent activity</Typography><Typography variant="caption" color="text.secondary">Latest tasks from your daily log</Typography></Box><Button size="small" endIcon={<ArrowForwardRoundedIcon />} onClick={() => go('daily')}>Open log</Button></Stack><LogTable logs={recent} projectName={projectName} actions={false} /></Panel></>;
+    <div className="mb-5 grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <div className="lg:order-2 lg:col-span-5"><AttentionPanel pending={pending} projectName={projectName} /></div>
+      <div className="grid grid-cols-2 gap-5 lg:order-1 lg:col-span-7">{stats.map(([title, value, foot, icon]) => <StatCard key={title} title={title} value={value} foot={foot} icon={icon} />)}</div>
+    </div>
+    <div className="mb-5 grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <div className="lg:col-span-7"><ChartPanel title="Hours across the month" caption="Each week belongs to the month of its Monday" action={<Button size="sm" variant="ghost" onClick={() => go('monthly')} className="shrink-0">Monthly report<ArrowRight data-icon="inline-end" /></Button>}><StackedColumns filter="type" buckets={weeks.map(week => `Week ${week.index}`)} series={typeSeries(weeks.map(week => week.logs), projectType)} height={250} /></ChartPanel></div>
+      <div className="lg:col-span-5"><ChartPanel title="Time by project" caption="Your project effort, ranked by hours" action={<Button size="sm" variant="ghost" onClick={() => go('projects')} className="shrink-0">All projects<ArrowRight data-icon="inline-end" /></Button>}><ProjectBars logs={logs} projects={workspace.projects} /></ChartPanel></div>
+    </div>
+    <Panel><div className="flex items-center justify-between p-5 pb-3"><div><h2 className="text-[1.05rem] font-semibold">Recent activity</h2><p className="text-xs text-muted-foreground">Latest tasks from your daily log</p></div><Button size="sm" variant="ghost" onClick={() => go('daily')}>Open log<ArrowRight data-icon="inline-end" /></Button></div><LogTable logs={recent} projectName={projectName} actions={false} /></Panel></>;
 }
 
 // Shows one day at a time (‹ › to step back through earlier days). A date range or "needs attention" widens the view.
-function DailyView({ workspace, day, setDay, attentionOnly, setAttentionOnly, onNewEntry, projectName, onEdit, onDelete, onStatusChange, onStartTimer }: { workspace: ReturnType<typeof useWorkspace>['workspace']; day: string; setDay: (value: string) => void; attentionOnly: boolean; setAttentionOnly: (value: boolean) => void; onNewEntry: (date: string) => void; projectName: (id: string) => string; onEdit: (id: string) => void; onDelete: (id: string) => void; onStatusChange: (id: string, status: string) => void; onStartTimer: (log: WorkLog) => void }) { const [search, setSearch] = useState(''); const hasWorkFilters = Object.values(useWorkFilters()?.filters ?? {}).some(Boolean); const [range, setRange] = useState<DateRange>(EMPTY_RANGE); const attentionCount = workspace.logs.filter(needsAttention).length; const dayMode = !range.from && !range.to && !attentionOnly; const isToday = day === today(); const filtered = sortedLogs(workspace.logs).filter(log => (!dayMode || log.date === day) && (!attentionOnly || needsAttention(log)) && inRange(log.date, range) && (!search || [log.task, log.output, log.notes, log.category, projectName(log.projectId)].join(' ').toLowerCase().includes(search.toLowerCase()))); return <><PageHeading title="Daily work log" subtitle="One entry per task. Your date, day, week and project type are handled automatically." /><WorkFilterBar extra={[...(search.trim() ? [{ label: `Search: ${search.trim()}`, onClear: () => setSearch('') }] : []), ...(range.from || range.to ? [{ label: 'Date range', onClear: () => setRange(EMPTY_RANGE) }] : []), ...(attentionOnly ? [{ label: 'Needs attention', onClear: () => setAttentionOnly(false) }] : [])] satisfies ExtraFilter[]}>
-      <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5}>
-        <TextField fullWidth label="Search entries" placeholder="Tasks, notes, deliverables…" value={search} onChange={event => setSearch(event.target.value)}
-          slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchRoundedIcon color="disabled" /></InputAdornment> } }} />
+function DailyView({ workspace, day, setDay, attentionOnly, setAttentionOnly, onNewEntry, projectName, onEdit, onDelete, onStatusChange, onStartTimer }: { workspace: ReturnType<typeof useWorkspace>['workspace']; day: string; setDay: (value: string) => void; attentionOnly: boolean; setAttentionOnly: (value: boolean) => void; onNewEntry: (date: string) => void; projectName: (id: string) => string; onEdit: (id: string) => void; onDelete: (id: string) => void; onStatusChange: (id: string, status: string) => void; onStartTimer: (log: WorkLog) => void }) {
+  const [search, setSearch] = useState(''); const hasWorkFilters = Object.values(useWorkFilters()?.filters ?? {}).some(Boolean); const [range, setRange] = useState<DateRange>(EMPTY_RANGE);
+  const searchId = useId();
+  const attentionCount = workspace.logs.filter(needsAttention).length; const dayMode = !range.from && !range.to && !attentionOnly; const isToday = day === today();
+  const filtered = sortedLogs(workspace.logs).filter(log => (!dayMode || log.date === day) && (!attentionOnly || needsAttention(log)) && inRange(log.date, range) && (!search || [log.task, log.output, log.notes, log.category, projectName(log.projectId)].join(' ').toLowerCase().includes(search.toLowerCase())));
+  return <><PageHeading title="Daily work log" subtitle="One entry per task. Your date, day, week and project type are handled automatically." />
+    <WorkFilterBar extra={[...(search.trim() ? [{ label: `Search: ${search.trim()}`, onClear: () => setSearch('') }] : []), ...(range.from || range.to ? [{ label: 'Date range', onClear: () => setRange(EMPTY_RANGE) }] : []), ...(attentionOnly ? [{ label: 'Needs attention', onClear: () => setAttentionOnly(false) }] : [])] satisfies ExtraFilter[]}>
+      <div className="flex flex-col gap-3 md:flex-row md:items-end">
+        <Field className="flex-1 gap-1.5"><FieldLabel htmlFor={searchId}>Search entries</FieldLabel>
+          <InputGroup className="h-10"><InputGroupAddon><Search aria-hidden /></InputGroupAddon><InputGroupInput id={searchId} placeholder="Tasks, notes, deliverables…" value={search} onChange={event => setSearch(event.target.value)} /></InputGroup></Field>
         <DateRangeInput value={range} onChange={setRange} />
-        <Button color="inherit" disabled={!search && !range.from && !range.to && !attentionOnly}
-          onClick={() => { setSearch(''); setRange(EMPTY_RANGE); setAttentionOnly(false); }} sx={{ whiteSpace: 'nowrap' }}>Reset log view</Button>
-      </Stack>
-    </WorkFilterBar>{attentionCount > 0 && <Paper variant="outlined" role="status" sx={{ mb: 2, px: 2, py: 1.25, borderRadius: 3, borderColor: 'var(--wl-chip-hold-fg)', bgcolor: 'var(--wl-chip-hold-bg)' }}><Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} alignItems={{ xs: 'flex-start', sm: 'center' }} justifyContent="space-between"><Stack direction="row" spacing={1.25} alignItems="center"><ReportProblemRoundedIcon sx={{ color: 'var(--wl-chip-hold-fg)' }} /><Typography variant="body2"><b>{attentionCount} task{attentionCount === 1 ? ' needs' : 's need'} your attention</b> <Typography component="span" variant="inherit" color="text.secondary">· in progress or on hold, highlighted in amber</Typography></Typography></Stack>{!attentionOnly && <Button className="no-print" size="small" variant="outlined" color="inherit" onClick={() => setAttentionOnly(true)} sx={{ flexShrink: 0 }}>Show them all</Button>}</Stack></Paper>}<Panel><Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', sm: 'center' }} spacing={1} sx={{ p: 2.5, pb: 1.5 }}>{dayMode ? <Stack direction={{ xs: 'column', md: 'row' }} spacing={{ xs: 1, md: 2 }} alignItems={{ md: 'center' }}><PeriodStepper unit="day" onPrevious={() => setDay(addDays(day, -1))} onNext={() => setDay(addDays(day, 1))} nextDisabled={day >= today()} onCurrent={isToday ? undefined : () => setDay(today())} currentLabel="Today"><IsoDatePicker label="Day" value={day} onChange={setDay} width={180} /></PeriodStepper><Box><Typography variant="h6">{isToday ? 'Today' : day === addDays(today(), -1) ? 'Yesterday' : fmtDate(day, { weekday: 'long' })}</Typography><Typography variant="caption" color="text.secondary">{fmtDate(day, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })} · {filtered.length} task{filtered.length === 1 ? '' : 's'}</Typography></Box></Stack> : <Stack direction="row" spacing={1.5} alignItems="center"><Box><Typography variant="h6">{attentionOnly ? 'Needs your attention' : 'Entries in range'}</Typography><Typography variant="caption" color="text.secondary">{filtered.length} task{filtered.length === 1 ? '' : 's'} matching your filters</Typography></Box><Button size="small" onClick={() => { setRange(EMPTY_RANGE); setAttentionOnly(false); }}>Back to day view</Button></Stack>}<Typography variant="body2" color="text.secondary"><Typography component="span" variant="inherit" fontWeight={600}>{formatNumber(totalHours(filtered))}h</Typography> logged · {countOutputs(filtered)} outputs</Typography></Stack>{dayMode && !filtered.length ? <EmptyState sx={{ borderTop: 1, borderColor: 'divider' }} icon={TodayRoundedIcon} title={search || hasWorkFilters ? 'No matching entries on this day' : `Nothing logged ${isToday ? 'today' : 'on this day'} yet`} description="Use the arrows to look at earlier days, or log work for this one." action={<Button variant="outlined" startIcon={<AddRoundedIcon />} onClick={() => onNewEntry(day)}>Log work for {isToday ? 'today' : fmtDate(day, { month: 'short', day: 'numeric' })}</Button>} /> : attentionOnly && !attentionCount ? <EmptyState
-        sx={{ borderTop: 1, borderColor: 'divider' }} icon={CheckCircleOutlineRoundedIcon}
-        title="No tasks need your attention" description={hasWorkFilters ? 'No in-progress or on-hold tasks match your work filters.' : 'You have no tasks in progress or on hold.'} />
-      : <LogTable logs={filtered} projectName={projectName} onEdit={onEdit} onDelete={onDelete} statuses={workspace.statuses} onStatusChange={onStatusChange} onStartTimer={onStartTimer} />}</Panel></>; }
+        <Button variant="ghost" disabled={!search && !range.from && !range.to && !attentionOnly}
+          onClick={() => { setSearch(''); setRange(EMPTY_RANGE); setAttentionOnly(false); }} className="h-10 whitespace-nowrap">Reset log view</Button>
+      </div>
+    </WorkFilterBar>
+    {attentionCount > 0 && <Alert variant="warning" role="status" className="mb-5"><TriangleAlert />
+      <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between"><p className="text-sm text-foreground"><b>{attentionCount} task{attentionCount === 1 ? ' needs' : 's need'} your attention</b> <span className="text-muted-foreground">· in progress or on hold, highlighted in amber</span></p>{!attentionOnly && <Button className="no-print shrink-0" size="sm" variant="outline" onClick={() => setAttentionOnly(true)}>Show them all</Button>}</div>
+    </Alert>}
+    <Panel>
+      <div className="flex flex-col items-start justify-between gap-2 p-5 pb-3 sm:flex-row sm:items-center">
+        {dayMode ? <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-4"><PeriodStepper unit="day" className="-ml-3" onPrevious={() => setDay(addDays(day, -1))} onNext={() => setDay(addDays(day, 1))} nextDisabled={day >= today()} onCurrent={isToday ? undefined : () => setDay(today())} currentLabel="Today"><IsoDatePicker label="Day" value={day} onChange={setDay} width={180} /></PeriodStepper><div><h2 className="text-[1.05rem] font-semibold">{isToday ? 'Today' : day === addDays(today(), -1) ? 'Yesterday' : fmtDate(day, { weekday: 'long' })}</h2><p className="text-xs text-muted-foreground">{fmtDate(day, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })} · {filtered.length} task{filtered.length === 1 ? '' : 's'}</p></div></div>
+          : <div className="flex items-center gap-3"><div><h2 className="text-[1.05rem] font-semibold">{attentionOnly ? 'Needs your attention' : 'Entries in range'}</h2><p className="text-xs text-muted-foreground">{filtered.length} task{filtered.length === 1 ? '' : 's'} matching your filters</p></div><Button size="sm" variant="ghost" onClick={() => { setRange(EMPTY_RANGE); setAttentionOnly(false); }}>Back to day view</Button></div>}
+        <p className="text-sm text-muted-foreground"><span className="font-semibold">{formatNumber(totalHours(filtered))}h</span> logged · {countOutputs(filtered)} outputs</p>
+      </div>
+      {dayMode && !filtered.length ? <EmptyState className="border-t" icon={CalendarCheck} title={search || hasWorkFilters ? 'No matching entries on this day' : `Nothing logged ${isToday ? 'today' : 'on this day'} yet`} description="Use the arrows to look at earlier days, or log work for this one." action={<Button variant="outline" onClick={() => onNewEntry(day)}><Plus data-icon="inline-start" />Log work for {isToday ? 'today' : fmtDate(day, { month: 'short', day: 'numeric' })}</Button>} />
+        : attentionOnly && !attentionCount ? <EmptyState className="border-t" icon={CircleCheck} title="No tasks need your attention" description={hasWorkFilters ? 'No in-progress or on-hold tasks match your work filters.' : 'You have no tasks in progress or on hold.'} />
+        : <LogTable logs={filtered} projectName={projectName} onEdit={onEdit} onDelete={onDelete} statuses={workspace.statuses} onStatusChange={onStatusChange} onStartTimer={onStartTimer} />}
+    </Panel></>;
+}
 
-function ReportControls({ page, period, setPeriod, go, actions }: { page: 'weekly' | 'monthly' | 'yearly'; period: string | number; setPeriod: (value: string) => void; go: (page: Page) => void; actions?: React.ReactNode }) { return <><Typography className="print-only" variant="h6" component="p" sx={{ mb: 2 }}>{page === 'weekly' ? `Week of ${fmtDate(String(period), { month: 'long', day: 'numeric', year: 'numeric' })}` : page === 'monthly' ? longMonth(String(period)) : String(period)}</Typography><Stack className="no-print" direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" useFlexGap spacing={1.5} sx={{ mb: 2.5 }}><Tabs value={page} onChange={(_, value) => go(value)} sx={{ flexShrink: 0 }}><Tab value="weekly" label="Weekly" /><Tab value="monthly" label="Monthly" /><Tab value="yearly" label="Yearly" /></Tabs><Stack direction="row" spacing={1} alignItems="center" useFlexGap flexWrap="wrap">{page === 'weekly' ? <IsoDatePicker label="Week of" value={String(period)} onChange={setPeriod} weekNumbers width={180} /> : page === 'monthly' ? <IsoDatePicker granularity="month" label="Month" value={String(period)} onChange={setPeriod} width={180} /> : <IsoDatePicker granularity="year" label="Year" value={String(period)} onChange={setPeriod} width={130} />}{actions}<Button variant="outlined" startIcon={<PrintRoundedIcon />} onClick={() => window.print()}>Print</Button></Stack></Stack></>; }
+function ReportControls({ page, period, setPeriod, go, actions }: { page: 'weekly' | 'monthly' | 'yearly'; period: string | number; setPeriod: (value: string) => void; go: (page: Page) => void; actions?: React.ReactNode }) {
+  return <><p className="print-only mb-4 text-[1.05rem] font-semibold">{page === 'weekly' ? `Week of ${fmtDate(String(period), { month: 'long', day: 'numeric', year: 'numeric' })}` : page === 'monthly' ? longMonth(String(period)) : String(period)}</p>
+    <div className="no-print mb-5 flex flex-wrap items-center justify-between gap-3">
+      <Tabs value={page} onValueChange={value => go(value as Page)} className="shrink-0"><TabsList className="h-10"><TabsTrigger value="weekly" className="px-5">Weekly</TabsTrigger><TabsTrigger value="monthly" className="px-5">Monthly</TabsTrigger><TabsTrigger value="yearly" className="px-5">Yearly</TabsTrigger></TabsList></Tabs>
+      <div className="flex flex-wrap items-end gap-2">{page === 'weekly' ? <IsoDatePicker label="Week of" value={String(period)} onChange={setPeriod} weekNumbers width={180} /> : page === 'monthly' ? <IsoDatePicker granularity="month" label="Month" value={String(period)} onChange={setPeriod} width={180} /> : <IsoDatePicker granularity="year" label="Year" value={String(period)} onChange={setPeriod} width={130} />}{actions}<Button variant="outline" className="h-10" onClick={() => window.print()}><Printer data-icon="inline-start" />Print</Button></div>
+    </div></>;
+}
 
 type ReportViewProps = {
   workspace: Workspace;
@@ -261,12 +307,12 @@ function WeeklyView({ workspace, allProjects, week, setWeek, projectName, projec
     <ReportControls page="weekly" period={start} setPeriod={value => setWeek(monday(value))} go={go} actions={reportActions} />
     <WorkFilterBar />
     <MetricSummary logs={logs} />
-    <Grid container spacing={2.5} sx={{ mb: 2.5 }}>
-      <Grid size={{ xs: 12, lg: 7 }}><ChartPanel title="Time by day" caption="Hours logged each day, Monday to Sunday"><HoursColumns entries={byDay} /></ChartPanel></Grid>
-      <Grid size={{ xs: 12, lg: 5 }}><ChartPanel title="Time by project type" caption="Internal, external and administrative work"><ShareDonut filter="type" slices={typeSlices(logs, projectType)} /></ChartPanel></Grid>
-      <Grid size={{ xs: 12, lg: 5 }}><ChartPanel title="Time by project" caption="Share of the week's hours"><ShareDonut filter="project" slices={projectSlices(logs, allProjects)} /></ChartPanel></Grid>
-      <Grid size={{ xs: 12, lg: 7 }}><ChartPanel title="Time by task category" caption="Categories ranked by hours"><RankedBars filter="category" entries={groupHours(logs, log => log.category)} /></ChartPanel></Grid>
-    </Grid>
+    <div className="mb-5 grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <div className="lg:col-span-7"><ChartPanel title="Time by day" caption="Hours logged each day, Monday to Sunday"><HoursColumns entries={byDay} /></ChartPanel></div>
+      <div className="lg:col-span-5"><ChartPanel title="Time by project type" caption="Internal, external and administrative work"><ShareDonut filter="type" slices={typeSlices(logs, projectType)} /></ChartPanel></div>
+      <div className="lg:col-span-5"><ChartPanel title="Time by project" caption="Share of the week's hours"><ShareDonut filter="project" slices={projectSlices(logs, allProjects)} /></ChartPanel></div>
+      <div className="lg:col-span-7"><ChartPanel title="Time by task category" caption="Categories ranked by hours"><RankedBars filter="category" entries={groupHours(logs, log => log.category)} /></ChartPanel></div>
+    </div>
     <StandupAttendance key={start} attendance={getPersonalAttendance(workspace.reports.weekly[start], workspace.reports.profile.employeeName)} onSave={onSaveAttendance} />
     <PlanReportPanel title="Action plan" caption="These fill the meeting deck unless you type actions in Report inputs." projectName={projectName} projectType={projectType}
       columns={[
@@ -274,7 +320,7 @@ function WeeklyView({ workspace, allProjects, week, setWeek, projectName, projec
         { title: "Next week's plan", caption: "Slide 8: next week's actions", items: workspace.plans.weekly[addDays(start, 7)] ?? [], href: hrefFor('week-plan', addDays(start, 7)) }
       ]} />
     <Panel>
-      <Box sx={{ p: 2.5, pb: 1.5 }}><Typography variant="h6" component="h2">Tasks completed and in progress</Typography><Typography variant="caption" color="text.secondary">{logs.length} tasks · {formatNumber(totalHours(logs))}h</Typography></Box>
+      <div className="p-5 pb-3"><h2 className="text-[1.05rem] font-semibold">Tasks completed and in progress</h2><p className="text-xs text-muted-foreground">{logs.length} tasks · {formatNumber(totalHours(logs))}h</p></div>
       <LogTable logs={sortedLogs(logs)} projectName={projectName} actions={false} />
     </Panel>
   </>;
@@ -297,26 +343,26 @@ function MonthlyView({ workspace, allProjects, month, setMonth, projectName, pro
     <ReportControls page="monthly" period={month} setPeriod={setMonth} go={go} actions={reportActions} />
     <WorkFilterBar />
     <MetricSummary logs={logs} />
-    <ChartPanel title="Hours by week" caption="Each week split by project type" sx={{ mb: 2.5 }}>
+    <ChartPanel title="Hours by week" caption="Each week split by project type" className="mb-5">
       <StackedColumns filter="type" buckets={buckets} series={typeSeries(groups, projectType)} />
     </ChartPanel>
     <PeriodSummaryTable title={`Weeks of ${longMonth(month)}`} caption="Weeks belong to the month containing their Monday, even if they end in the next month."
       unit="Week" buckets={weeks} logs={logs} projectType={projectType} />
-    <Grid container spacing={2.5} sx={{ mb: 2.5 }}>
-      <Grid size={{ xs: 12, md: 6 }}><ChartPanel title="Hours by project" caption="Share of the month's hours"><ShareDonut filter="project" slices={projectSlices(logs, allProjects)} /></ChartPanel></Grid>
-      <Grid size={{ xs: 12, md: 6 }}><ChartPanel title="Hours by task category" caption="Categories ranked by hours"><RankedBars filter="category" entries={groupHours(logs, log => log.category)} /></ChartPanel></Grid>
-    </Grid>
+    <div className="mb-5 grid grid-cols-1 gap-5 md:grid-cols-2">
+      <ChartPanel title="Hours by project" caption="Share of the month's hours"><ShareDonut filter="project" slices={projectSlices(logs, allProjects)} /></ChartPanel>
+      <ChartPanel title="Hours by task category" caption="Categories ranked by hours"><RankedBars filter="category" entries={groupHours(logs, log => log.category)} /></ChartPanel>
+    </div>
     <PlanReportPanel title="Action plan" caption="Next month's plan fills section 04 of the Word report unless you type priorities in Report inputs." projectName={projectName} projectType={projectType}
       columns={[
         { title: "This month's plan", caption: 'How the month went against plan', items: workspace.plans.monthly[month] ?? [], href: hrefFor('month-plan', month), showProgress: true },
         { title: "Next month's plan", caption: 'Section 04: Focus for next month', items: workspace.plans.monthly[nextMonth] ?? [], href: hrefFor('month-plan', nextMonth) }
       ]} />
     <Panel>
-      <Box sx={{ p: 2.5, pb: 1.5 }}>
-        <Typography variant="h6" component="h2">Project hours by week</Typography>
-        <Typography variant="caption" color="text.secondary">Equivalent to the workbook's monthly project-by-week table</Typography>
-        <Box sx={{ mt: 2 }}><StackedColumns filter="project" buckets={buckets} series={projectSeries(groups, logs, allProjects)} height={260} /></Box>
-      </Box>
+      <div className="p-5 pb-3">
+        <h2 className="text-[1.05rem] font-semibold">Project hours by week</h2>
+        <p className="text-xs text-muted-foreground">Equivalent to the workbook's monthly project-by-week table</p>
+        <div className="mt-4"><StackedColumns filter="project" buckets={buckets} series={projectSeries(groups, logs, allProjects)} height={260} /></div>
+      </div>
       <ProjectHoursTable label="Project hours by week" buckets={weeks} projects={workspace.projects} logs={logs} monthly />
     </Panel>
   </>;
@@ -336,83 +382,177 @@ function YearlyView({ workspace, allProjects, year, setYear, projectType, go }: 
     <ReportControls page="yearly" period={year} setPeriod={setYear} go={go} />
     <WorkFilterBar />
     <MetricSummary logs={logs} />
-    <Grid container spacing={2.5} sx={{ mb: 2.5 }}>
-      <Grid size={12}><ChartPanel title="Hours by month" caption="Each month split by project type"><StackedColumns filter="type" buckets={buckets} series={typeSeries(months.map(month => month.logs), projectType)} /></ChartPanel></Grid>
-      <Grid size={{ xs: 12, lg: 7 }}><ChartPanel title="Tasks and outputs" caption="Entries logged and deliverables recorded each month">
+    <div className="mb-5 grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <div className="lg:col-span-12"><ChartPanel title="Hours by month" caption="Each month split by project type"><StackedColumns filter="type" buckets={buckets} series={typeSeries(months.map(month => month.logs), projectType)} /></ChartPanel></div>
+      <div className="lg:col-span-7"><ChartPanel title="Tasks and outputs" caption="Entries logged and deliverables recorded each month">
         <CountLines buckets={buckets} series={[
           { label: 'Tasks', color: 'var(--wl-series-1)', data: months.map(month => month.logs.length) },
           { label: 'Outputs', color: 'var(--wl-series-2)', data: months.map(month => countOutputs(month.logs)) }
         ]} />
-      </ChartPanel></Grid>
-      <Grid size={{ xs: 12, lg: 5 }}><ChartPanel title="Hours by project" caption="Share of the year's hours"><ShareDonut filter="project" slices={projectSlices(logs, allProjects)} /></ChartPanel></Grid>
-      <Grid size={12}><ChartPanel title="Hours by task category" caption="Categories ranked by hours"><RankedBars filter="category" entries={groupHours(logs, log => log.category)} /></ChartPanel></Grid>
-    </Grid>
+      </ChartPanel></div>
+      <div className="lg:col-span-5"><ChartPanel title="Hours by project" caption="Share of the year's hours"><ShareDonut filter="project" slices={projectSlices(logs, allProjects)} /></ChartPanel></div>
+      <div className="lg:col-span-12"><ChartPanel title="Hours by task category" caption="Categories ranked by hours"><RankedBars filter="category" entries={groupHours(logs, log => log.category)} /></ChartPanel></div>
+    </div>
     <PeriodSummaryTable title={`Month-by-month summary · ${year}`} caption="Hours, work type, days worked, tasks and outputs"
       unit="Month" buckets={months.map(month => ({ ...month, label: fmtDate(`${month.id}-01`, { month: 'long' }) }))} logs={logs} projectType={projectType} />
     <Panel>
-      <Box sx={{ p: 2.5, pb: 1.5 }}>
-        <Typography variant="h6" component="h2">Project hours by month</Typography>
-        <Typography variant="caption" color="text.secondary">Navigate horizontally to inspect the full year</Typography>
-      </Box>
+      <div className="p-5 pb-3">
+        <h2 className="text-[1.05rem] font-semibold">Project hours by month</h2>
+        <p className="text-xs text-muted-foreground">Navigate horizontally to inspect the full year</p>
+      </div>
       <ProjectHoursTable label="Project hours by month" buckets={months} projects={workspace.projects} logs={logs} />
     </Panel>
   </>;
 }
 
-function ProjectsView({ workspace, onAdd, onEdit, onDelete }: { workspace: ReturnType<typeof useWorkspace>['workspace']; onAdd: () => void; onEdit: (id: string) => void; onDelete: (id: string) => void }) { return <><PageHeading title="Your projects" subtitle="Maintain your internal, external and administrative projects in one place." /><WorkFilterBar projectsOnly /><Grid container spacing={2}>{workspace.projects.length ? workspace.projects.map(project => { const logs = workspace.logs.filter(log => log.projectId === project.id); return <Grid size={{ xs: 12, sm: 6, lg: 4 }} key={project.id}><Card variant="outlined" sx={{ height: '100%' }}><CardContent><Stack direction="row" justifyContent="space-between" alignItems="center"><Avatar sx={{ bgcolor: 'var(--wl-tint-primary)', color: 'primary.main' }}><FolderOpenRoundedIcon /></Avatar><FilterValue facet="type" value={project.type}><StatusChip label={project.type} type /></FilterValue></Stack>{project.code && <Typography variant="caption" color="text.secondary" fontWeight={700} component="p" sx={{ mt: 2, fontVariantNumeric: 'tabular-nums' }}>{project.code}</Typography>}<Typography variant="h6" sx={{ mt: project.code ? 0 : 2 }}><FilterValue facet="project" value={project.id}>{project.name}</FilterValue></Typography><Stack direction="row" justifyContent="space-between" sx={{ mt: 1 }}><Typography variant="body2" color="text.secondary">{logs.length} task{logs.length === 1 ? '' : 's'} logged</Typography><Typography variant="body2" fontWeight={800}>{formatNumber(totalHours(logs))} hour{totalHours(logs) === 1 ? '' : 's'}</Typography></Stack><Divider sx={{ my: 2 }} /><Stack direction="row" justifyContent="flex-end" alignItems="center"><Stack direction="row" spacing={1}><Tooltip title="Edit" arrow><IconButton aria-label={`Edit project "${project.name}"`} sx={actionButtonSx} onClick={() => onEdit(project.id)}><EditRoundedIcon sx={iconSx} /></IconButton></Tooltip><Tooltip title="Delete" arrow><IconButton aria-label={`Delete project "${project.name}"`} color="error" sx={actionButtonSx} onClick={() => onDelete(project.id)}><DeleteOutlineRoundedIcon sx={iconSx} /></IconButton></Tooltip></Stack></Stack></CardContent></Card></Grid>; }) : <Grid size={12}><Panel><EmptyState title="No projects yet" description="Add a project first: every work entry belongs to one." icon={FolderOpenRoundedIcon} action={<Button variant="contained" startIcon={<AddRoundedIcon />} onClick={onAdd}>Add project</Button>} /></Panel></Grid>}</Grid><Alert severity="info" sx={{ mt: 2 }}>Each entry picks up its project's type automatically. Renaming a project updates every past entry and report.</Alert></>; }
+function ProjectsView({ workspace, onAdd, onEdit, onDelete }: { workspace: ReturnType<typeof useWorkspace>['workspace']; onAdd: () => void; onEdit: (id: string) => void; onDelete: (id: string) => void }) {
+  return <><PageHeading title="Your projects" subtitle="Maintain your internal, external and administrative projects in one place." /><WorkFilterBar projectsOnly />
+    {workspace.projects.length ? <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">{workspace.projects.map(project => {
+      const logs = workspace.logs.filter(log => log.projectId === project.id);
+      return <Card key={project.id} className="h-full gap-0 rounded-lg border py-0 shadow-none ring-0"><CardContent className="p-5">
+        <div className="flex items-center justify-between"><Avatar className="size-10"><AvatarFallback className="bg-[var(--wl-tint-primary)] text-primary"><FolderOpen /></AvatarFallback></Avatar><FilterValue facet="type" value={project.type}><StatusChip label={project.type} type /></FilterValue></div>
+        {project.code && <p className="mt-4 text-xs font-bold text-muted-foreground tabular-nums">{project.code}</p>}
+        <h2 className={cn('text-[1.05rem] font-semibold', !project.code && 'mt-4')}><FilterValue facet="project" value={project.id}>{project.name}</FilterValue></h2>
+        <div className="mt-2 flex justify-between"><p className="text-sm text-muted-foreground">{logs.length} task{logs.length === 1 ? '' : 's'} logged</p><p className="text-sm font-extrabold">{formatNumber(totalHours(logs))} hour{totalHours(logs) === 1 ? '' : 's'}</p></div>
+        <Separator className="my-4" />
+        <div className="flex justify-end gap-2">
+          <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon-lg" aria-label={`Edit project "${project.name}"`} onClick={() => onEdit(project.id)}><Pencil /></Button></TooltipTrigger><TooltipContent>Edit</TooltipContent></Tooltip>
+          <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon-lg" className="text-destructive" aria-label={`Delete project "${project.name}"`} onClick={() => onDelete(project.id)}><Trash2 /></Button></TooltipTrigger><TooltipContent>Delete</TooltipContent></Tooltip>
+        </div>
+      </CardContent></Card>;
+    })}</div> : <Panel><EmptyState title="No projects yet" description="Add a project first: every work entry belongs to one." icon={FolderOpen} action={<Button onClick={onAdd}><Plus data-icon="inline-start" />Add project</Button>} /></Panel>}
+    <Alert variant="info" className="mt-5"><Info /><AlertDescription>Each entry picks up its project&apos;s type automatically. Renaming a project updates every past entry and report.</AlertDescription></Alert></>;
+}
 
 // Inline rename for a category or status: Enter or leaving the field saves, Escape cancels.
 function RenameField({ kind, value, onDone }: { kind: 'category' | 'status'; value: string; onDone: (next: string | null) => void }) {
   const cancelled = useRef(false);
-  return <TextField autoFocus size="small" defaultValue={value} aria-label={`New name for ${kind} ${value}`} helperText="Enter to save · Esc to cancel" slotProps={{ htmlInput: { maxLength: kind === 'category' ? 120 : 60, onFocus: (event: React.FocusEvent<HTMLInputElement>) => event.currentTarget.select() } }} sx={{ width: Math.min(320, Math.max(180, value.length * 9 + 40)) }}
-    onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); (event.target as HTMLInputElement).blur(); } else if (event.key === 'Escape') { event.preventDefault(); cancelled.current = true; (event.target as HTMLInputElement).blur(); } }}
-    onBlur={event => onDone(cancelled.current ? null : event.target.value.trim() || null)} />;
+  return <div style={{ width: Math.min(320, Math.max(180, value.length * 9 + 40)) }}>
+    <Input autoFocus defaultValue={value} aria-label={`New name for ${kind} ${value}`} maxLength={kind === 'category' ? 120 : 60} onFocus={event => event.currentTarget.select()}
+      onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); event.currentTarget.blur(); } else if (event.key === 'Escape') { event.preventDefault(); cancelled.current = true; event.currentTarget.blur(); } }}
+      onBlur={event => onDone(cancelled.current ? null : event.target.value.trim() || null)} />
+    <p className="mt-1 text-xs text-muted-foreground">Enter to save · Esc to cancel</p>
+  </div>;
 }
 
-function SettingsView({ workspace, onAdd, onRename, onDelete, onExportJson, onExportCsv, onImport, onReset, onRestartTour }: { onRestartTour: () => void; workspace: ReturnType<typeof useWorkspace>['workspace']; onAdd: (kind: 'category' | 'status', value: string) => void; onRename: (kind: 'category' | 'status', index: number, value: string) => void; onDelete: (kind: 'category' | 'status', index: number) => void; onExportJson: () => void; onExportCsv: () => void; onImport: (file: File) => void; onReset: () => void }) { const input = useRef<HTMLInputElement>(null); const [importKind, setImportKind] = useState<'json' | 'csv'>('json'); const [editing, setEditing] = useState<{ kind: 'category' | 'status'; index: number } | null>(null); const tokens = (kind: 'category' | 'status') => { const values = kind === 'category' ? workspace.categories : workspace.statuses; return <><Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>Select a name to rename it.</Typography><Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" alignItems="center" sx={{ mb: 2 }}>{values.map((value, index) => editing?.kind === kind && editing.index === index ? <RenameField key={value} kind={kind} value={value} onDone={next => { setEditing(null); if (next && next !== value) onRename(kind, index, next); }} /> : <Chip key={value} label={value} variant="outlined" aria-label={`Rename ${kind} ${value}`} onDelete={() => onDelete(kind, index)} deleteIcon={<DeleteOutlineRoundedIcon />} onClick={() => setEditing({ kind, index })} />)}</Stack></>; }; const settingForm = (kind: 'category' | 'status', placeholder: string) => <Box component="form" onSubmit={event => { event.preventDefault(); const value = String(new FormData(event.currentTarget).get('value') ?? '').trim(); if (value) { onAdd(kind, value); event.currentTarget.reset(); } }}><Stack direction="row" spacing={1}><TextField fullWidth name="value" label={placeholder} required inputProps={{ maxLength: kind === 'category' ? 120 : 60 }} /><Button variant="contained" type="submit" startIcon={<AddRoundedIcon />}>Add</Button></Stack></Box>; return <><PageHeading title="Settings & data" subtitle="Customize dropdowns, save backups and restore data safely." /><Grid container spacing={2.5} sx={{ mb: 2.5 }}><Grid size={{ xs: 12, md: 6 }}><Panel><Box sx={{ p: 2.5 }}><Stack direction="row" justifyContent="space-between" sx={{ mb: 2 }}><Box><Typography variant="h6">Task categories</Typography><Typography variant="caption" color="text.secondary">Categories available when logging a task.</Typography></Box><Chip label={`${workspace.categories.length} categories`} size="small" /></Stack>{tokens('category')}{settingForm('category', 'New category name')}</Box></Panel></Grid><Grid size={{ xs: 12, md: 6 }}><Panel><Box sx={{ p: 2.5 }}><Stack direction="row" justifyContent="space-between" sx={{ mb: 2 }}><Box><Typography variant="h6">Task statuses</Typography><Typography variant="caption" color="text.secondary">Progress labels available for your entries.</Typography></Box><Chip label={`${workspace.statuses.length} statuses`} size="small" /></Stack>{tokens('status')}{settingForm('status', 'New status name')}</Box></Panel></Grid></Grid><DesktopUpdates /><Panel sx={{ mb: 2.5 }}><Box sx={{ p: 2.5 }}><Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ sm: 'center' }} spacing={1.5}><Box><Typography variant="h6">Guided tour</Typography><Typography variant="caption" color="text.secondary">A short walkthrough of the daily log, projects, action plans, timers and reports.</Typography></Box><Button variant="outlined" onClick={onRestartTour} sx={{ flexShrink: 0 }}>Restart guided tour</Button></Stack></Box></Panel><Panel sx={{ mb: 2.5 }}><Box sx={{ p: 2.5 }}><Stack direction="row" justifyContent="space-between" sx={{ mb: 2 }}><Box><Typography variant="h6">Your data, your control</Typography><Typography variant="caption" color="text.secondary">Create a backup, export the work log, or import a previous backup.</Typography></Box><CloudDownloadRoundedIcon color="primary" /></Stack><Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} flexWrap="wrap"><Button variant="contained" startIcon={<CloudDownloadRoundedIcon />} onClick={onExportJson}>Download JSON backup</Button><Button variant="outlined" startIcon={<CloudDownloadRoundedIcon />} onClick={onExportCsv}>Export daily log CSV</Button><Button variant="outlined" startIcon={<CloudUploadRoundedIcon />} onClick={() => { setImportKind('json'); input.current?.click(); }}>Import JSON backup</Button><Button variant="outlined" startIcon={<CloudUploadRoundedIcon />} onClick={() => { setImportKind('csv'); input.current?.click(); }}>Import CSV entries</Button><input ref={input} hidden type="file" accept={importKind === 'json' ? '.json,application/json' : '.csv,text/csv'} onChange={event => { const file = event.target.files?.[0]; if (file) onImport(file); event.currentTarget.value = ''; }} /></Stack><Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>Backups include your projects, categories, statuses, tasks, report inputs and action plans. Imports are checked before they replace your data, and nothing is uploaded.</Typography></Box></Panel><Panel><Box sx={{ p: 2.5 }}><Stack direction="row" justifyContent="space-between" sx={{ mb: 2 }}><Box><Typography variant="h6">Local storage</Typography><Typography variant="caption" color="text.secondary">Your workspace is saved locally on this device.</Typography></Box><Chip label="Local only" variant="outlined" size="small" /></Stack><Alert severity="info">Your workspace stays on this device. Download a backup before clearing local app data.</Alert><Divider sx={{ my: 2.5 }} /><Alert severity="warning" action={<Button variant="outlined" color="error" size="small" onClick={onReset}>Reset workspace</Button>}>Reset removes all workspace data and restores the default category and status choices.</Alert></Box></Panel></>; }
+function SettingsView({ workspace, onAdd, onRename, onDelete, onExportJson, onExportCsv, onImport, onReset, onRestartTour }: { onRestartTour: () => void; workspace: ReturnType<typeof useWorkspace>['workspace']; onAdd: (kind: 'category' | 'status', value: string) => void; onRename: (kind: 'category' | 'status', index: number, value: string) => void; onDelete: (kind: 'category' | 'status', index: number) => void; onExportJson: () => void; onExportCsv: () => void; onImport: (file: File) => void; onReset: () => void }) {
+  const input = useRef<HTMLInputElement>(null); const [importKind, setImportKind] = useState<'json' | 'csv'>('json'); const [editing, setEditing] = useState<{ kind: 'category' | 'status'; index: number } | null>(null);
+  const tokens = (kind: 'category' | 'status') => {
+    const values = kind === 'category' ? workspace.categories : workspace.statuses;
+    return <><p className="mb-2 text-xs text-muted-foreground">Select a name to rename it.</p>
+      <div className="mb-4 flex flex-wrap items-center gap-2">{values.map((value, index) => editing?.kind === kind && editing.index === index
+        ? <RenameField key={value} kind={kind} value={value} onDone={next => { setEditing(null); if (next && next !== value) onRename(kind, index, next); }} />
+        : <TokenChip key={value} label={value} ariaLabel={`Rename ${kind} ${value}`} deleteLabel={`Delete ${kind} ${value}`} onDelete={() => onDelete(kind, index)} onClick={() => setEditing({ kind, index })} />)}</div></>;
+  };
+  const settingForm = (kind: 'category' | 'status', placeholder: string) => <form onSubmit={event => { event.preventDefault(); const value = String(new FormData(event.currentTarget).get('value') ?? '').trim(); if (value) { onAdd(kind, value); event.currentTarget.reset(); } }}>
+    <div className="flex items-end gap-2"><TextField className="flex-1" name="value" label={placeholder} required maxLength={kind === 'category' ? 120 : 60} /><Button type="submit" className="h-10"><Plus data-icon="inline-start" />Add</Button></div>
+  </form>;
+  return <><PageHeading title="Settings & data" subtitle="Customize dropdowns, save backups and restore data safely." />
+    <div className="mb-5 grid grid-cols-1 gap-5 md:grid-cols-2">
+      <Panel><div className="p-5"><div className="mb-4 flex justify-between"><div><h2 className="text-[1.05rem] font-semibold">Task categories</h2><p className="text-xs text-muted-foreground">Categories available when logging a task.</p></div><Badge variant="secondary">{`${workspace.categories.length} categories`}</Badge></div>{tokens('category')}{settingForm('category', 'New category name')}</div></Panel>
+      <Panel><div className="p-5"><div className="mb-4 flex justify-between"><div><h2 className="text-[1.05rem] font-semibold">Task statuses</h2><p className="text-xs text-muted-foreground">Progress labels available for your entries.</p></div><Badge variant="secondary">{`${workspace.statuses.length} statuses`}</Badge></div>{tokens('status')}{settingForm('status', 'New status name')}</div></Panel>
+    </div>
+    <DesktopUpdates />
+    <Panel className="mb-5"><div className="p-5"><div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center"><div><h2 className="text-[1.05rem] font-semibold">Guided tour</h2><p className="text-xs text-muted-foreground">A short walkthrough of the daily log, projects, action plans, timers and reports.</p></div><Button variant="outline" onClick={onRestartTour} className="shrink-0">Restart guided tour</Button></div></div></Panel>
+    <Panel className="mb-5"><div className="p-5">
+      <div className="mb-4 flex justify-between"><div><h2 className="text-[1.05rem] font-semibold">Your data, your control</h2><p className="text-xs text-muted-foreground">Create a backup, export the work log, or import a previous backup.</p></div><CloudDownload className="text-primary" aria-hidden /></div>
+      <div className="flex flex-col flex-wrap gap-2 sm:flex-row">
+        <Button onClick={onExportJson}><CloudDownload data-icon="inline-start" />Download JSON backup</Button>
+        <Button variant="outline" onClick={onExportCsv}><CloudDownload data-icon="inline-start" />Export daily log CSV</Button>
+        <Button variant="outline" onClick={() => { setImportKind('json'); input.current?.click(); }}><CloudUpload data-icon="inline-start" />Import JSON backup</Button>
+        <Button variant="outline" onClick={() => { setImportKind('csv'); input.current?.click(); }}><CloudUpload data-icon="inline-start" />Import CSV entries</Button>
+        <input ref={input} hidden type="file" accept={importKind === 'json' ? '.json,application/json' : '.csv,text/csv'} onChange={event => { const file = event.target.files?.[0]; if (file) onImport(file); event.currentTarget.value = ''; }} />
+      </div>
+      <p className="mt-4 text-sm text-muted-foreground">Backups include your projects, categories, statuses, tasks, report inputs and action plans. Imports are checked before they replace your data, and nothing is uploaded.</p>
+    </div></Panel>
+    <Panel><div className="p-5">
+      <div className="mb-4 flex justify-between"><div><h2 className="text-[1.05rem] font-semibold">Local storage</h2><p className="text-xs text-muted-foreground">Your workspace is saved locally on this device.</p></div><Badge variant="outline">Local only</Badge></div>
+      <Alert variant="info"><Info /><AlertDescription>Your workspace stays on this device. Download a backup before clearing local app data.</AlertDescription></Alert>
+      <Separator className="my-5" />
+      <Alert variant="warning"><TriangleAlert /><AlertDescription className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><span>Reset removes all workspace data and restores the default category and status choices.</span><Button variant="destructive" size="sm" onClick={onReset} className="shrink-0">Reset workspace</Button></AlertDescription></Alert>
+    </div></Panel></>;
+}
 
-function GuideView() { return <><PageHeading title="A simple work log that stays useful." subtitle="Log the work, plan what's next, and let the reports do the arithmetic." /><Grid container spacing={2}><Grid size={{ xs: 12, sm: 6 }}><Card variant="outlined" sx={{ height: '100%' }}><CardContent><Avatar sx={{ bgcolor: 'secondary.main', color: 'secondary.contrastText', fontWeight: 700, mb: 2 }}>1</Avatar><Typography variant="h6" component="h2">Set up your projects</Typography><Typography color="text.secondary" sx={{ mt: 1 }}>Create Internal, External or Admin projects. Every entry picks up its project's type automatically.</Typography></CardContent></Card></Grid><Grid size={{ xs: 12, sm: 6 }}><Card variant="outlined" sx={{ height: '100%' }}><CardContent><Avatar sx={{ bgcolor: 'secondary.main', color: 'secondary.contrastText', fontWeight: 700, mb: 2 }}>2</Avatar><Typography variant="h6" component="h2">Log each day's work</Typography><Typography color="text.secondary" sx={{ mt: 1 }}>The daily log shows one day at a time; use ‹ › to look back. Change a status straight from the table. Work in progress or on hold is highlighted in amber until it's done.</Typography></CardContent></Card></Grid><Grid size={{ xs: 12, sm: 6 }}><Card variant="outlined" sx={{ height: '100%' }}><CardContent><Avatar sx={{ bgcolor: 'secondary.main', color: 'secondary.contrastText', fontWeight: 700, mb: 2 }}>3</Avatar><Typography variant="h6" component="h2">Time it as you go</Typography><Typography color="text.secondary" sx={{ mt: 1 }}>Start a timer from the header, or from ▶ on any entry. Several can run at once. Finishing one adds it to the daily log, rounded to the nearest half hour.</Typography></CardContent></Card></Grid><Grid size={{ xs: 12, sm: 6 }}><Card variant="outlined" sx={{ height: '100%' }}><CardContent><Avatar sx={{ bgcolor: 'secondary.main', color: 'secondary.contrastText', fontWeight: 700, mb: 2 }}>4</Avatar><Typography variant="h6" component="h2">Plan the week and month</Typography><Typography color="text.secondary" sx={{ mt: 1 }}>Action plans list what you intend to finish, with due dates and priorities. Overdue items are flagged, and unfinished ones can be carried into the next week or month.</Typography></CardContent></Card></Grid><Grid size={{ xs: 12, sm: 6 }}><Card variant="outlined" sx={{ height: '100%' }}><CardContent><Avatar sx={{ bgcolor: 'secondary.main', color: 'secondary.contrastText', fontWeight: 700, mb: 2 }}>5</Avatar><Typography variant="h6" component="h2">Read your reports</Typography><Typography color="text.secondary" sx={{ mt: 1 }}>Weekly, monthly and yearly reports chart where your time went. Weeks run Monday to Sunday, and a week counts toward the month its Monday falls in. Download them as Word or PowerPoint.</Typography></CardContent></Card></Grid><Grid size={{ xs: 12, sm: 6 }}><Card variant="outlined" sx={{ height: '100%' }}><CardContent><Avatar sx={{ bgcolor: 'secondary.main', color: 'secondary.contrastText', fontWeight: 700, mb: 2 }}>6</Avatar><Typography variant="h6" component="h2">Keep backups</Typography><Typography color="text.secondary" sx={{ mt: 1 }}>Your work is saved on this device. Download a backup from Settings & data regularly; it includes report inputs and action plans.</Typography></CardContent></Card></Grid><Grid size={12}><Alert severity="info"><b>Private by design.</b> Your data stays on this device. Imports are size-limited and checked, and the site blocks embedding and third-party scripts.</Alert></Grid></Grid></>; }
+const GUIDE: [string, string][] = [
+  ['Set up your projects', "Create Internal, External or Admin projects. Every entry picks up its project's type automatically."],
+  ["Log each day's work", "The daily log shows one day at a time; use ‹ › to look back. Change a status straight from the table. Work in progress or on hold is highlighted in amber until it's done."],
+  ['Time it as you go', 'Start a timer from the header, or from ▶ on any entry. Several can run at once. Finishing one adds it to the daily log, rounded to the nearest half hour.'],
+  ['Plan the week and month', 'Action plans list what you intend to finish, with due dates and priorities. Overdue items are flagged, and unfinished ones can be carried into the next week or month.'],
+  ['Read your reports', 'Weekly, monthly and yearly reports chart where your time went. Weeks run Monday to Sunday, and a week counts toward the month its Monday falls in. Download them as Word or PowerPoint.'],
+  ['Keep backups', 'Your work is saved on this device. Download a backup from Settings & data regularly; it includes report inputs and action plans.']
+];
+
+function GuideView() {
+  return <><PageHeading title="A simple work log that stays useful." subtitle="Log the work, plan what's next, and let the reports do the arithmetic." />
+    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+      {GUIDE.map(([title, body], index) => <Card key={title} className="h-full gap-0 rounded-lg border py-0 shadow-none ring-0"><CardContent className="p-5">
+        <Avatar className="mb-4 size-10"><AvatarFallback className="bg-mint font-bold text-mint-foreground">{index + 1}</AvatarFallback></Avatar>
+        <h2 className="text-[1.05rem] font-semibold">{title}</h2>
+        <p className="mt-2 text-muted-foreground">{body}</p>
+      </CardContent></Card>)}
+      <div className="sm:col-span-2"><Alert variant="info"><Info /><AlertDescription><b>Private by design.</b> Your data stays on this device. Imports are size-limited and checked, and the site blocks embedding and third-party scripts.</AlertDescription></Alert></div>
+    </div></>;
+}
 
 function downloadFile(content: string, filename: string, type: string) { void saveFile(new Blob([content], { type }), filename); }
 
 // `also` lists other pages the item stays highlighted on (Reports covers its Weekly/Monthly/Yearly tabs).
-type NavItem = { id: Page; label: string; icon: typeof ListAltRoundedIcon; also?: readonly Page[] };
+type NavItem = { id: Page; label: string; icon: LucideIcon; also?: readonly Page[] };
 
-// Rail (collapsed) styles come from CSS keyed on <html data-sidebar="collapsed">, set before first paint by the
-// init script in app/layout.tsx. Only interaction details (tooltips, toggle labels) read the `collapsed` prop.
-const inRail = (styles: Record<string, unknown>) => ({ [SIDEBAR_RAIL_MEDIA]: { [`${SIDEBAR_COLLAPSED_SELECTOR} &`]: styles } });
-const hideInRail = inRail({ display: 'none' });
-const onlyInRail = (display: string) => ({ display: 'none', ...inRail({ display }) });
-
+// Rail (collapsed) styles come from the `rail:` variant (globals.css), keyed on <html data-sidebar="collapsed">, which an
+// init script sets before first paint. Only interaction details (tooltips, toggle labels) read the `collapsed` prop.
 function Sidebar({ page, collapsed, mobile, logCount, trashCount, onToggleCollapsed }: { page: Page; collapsed: boolean; mobile: boolean; logCount?: number; trashCount?: number; onToggleCollapsed: () => void }) {
   const tips = collapsed && !mobile;
-  const muted = 'var(--wl-nav-muted)';
-  const itemSx = { borderRadius: 2, mb: .5, minHeight: 44, px: 1.5, color: 'var(--wl-nav-fg)', '&.Mui-selected, &.Mui-selected:hover': { bgcolor: 'var(--wl-nav-selected-bg)', color: 'var(--wl-nav-selected-fg)' }, '&:hover': { bgcolor: 'var(--wl-nav-hover)' }, ...inRail({ px: 0, justifyContent: 'center' }) };
-  const iconBoxSx = { minWidth: 38, color: 'inherit', justifyContent: 'center', ...inRail({ minWidth: 0 }) };
-  const tip = (label: string, node: React.ReactElement, key?: string) => <Tooltip key={key} title={tips ? label : ''} placement="right" arrow>{node}</Tooltip>;
-  const renderItem = (item: NavItem) => { const Icon = item.icon; const active = page === item.id || !!item.also?.includes(page); return tip(item.label, <ListItemButton component={Link} href={hrefFor(item.id)} selected={active} aria-current={active ? 'page' : undefined} aria-label={item.label} data-tour={`nav-${item.id}`} sx={itemSx}><ListItemIcon sx={iconBoxSx}><Icon sx={{ fontSize: 20 }} /></ListItemIcon><ListItemText sx={hideInRail} primary={item.label} slotProps={{ primary: { fontSize: '0.875rem', fontWeight: 700, noWrap: true } }} />{item.id === 'daily' && logCount !== undefined && <Chip size="small" label={logCount} sx={{ bgcolor: 'var(--wl-nav-chip)', color: 'inherit', ...hideInRail }} />}{item.id === 'trash' && !!trashCount && <Chip size="small" label={trashCount} aria-label={`${trashCount} deleted items`} sx={{ bgcolor: 'var(--wl-nav-chip)', color: 'inherit', ...hideInRail }} />}</ListItemButton>, item.id); };
-  const section = (label: string, first = false) => <><Typography variant="caption" sx={{ display: 'block', color: muted, px: 1, mt: first ? 0 : 3, mb: 1, letterSpacing: '.14em', fontWeight: 800, ...hideInRail }}>{label}</Typography><Divider sx={{ borderColor: 'var(--wl-nav-line)', mx: 1, mt: first ? 0 : 2, mb: 1.5, ...onlyInRail('block') }} /></>;
-  return <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', bgcolor: 'var(--wl-nav-bg)', color: 'var(--wl-nav-fg)', p: 2, overflowX: 'hidden', overflowY: 'auto', overscrollBehaviorY: 'contain', ...inRail({ p: 1.5 }) }}>
-    <Box component={Link} href="/" aria-label="Intelligile Work Log, go to overview" sx={{ display: 'block', px: 1, pt: 1, pb: 2, mb: 1.5, color: 'inherit', textDecoration: 'none', borderRadius: 2, ...inRail({ px: 0, display: 'flex', justifyContent: 'center' }) }}>{/* The white logo from the brand kit: full lockup in the sidebar, the pill mark alone in the rail. */}<Box component="img" src="/brand/intelligile-logo-white.png" alt="" width={1055} height={424} sx={{ display: 'block', width: 148, height: 'auto', ...hideInRail }} /><Box component="img" src="/brand/intelligile-mark-white.png" alt="" width={692} height={213} sx={{ display: 'none', width: 40, height: 'auto', ...inRail({ display: 'block' }) }} /><Typography variant="caption" component="p" sx={{ color: muted, mt: .75, pl: '37px', fontWeight: 600, ...hideInRail }}>Work log</Typography></Box>
-    {section('YOUR WORKSPACE', true)}<List disablePadding>{(NAV as readonly NavItem[]).map(renderItem)}</List>
-    {section('MANAGE')}<List disablePadding>{(MANAGE as readonly NavItem[]).map(renderItem)}</List>
-    <Box sx={{ mt: 'auto', pt: 2 }}>
-      {tip('Expand sidebar', <ListItemButton onClick={onToggleCollapsed} aria-expanded={!collapsed} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} sx={{ ...itemSx, mt: 1, mb: 0, color: muted, display: { xs: 'none', md: 'flex' } }}><ListItemIcon sx={iconBoxSx}><ChevronLeftRoundedIcon sx={{ fontSize: 20, ...hideInRail }} /><ChevronRightRoundedIcon sx={{ fontSize: 20, ...onlyInRail('block') }} /></ListItemIcon><ListItemText sx={hideInRail} primary="Collapse sidebar" slotProps={{ primary: { fontSize: '0.8125rem', fontWeight: 600 } }} /></ListItemButton>)}
-    </Box>
-  </Box>;
+  const tip = (label: string, node: React.ReactElement, key?: string) => <Tooltip key={key}><TooltipTrigger asChild>{node}</TooltipTrigger>{tips && <TooltipContent side="right">{label}</TooltipContent>}</Tooltip>;
+  const itemClass = 'mb-1 flex min-h-11 w-full items-center gap-2.5 rounded-2xl px-3 text-sm font-bold text-[var(--wl-nav-fg)] hover:bg-[var(--wl-nav-hover)] rail:justify-center rail:px-0';
+  const chip = (count: number, aria?: string) => <span aria-label={aria} className="rounded-full bg-[var(--wl-nav-chip)] px-2 text-xs font-medium rail:hidden">{count}</span>;
+  const renderItem = (item: NavItem) => {
+    const Icon = item.icon; const active = page === item.id || !!item.also?.includes(page);
+    return tip(item.label, <Link href={hrefFor(item.id)} aria-current={active ? 'page' : undefined} aria-label={item.label} data-tour={`nav-${item.id}`} className={cn(itemClass, active && 'bg-[var(--wl-nav-selected-bg)] text-[var(--wl-nav-selected-fg)] hover:bg-[var(--wl-nav-selected-bg)]')}>
+      <Icon className="size-5 shrink-0" aria-hidden /><span className="min-w-0 flex-1 truncate rail:hidden">{item.label}</span>
+      {item.id === 'daily' && logCount !== undefined && chip(logCount)}
+      {item.id === 'trash' && !!trashCount && chip(trashCount, `${trashCount} deleted items`)}
+    </Link>, item.id);
+  };
+  const section = (label: string, first = false) => <><p className={cn('mb-2 px-2 text-xs font-extrabold tracking-[.14em] text-[var(--wl-nav-muted)] rail:hidden', first ? 'mt-0' : 'mt-6')}>{label}</p><Separator className={cn('mx-2 mb-3 hidden w-auto bg-[var(--wl-nav-line)] rail:block', first ? 'mt-0' : 'mt-4')} /></>;
+  return <div className="flex h-full flex-col overflow-x-hidden overflow-y-auto overscroll-y-contain bg-[var(--wl-nav-bg)] p-4 text-[var(--wl-nav-fg)] rail:p-3">
+    <Link href="/" aria-label="Intelligile Work Log, go to overview" className="mb-3 block rounded-2xl px-2 pt-2 pb-4 text-inherit no-underline rail:mb-0 rail:flex rail:h-[60px] rail:items-center rail:justify-center rail:rounded-none rail:p-0">
+      {/* The white logo from the brand kit: full lockup in the sidebar, the pill mark alone in the rail. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/brand/intelligile-logo-white.png" alt="" width={1055} height={424} className="block h-auto w-[148px] rail:hidden" />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/brand/intelligile-mark-white.png" alt="" width={692} height={213} className="hidden h-auto w-10 rail:block" />
+      <p className="mt-1.5 pl-[37px] text-xs font-semibold text-[var(--wl-nav-muted)] rail:hidden">Work log</p>
+    </Link>
+    {section('YOUR WORKSPACE', true)}<ul className="m-0 list-none p-0">{(NAV as readonly NavItem[]).map(renderItem)}</ul>
+    {section('MANAGE')}<ul className="m-0 list-none p-0">{(MANAGE as readonly NavItem[]).map(renderItem)}</ul>
+    <div className="mt-auto pt-4">
+      {tip('Expand sidebar', <button type="button" onClick={onToggleCollapsed} aria-expanded={!collapsed} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} className={cn(itemClass, 'mt-2 mb-0 hidden text-[var(--wl-nav-muted)] md:flex')}>
+        <span className="grid size-5 shrink-0 place-items-center"><ChevronLeft className="size-5 rail:hidden" aria-hidden /><ChevronRight className="hidden size-5 rail:block" aria-hidden /></span><span className="min-w-0 flex-1 truncate text-left text-[0.8125rem] font-semibold rail:hidden">Collapse sidebar</span>
+      </button>)}
+    </div>
+  </div>;
 }
 
 export function WorkspaceApp() {
   const data = useWorkspace();
-  const theme = useTheme(); const desktop = useMediaQuery(theme.breakpoints.up('md')); const { toggleColorMode } = useColorMode(); const [drawerOpen, setDrawerOpen] = useState(false); const [collapsed, setCollapsed] = useState(false); const [modal, setModal] = useState<Modal>(null); const [confirm, setConfirm] = useState<Confirm>({ open: false, title: '', body: '', confirmLabel: '', onConfirm: () => undefined }); const [reportModal, setReportModal] = useState<ReportModal>(null); 
+  const desktop = useMediaQuery('(min-width: 900px)'); const { toggleColorMode } = useColorMode(); const [drawerOpen, setDrawerOpen] = useState(false); const [collapsed, setCollapsed] = useState(false); const [modal, setModal] = useState<Modal>(null); const [confirm, setConfirm] = useState<Confirm>({ open: false, title: '', body: '', confirmLabel: '', onConfirm: () => undefined }); const [reportModal, setReportModal] = useState<ReportModal>(null); 
   // The init script has already applied the saved preference to <html>; mirror it into state for tooltips and labels.
   useEffect(() => { setCollapsed(document.documentElement.dataset.sidebar === 'collapsed'); }, []);
   const toggleCollapsed = () => { const next = !collapsed; setCollapsed(next); if (next) document.documentElement.dataset.sidebar = 'collapsed'; else delete document.documentElement.dataset.sidebar; try { window.localStorage.setItem(SIDEBAR_STORAGE_KEY, next ? '1' : '0'); } catch { /* storage unavailable */ } };
-  const sidebarWidth = 'var(--wl-sidebar-width)';
-  const widthTransition = theme.transitions.create('width', { duration: theme.transitions.duration.shorter, easing: theme.transitions.easing.easeOut });
   // The temporary drawer is hidden by CSS from `md` up; close it so its modal doesn't keep the page scroll-locked.
   useEffect(() => { if (desktop) setDrawerOpen(false); }, [desktop]);
   const { workspace, notice, setNotice, projectName, projectType } = data;
+  // Notices (saved, errors, undo offers) are shown as toasts; a new notice takes the place of the current one. Errors stay
+  // until dismissed, an undo offer lingers a little longer than a plain confirmation.
+  useEffect(() => {
+    if (!notice) return;
+    const clear = () => setNotice(current => (current === notice ? null : current));
+    const base = { id: 'workspace-notice', onDismiss: clear, onAutoClose: clear };
+    if (notice.error) toast.error(notice.message, { ...base, duration: Infinity, closeButton: true });
+    else if (notice.undo) toast(notice.message, { ...base, duration: 8000, closeButton: true, action: { label: 'Undo', onClick: () => notice.undo?.() } });
+    else toast.success(notice.message, { ...base, duration: 4000 });
+  }, [notice, setNotice]);
   const [workFilters, setWorkFilters] = useState<WorkFilters>({});
   const options = useMemo(() => workFilterOptions(workspace), [workspace]);
   const filters = useMemo<WorkFilters>(() => Object.fromEntries(
@@ -558,7 +698,7 @@ export function WorkspaceApp() {
   const runExport = async (build: () => Promise<void>, done: string, failed: string) => { if (exportingRef.current) return; exportingRef.current = true; setExporting(true); try { await build(); notify(done); } catch (error) { notify(error instanceof Error ? error.message : failed, true); } finally { exportingRef.current = false; setExporting(false); } };
   const exportWeekly = () => runExport(() => downloadWeeklyTemplateReport(workspace, week, workspace.reports.weekly[week] ?? emptyWeeklyReport(), workspace.reports.profile, projectName, projectType), 'Weekly PowerPoint report downloaded.', 'Could not create the weekly report.');
   const exportMonthly = () => runExport(() => downloadMonthlyTemplateReport(workspace, month, workspace.reports.monthly[month] ?? emptyMonthlyReport(), workspace.reports.profile, projectName, projectType), 'Monthly Word report downloaded.', 'Could not create the monthly report.');
-  const reportActions = (kind: 'weekly' | 'monthly') => <><Button variant="outlined" onClick={() => setReportModal({ kind })}>Report inputs</Button><Button variant="outlined" startIcon={<CloudDownloadRoundedIcon />} loading={exporting} loadingPosition="start" onClick={kind === 'weekly' ? exportWeekly : exportMonthly}>{exporting ? 'Preparing…' : 'Download report'}</Button></>;
+  const reportActions = (kind: 'weekly' | 'monthly') => <><Button variant="outline" className="h-10" onClick={() => setReportModal({ kind })}>Report inputs</Button><Button variant="outline" className="h-10" disabled={exporting} onClick={kind === 'weekly' ? exportWeekly : exportMonthly}>{exporting ? <Loader2 className="animate-spin" data-icon="inline-start" /> : <CloudDownload data-icon="inline-start" />}{exporting ? 'Preparing…' : 'Download report'}</Button></>;
   const importFile = async (file: File) => { if (file.size > MAX_IMPORT_BYTES) { notify('Import file is too large.', true); return; } try { const text = await file.text(); if (file.name.toLowerCase().endsWith('.json')) { const next = parseJsonBackup(text); setConfirm({ open: true, title: 'Replace your workspace?', body: `Your current ${workspace.logs.length} tasks and ${workspace.projects.length} projects will be replaced by ${next.logs.length} tasks and ${next.projects.length} projects from this backup. This can't be undone, so download a backup first if you might need the current data.`, confirmLabel: 'Replace workspace', onConfirm: () => { data.replaceWorkspace(next); notify('Workspace restored from JSON backup.'); } }); return; } const rows = parseCsv(text.replace(/^\ufeff/, '')); if (rows.length < 2) throw new Error('CSV has no data rows.'); const clean = (value: string) => value.trim().toLowerCase().replace(/\s+/g, ' '); const headers = rows[0].map(clean); const get = (row: string[], keys: string[]) => { for (const key of keys) { const index = headers.indexOf(clean(key)); if (index >= 0) return row[index] ?? ''; } return ''; }; if (!['date', 'project', 'task description', 'hours'].every(header => headers.includes(header))) throw new Error('CSV must include Date, Project, Task description, and Hours columns.'); let added = 0; let skipped = 0; data.update(current => { const next = structuredClone(current); for (const row of rows.slice(1)) { const date = normalizeImportedDate(get(row, ['Date'])); const task = get(row, ['Task description', 'Task']).trim(); const name = get(row, ['Project']).trim(); const hours = Number(get(row, ['Hours'])); if (!date || !task || !name || !Number.isFinite(hours) || hours <= 0 || hours > 24 || !Number.isInteger(hours * 2)) { skipped += 1; continue; } const category = get(row, ['Task category', 'Category']).trim() || DEFAULT_CATEGORIES[6]; const output = get(row, ['Output / deliverable', 'Output']).trim(); const status = get(row, ['Status']).trim() || (output ? DEFAULT_STATUSES[0] : 'In progress'); if (outputRequired(status, output)) { skipped += 1; continue; } let project = next.projects.find(item => item.name.toLowerCase() === name.toLowerCase()); if (!project) { const rawType = get(row, ['Type']).trim(); const type = PROJECT_TYPES.find(item => item.toLowerCase() === rawType.toLowerCase()) ?? 'Internal'; const rawCode = get(row, ['Project code', 'Code']).trim().toUpperCase().slice(0, PROJECT_CODE_MAX); const code = rawCode && !next.projects.some(item => item.code.toUpperCase() === rawCode) ? rawCode : nextProjectCode(type, [...next.projects.map(item => item.code), ...next.trash.flatMap(item => item.kind === 'project' ? [item.project.code] : [])]); const created = { id: `import-${crypto.randomUUID()}`, code, name, type }; next.projects.push(created); project = created; } if (!next.categories.includes(category)) next.categories.push(category); if (!next.statuses.includes(status)) next.statuses.push(status); next.logs.push({ id: `import-${crypto.randomUUID()}`, date, projectId: project.id, task, category, hours, status, output, notes: get(row, ['Notes / challenges', 'Notes']).trim() }); added += 1; } return next; }); notify(`Imported ${added} task${added === 1 ? '' : 's'}${skipped ? `; skipped ${skipped} invalid row${skipped === 1 ? '' : 's'}` : ''}.`, !added); } catch (error) { notify(error instanceof Error ? error.message : 'Could not read file.', true); } };
 
   const view = !data.hydrated ? <LoadingView /> : page === 'overview' ? <OverviewView workspace={filteredWorkspace} month={month} projectName={projectName} projectType={projectType} go={go} /> : page === 'daily' ? <DailyView workspace={filteredWorkspace} day={day} setDay={setDay} attentionOnly={attentionOnly} setAttentionOnly={setAttentionOnly} onNewEntry={date => setModal({ kind: 'task', date })} projectName={projectName} onEdit={id => setModal({ kind: 'task', id })} onDelete={deleteLog} onStatusChange={changeStatus} onStartTimer={startTimerForLog} /> : page === 'weekly' ? <WeeklyView workspace={filteredWorkspace} allProjects={workspace.projects} week={week} setWeek={setWeek} projectName={projectName} projectType={projectType} go={go} reportActions={reportActions('weekly')} onSaveAttendance={attendance => {
@@ -568,5 +708,49 @@ export function WorkspaceApp() {
   const sidebar = (mobile: boolean) => <Sidebar page={page} collapsed={collapsed} mobile={mobile} trashCount={data.hydrated ? workspace.trash.length : undefined} logCount={data.hydrated ? filteredWorkspace.logs.length : undefined} onToggleCollapsed={toggleCollapsed} />;
   // An unknown URL renders the 404 page (app/not-found.tsx) from this same layout; don't draw the app behind it.
   if (!parsePath(pathname)) return null;
-  return <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: 'background.default' }}><Box component="nav" aria-label="Main navigation" className="no-print" sx={{ width: { md: sidebarWidth }, flexShrink: { md: 0 }, transition: widthTransition }}><Drawer variant="temporary" open={drawerOpen} onClose={() => setDrawerOpen(false)} sx={{ display: { xs: 'block', md: 'none' } }} slotProps={{ paper: { sx: { width: sidebarWidth, border: 0 } } }}>{sidebar(true)}</Drawer><Drawer variant="permanent" open sx={{ display: { xs: 'none', md: 'block' } }} slotProps={{ paper: { sx: { width: sidebarWidth, border: 0, borderRight: '1px solid var(--wl-nav-border)', overflowX: 'hidden', transition: widthTransition } } }}>{sidebar(false)}</Drawer></Box><Box component="main" sx={{ flex: 1, minWidth: 0 }}><AppBar position="sticky" color="inherit" elevation={0} className="no-print" sx={{ borderBottom: 1, borderColor: 'divider', bgcolor: 'var(--wl-appbar-bg)', backdropFilter: 'var(--wl-appbar-filter)' }}><Toolbar sx={{ minHeight: 72, justifyContent: 'space-between', gap: 2 }}><Stack direction="row" spacing={1.5} alignItems="center" minWidth={0}><IconButton onClick={() => setDrawerOpen(true)} aria-label="Open navigation" data-tour="menu-button" aria-expanded={drawerOpen} sx={{ display: { md: 'none' } }}><MenuRoundedIcon /></IconButton><Box minWidth={0}><Typography variant="caption" color="text.secondary" fontWeight={600} component="p">{SECTIONS[page]}</Typography><Typography variant="h6" noWrap>{TITLES[page]}</Typography></Box></Stack><Stack direction="row" spacing={1} alignItems="center"><Typography variant="body2" color="text.secondary" sx={{ display: { xs: 'none', lg: 'block' } }}>{data.hydrated ? fmtDate(today(), { month: 'long', day: 'numeric', year: 'numeric' }) : null}</Typography>{data.hydrated && timers.hydrated && <Box component="span" data-tour="timers" sx={{ display: 'inline-flex' }}><TimerControls timers={timers.timers} now={timers.now} projects={workspace.projects} categories={workspace.categories} projectName={projectName} draft={timerDraft} onDraftChange={setTimerDraft} onStart={startTimer} onPause={timers.pause} onResume={timers.resume} onFinish={finishTimer} onDiscard={discardTimer} /></Box>}<Tooltip title="Switch light / dark mode" arrow><IconButton onClick={toggleColorMode} aria-label="Switch between light and dark mode"><DarkModeRoundedIcon sx={{ [`${DARK_SELECTOR} &`]: { display: 'none' } }} /><LightModeRoundedIcon sx={{ display: 'none', [`${DARK_SELECTOR} &`]: { display: 'block' } }} /></IconButton></Tooltip>{primary && <Button variant="contained" color="secondary" data-tour="primary-action" startIcon={<AddRoundedIcon />} onClick={primary.open} sx={{ display: { xs: 'none', sm: 'inline-flex' } }}>{primary.label}</Button>}</Stack></Toolbar></AppBar><Container maxWidth="xl" aria-busy={!data.hydrated} sx={{ pt: { xs: 3, md: 5 }, pb: { xs: 12, sm: 3, md: 5 } }}>{/* Printed pages carry the logo, the report name and when they were printed. */}<Box className="print-only" sx={{ mb: 3, pb: 1.5, borderBottom: 1, borderColor: 'divider' }}><Stack direction="row" justifyContent="space-between" alignItems="flex-end"><Box component="img" src="/brand/intelligile-logo.png" alt="Intelligile" width={1055} height={424} sx={{ width: 120, height: 'auto', display: 'block' }} /><Typography variant="caption" color="text.secondary">{TITLES[page]} · printed {data.hydrated ? fmtDate(today(), { month: 'long', day: 'numeric', year: 'numeric' }) : ''}</Typography></Stack></Box><WorkFilterContext.Provider value={{ filters, options, setFilter, clearFilters: () => setWorkFilters({}) }}>{view}</WorkFilterContext.Provider></Container>{primary && <Fab color="secondary" aria-label={primary.label} onClick={primary.open} className="no-print" sx={{ display: { xs: 'flex', sm: 'none' }, position: 'fixed', right: 16, bottom: 'calc(16px + env(safe-area-inset-bottom))', zIndex: 'speedDial' }}><AddRoundedIcon /></Fab>}</Box>{modal?.kind === 'task' && <TaskModal key={modal.id ?? 'new'} log={selectedLog} defaultDate={modal.date} initialStatus={modal.status} projects={workspace.projects} categories={workspace.categories} statuses={workspace.statuses} suggestCode={suggestCode} onCreateProject={(input, onCreated) => saveProject(input, onCreated)} onClose={() => setModal(null)} onSave={saveLog} />}{modal?.kind === 'project' && <ProjectModal project={selectedProject} projects={workspace.projects} suggestCode={suggestCode} onClose={() => setModal(null)} onSave={input => { const problem = saveProject(input); if (!problem) setModal(null); return problem; }} />}{tourOpen && !!parsePath(pathname) && <OnboardingTour onClose={closeTour} />}{reportModal?.kind === 'weekly' && <ReportDataModal key={`weekly-${week}`} fromPlan={{ actions: planToActions(workspace.plans.weekly[week] ?? [], projectName, today(), 'review'), nextActions: planToActions(workspace.plans.weekly[addDays(week, 7)] ?? [], projectName, today(), 'next') }} mode="weekly" periodLabel={`Week of ${fmtDate(week, { month: 'short', day: 'numeric', year: 'numeric' })}`} profile={workspace.reports.profile} weekly={workspace.reports.weekly[week] ?? emptyWeeklyReport()} onClose={() => setReportModal(null)} onSave={saveReport} />}{reportModal?.kind === 'monthly' && <ReportDataModal key={`monthly-${month}`} fromPlan={{ priorities: planToPriorities(workspace.plans.monthly[nextPeriod('month', month)] ?? [], projectName) }} mode="monthly" periodLabel={longMonth(month)} profile={workspace.reports.profile} monthly={workspace.reports.monthly[month] ?? emptyMonthlyReport()} onClose={() => setReportModal(null)} onSave={saveReport} />}<Snackbar open={Boolean(notice)} autoHideDuration={notice?.error ? null : notice?.undo ? 8000 : 4000} onClose={(_, reason) => { if (reason === 'clickaway' && notice?.error) return; setNotice(null); }} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }} sx={{ bottom: { xs: 'calc(88px + env(safe-area-inset-bottom))', sm: 24 } }}><Alert onClose={() => setNotice(null)} severity={notice?.error ? 'error' : notice?.undo ? 'info' : 'success'} variant="filled" action={notice?.undo ? <Stack direction="row" alignItems="center" spacing={.5}><Button color="inherit" size="small" onClick={notice.undo} sx={{ fontWeight: 700 }}>Undo</Button><IconButton color="inherit" size="small" aria-label="Close" onClick={() => setNotice(null)}><CloseRoundedIcon fontSize="small" /></IconButton></Stack> : undefined}>{notice?.message}</Alert></Snackbar><Dialog open={confirm.open} onClose={() => setConfirm(current => ({ ...current, open: false }))} maxWidth="xs" fullWidth aria-labelledby="confirm-title" aria-describedby="confirm-body"><DialogTitle id="confirm-title">{confirm.title}</DialogTitle><DialogContent><Typography id="confirm-body" color="text.secondary">{confirm.body}</Typography></DialogContent><DialogActions><Button color="inherit" autoFocus onClick={() => setConfirm(current => ({ ...current, open: false }))}>Cancel</Button><Button variant="contained" color="error" onClick={() => { confirm.onConfirm(); setConfirm(current => ({ ...current, open: false })); }}>{confirm.confirmLabel}</Button></DialogActions></Dialog></Box>;
+  const printedOn = data.hydrated ? fmtDate(today(), { month: 'long', day: 'numeric', year: 'numeric' }) : '';
+  return <div className="flex min-h-screen bg-background">
+    <nav aria-label="Main navigation" className="no-print md:w-[var(--wl-sidebar-width)] md:shrink-0 md:transition-[width] md:duration-200 md:ease-out">
+      <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
+        <SheetContent side="left" showCloseButton={false} className="data-[side=left]:w-[260px] data-[side=left]:sm:max-w-[260px] gap-0 border-0 p-0 md:hidden">
+          <SheetTitle className="sr-only">Navigation</SheetTitle><SheetDescription className="sr-only">Pages of your work log</SheetDescription>
+          {sidebar(true)}
+        </SheetContent>
+      </Sheet>
+      <div className="fixed inset-y-0 left-0 z-30 hidden w-[var(--wl-sidebar-width)] overflow-x-hidden border-r border-[var(--wl-nav-border)] transition-[width] duration-200 ease-out md:block">{sidebar(false)}</div>
+    </nav>
+    <main className="min-w-0 flex-1">
+      <header className="no-print sticky top-0 z-20 border-b" style={{ background: 'var(--wl-appbar-bg)', backdropFilter: 'var(--wl-appbar-filter)' }}>
+        <div className="flex min-h-[72px] items-center justify-between gap-4 px-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <Button variant="ghost" size="icon-lg" className="md:hidden" onClick={() => setDrawerOpen(true)} aria-label="Open navigation" data-tour="menu-button" aria-expanded={drawerOpen}><Menu /></Button>
+            <div className="min-w-0"><p className="text-xs font-semibold text-muted-foreground">{SECTIONS[page]}</p><p className="truncate text-[1.05rem] font-semibold">{TITLES[page]}</p></div>
+          </div>
+          <div className="flex items-center gap-2">
+            <p className="hidden text-sm text-muted-foreground lg:block">{printedOn || null}</p>
+            {data.hydrated && timers.hydrated && <span data-tour="timers" className="inline-flex"><TimerControls timers={timers.timers} now={timers.now} projects={workspace.projects} categories={workspace.categories} projectName={projectName} draft={timerDraft} onDraftChange={setTimerDraft} onStart={startTimer} onPause={timers.pause} onResume={timers.resume} onFinish={finishTimer} onDiscard={discardTimer} /></span>}
+            <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon-lg" onClick={toggleColorMode} aria-label="Switch between light and dark mode"><Moon className="dark:hidden" /><Sun className="hidden dark:block" /></Button></TooltipTrigger><TooltipContent>Switch light / dark mode</TooltipContent></Tooltip>
+            {primary && <Button variant="mint" data-tour="primary-action" onClick={primary.open} className="hidden sm:inline-flex"><Plus data-icon="inline-start" />{primary.label}</Button>}
+          </div>
+        </div>
+      </header>
+      <div data-page-container aria-busy={!data.hydrated} className="mx-auto w-full max-w-[1536px] px-4 pt-6 pb-24 sm:px-6 sm:pb-6 md:pt-10 md:pb-10">
+        {/* Printed pages carry the logo, the report name and when they were printed. */}
+        <div className="print-only mb-6 border-b pb-3"><div className="flex items-end justify-between">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/brand/intelligile-logo.png" alt="Intelligile" width={1055} height={424} className="block h-auto w-[120px]" /><span className="text-xs text-muted-foreground">{TITLES[page]} · printed {printedOn}</span></div></div>
+        <WorkFilterContext.Provider value={{ filters, options, setFilter, clearFilters: () => setWorkFilters({}) }}>{view}</WorkFilterContext.Provider>
+      </div>
+      {primary && <Button variant="mint" aria-label={primary.label} onClick={primary.open} className="no-print fixed right-4 bottom-[calc(16px+env(safe-area-inset-bottom))] z-40 size-14 rounded-full shadow-lg sm:hidden"><Plus className="size-6" /></Button>}
+    </main>
+    {modal?.kind === 'task' && <TaskModal key={modal.id ?? 'new'} log={selectedLog} defaultDate={modal.date} initialStatus={modal.status} projects={workspace.projects} categories={workspace.categories} statuses={workspace.statuses} suggestCode={suggestCode} onCreateProject={(input, onCreated) => saveProject(input, onCreated)} onClose={() => setModal(null)} onSave={saveLog} />}
+    {modal?.kind === 'project' && <ProjectModal project={selectedProject} projects={workspace.projects} suggestCode={suggestCode} onClose={() => setModal(null)} onSave={input => { const problem = saveProject(input); if (!problem) setModal(null); return problem; }} />}
+    {tourOpen && !!parsePath(pathname) && <OnboardingTour onClose={closeTour} onNavigate={go} />}
+    {reportModal?.kind === 'weekly' && <ReportDataModal key={`weekly-${week}`} fromPlan={{ actions: planToActions(workspace.plans.weekly[week] ?? [], projectName, today(), 'review'), nextActions: planToActions(workspace.plans.weekly[addDays(week, 7)] ?? [], projectName, today(), 'next') }} mode="weekly" periodLabel={`Week of ${fmtDate(week, { month: 'short', day: 'numeric', year: 'numeric' })}`} profile={workspace.reports.profile} weekly={workspace.reports.weekly[week] ?? emptyWeeklyReport()} onClose={() => setReportModal(null)} onSave={saveReport} />}
+    {reportModal?.kind === 'monthly' && <ReportDataModal key={`monthly-${month}`} fromPlan={{ priorities: planToPriorities(workspace.plans.monthly[nextPeriod('month', month)] ?? [], projectName) }} mode="monthly" periodLabel={longMonth(month)} profile={workspace.reports.profile} monthly={workspace.reports.monthly[month] ?? emptyMonthlyReport()} onClose={() => setReportModal(null)} onSave={saveReport} />}
+    <AlertDialog open={confirm.open} onOpenChange={open => { if (!open) setConfirm(current => ({ ...current, open: false })); }}>
+      <AlertDialogContent>
+        <AlertDialogHeader><AlertDialogTitle>{confirm.title}</AlertDialogTitle><AlertDialogDescription>{confirm.body}</AlertDialogDescription></AlertDialogHeader>
+        <AlertDialogFooter><AlertDialogCancel autoFocus>Cancel</AlertDialogCancel><AlertDialogAction variant="destructive" onClick={() => confirm.onConfirm()}>{confirm.confirmLabel}</AlertDialogAction></AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  </div>;
 }

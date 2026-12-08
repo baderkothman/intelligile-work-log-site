@@ -1,17 +1,18 @@
 'use client';
 
-import { useRef, useState, type FormEvent } from 'react';
-import { Badge, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Grid, IconButton, MenuItem, Popover, Stack, TextField, Tooltip, Typography } from '@mui/material';
-import TimerOutlinedIcon from '@mui/icons-material/TimerOutlined';
-import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded';
-import PauseRoundedIcon from '@mui/icons-material/PauseRounded';
-import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
-import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
-import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
+import { useState, type FormEvent } from 'react';
+import { Check, Pause, Play, Timer as TimerIcon, Trash2 } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
 import type { Project } from '../model';
 import { elapsed, formatClock, isRunning, MAX_TIMERS, toLoggedHours, type Timer, type TimerInput } from '../lib/timers';
+import { SelectField, TextField } from './fields';
 
-const clockSx = { fontVariantNumeric: 'tabular-nums', fontWeight: 800 } as const;
+const clock = 'font-extrabold tabular-nums';
 
 type Props = {
   timers: Timer[]; now: number; projects: Project[]; categories: string[]; projectName: (id: string) => string;
@@ -23,8 +24,6 @@ type Props = {
 
 /** Header control: a live clock while a timer runs, and a popover listing every timer. */
 export function TimerControls({ timers, now, projects, categories, projectName, draft, onDraftChange, onStart, onPause, onResume, onFinish, onDiscard }: Props) {
-  // The popover anchors to a wrapper that stays mounted while the button swaps between clock and icon.
-  const anchor = useRef<HTMLSpanElement>(null);
   const [open, setOpen] = useState(false);
   // With several running, the header shows the most recently started one and how many others are running.
   const runningTimers = timers.filter(isRunning);
@@ -34,32 +33,38 @@ export function TimerControls({ timers, now, projects, categories, projectName, 
   const newDraft = () => onDraftChange({ task: '', projectId: '', category: categories[0] ?? '', notes: '' });
 
   return <>
-    <Box component="span" ref={anchor} sx={{ display: 'inline-flex' }}><Tooltip title={running ? (others ? `${running.task} + ${others} more running` : running.task) : 'Timers'} arrow>
-      {running
-        ? <Button variant="outlined" color="warning" onClick={() => setOpen(true)} aria-label={label} aria-haspopup="dialog" startIcon={<TimerOutlinedIcon />} sx={{ ...clockSx, minWidth: 0, px: { xs: 1, sm: 1.5 } }}>{formatClock(elapsed(running, now))}{others > 0 && <Box component="span" sx={{ ml: .75, px: .6, borderRadius: 1, bgcolor: 'var(--wl-chip-hold-bg)', fontSize: '.75rem' }}>+{others}</Box>}</Button>
-        : <IconButton onClick={() => setOpen(true)} aria-label={label} aria-haspopup="dialog"><Badge badgeContent={timers.length} color="warning"><TimerOutlinedIcon /></Badge></IconButton>}
-    </Tooltip></Box>
-    <Popover open={open} anchorEl={anchor.current} onClose={() => setOpen(false)} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }} transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-      slotProps={{ paper: { role: 'dialog', 'aria-label': 'Timers', sx: { mt: 1, width: 'min(380px, calc(100vw - 32px))', borderRadius: 3 } } }}>
-      <Box sx={{ p: 2, pb: 1 }}>
-        <Typography variant="h6">Timers</Typography>
-        <Typography variant="caption" color="text.secondary">Finishing a timer adds its time to your daily log (to the entry it was started from, or as a new in-progress entry), rounded to the nearest half hour.</Typography>
-      </Box>
-      {timers.length ? <Stack component="ul" spacing={.75} sx={{ listStyle: 'none', m: 0, px: 1.5, py: .5, maxHeight: 340, overflowY: 'auto', overscrollBehaviorY: 'contain' }}>
-        {timers.map(timer => { const on = isRunning(timer); const ms = elapsed(timer, now); return <Box component="li" key={timer.id} sx={{ p: 1.25, borderRadius: 2, border: 1, borderColor: on ? 'warning.main' : 'divider', bgcolor: on ? 'var(--wl-chip-hold-bg)' : 'transparent' }}>
-          <Stack direction="row" spacing={1} alignItems="flex-start">
-            <Box flex={1} minWidth={0}><Typography variant="body2" fontWeight={800} noWrap>{timer.task}</Typography><Typography variant="caption" color="text.secondary" noWrap component="p">{projectName(timer.projectId)}</Typography></Box>
-            <Box textAlign="right"><Typography variant="body2" sx={clockSx}>{formatClock(ms)}</Typography><Typography variant="caption" color="text.secondary">{on ? 'Running' : 'Paused'} · {timer.logId ? 'adds' : 'logs'} {toLoggedHours(ms)}h</Typography></Box>
-          </Stack>
-          <Stack direction="row" spacing={.5} sx={{ mt: 1 }}>
-            {on ? <Button size="small" startIcon={<PauseRoundedIcon />} onClick={() => onPause(timer.id)}>Pause</Button> : <Button size="small" startIcon={<PlayArrowRoundedIcon />} onClick={() => onResume(timer.id)}>Resume</Button>}
-            <Button size="small" startIcon={<CheckRoundedIcon />} onClick={() => onFinish(timer)}>{timer.logId ? 'Stop & add to entry' : 'Finish & log'}</Button>
-            <Box flex={1} />
-            <Tooltip title="Discard without logging"><IconButton size="small" aria-label={`Discard timer "${timer.task}"`} onClick={() => onDiscard(timer)}><DeleteOutlineRoundedIcon fontSize="small" /></IconButton></Tooltip>
-          </Stack>
-        </Box>; })}
-      </Stack> : <Typography variant="body2" color="text.secondary" sx={{ px: 2, py: 2 }}>No timers yet. Start one when you begin a task; finish it when you&apos;re done.</Typography>}
-      <Box sx={{ p: 1.5, pt: 1 }}><Button fullWidth variant="contained" color="secondary" startIcon={<PlayArrowRoundedIcon />} disabled={timers.length >= MAX_TIMERS} onClick={newDraft}>Start a timer</Button></Box>
+    <Popover open={open} onOpenChange={setOpen}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <PopoverTrigger asChild>
+            {running
+              ? <Button variant="outline" aria-label={label} aria-haspopup="dialog" className={cn(clock, 'min-w-0 border-warning px-2 text-warning sm:px-3')}><TimerIcon data-icon="inline-start" />{formatClock(elapsed(running, now))}{others > 0 && <span className="ml-1 rounded-sm bg-[var(--wl-chip-hold-bg)] px-1.5 text-xs">+{others}</span>}</Button>
+              : <Button variant="ghost" size="icon-lg" aria-label={label} aria-haspopup="dialog" className="relative"><TimerIcon />{timers.length > 0 && <Badge className="absolute -top-0.5 -right-0.5 h-4 min-w-4 justify-center bg-warning px-1 text-[0.65rem] text-white">{timers.length}</Badge>}</Button>}
+          </PopoverTrigger>
+        </TooltipTrigger>
+        <TooltipContent>{running ? (others ? `${running.task} + ${others} more running` : running.task) : 'Timers'}</TooltipContent>
+      </Tooltip>
+      <PopoverContent align="end" aria-label="Timers" className="w-[min(380px,calc(100vw-32px))] gap-0 rounded-3xl p-0">
+        <div className="p-4 pb-2">
+          <h2 className="text-[1.05rem] font-semibold">Timers</h2>
+          <p className="text-xs text-muted-foreground">Finishing a timer adds its time to your daily log (to the entry it was started from, or as a new in-progress entry), rounded to the nearest half hour.</p>
+        </div>
+        {timers.length ? <ul className="m-0 flex max-h-[340px] list-none flex-col gap-1.5 overflow-y-auto overscroll-y-contain px-3 py-1">
+          {timers.map(timer => { const on = isRunning(timer); const ms = elapsed(timer, now); return <li key={timer.id} className={cn('rounded-2xl border p-2.5', on ? 'border-warning bg-[var(--wl-chip-hold-bg)]' : 'border-border')}>
+            <div className="flex items-start gap-2">
+              <div className="min-w-0 flex-1"><p className="truncate text-sm font-extrabold">{timer.task}</p><p className="truncate text-xs text-muted-foreground">{projectName(timer.projectId)}</p></div>
+              <div className="text-right"><p className={cn('text-sm', clock)}>{formatClock(ms)}</p><p className="text-xs text-muted-foreground">{on ? 'Running' : 'Paused'} · {timer.logId ? 'adds' : 'logs'} {toLoggedHours(ms)}h</p></div>
+            </div>
+            <div className="mt-2 flex items-center gap-1">
+              {on ? <Button size="sm" variant="ghost" onClick={() => onPause(timer.id)}><Pause data-icon="inline-start" />Pause</Button> : <Button size="sm" variant="ghost" onClick={() => onResume(timer.id)}><Play data-icon="inline-start" />Resume</Button>}
+              <Button size="sm" variant="ghost" onClick={() => onFinish(timer)}><Check data-icon="inline-start" />{timer.logId ? 'Stop & add to entry' : 'Finish & log'}</Button>
+              <span className="flex-1" />
+              <Tooltip><TooltipTrigger asChild><Button size="icon-sm" variant="ghost" aria-label={`Discard timer "${timer.task}"`} onClick={() => onDiscard(timer)}><Trash2 /></Button></TooltipTrigger><TooltipContent>Discard without logging</TooltipContent></Tooltip>
+            </div>
+          </li>; })}
+        </ul> : <p className="p-4 text-sm text-muted-foreground">No timers yet. Start one when you begin a task; finish it when you&apos;re done.</p>}
+        <div className="p-3 pt-2"><Button className="w-full" variant="mint" disabled={timers.length >= MAX_TIMERS} onClick={newDraft}><Play data-icon="inline-start" />Start a timer</Button></div>
+      </PopoverContent>
     </Popover>
     {draft && <StartTimerDialog draft={draft} projects={projects} categories={categories} onClose={() => onDraftChange(null)} onStart={input => { onStart(input); setOpen(false); }} />}
   </>;
@@ -67,24 +72,28 @@ export function TimerControls({ timers, now, projects, categories, projectName, 
 
 function StartTimerDialog({ draft, projects, categories, onClose, onStart }: { draft: TimerInput; projects: Project[]; categories: string[]; onClose: () => void; onStart: (input: TimerInput) => void }) {
   const [error, setError] = useState('');
+  const [projectId, setProjectId] = useState(draft.projectId);
+  const [category, setCategory] = useState(draft.category || categories[0] || '');
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const input = { task: String(form.get('task') ?? '').trim(), projectId: String(form.get('projectId') ?? ''), category: String(form.get('category') ?? ''), notes: String(form.get('notes') ?? '').trim() };
+    const input = { task: String(form.get('task') ?? '').trim(), projectId, category, notes: String(form.get('notes') ?? '').trim() };
     if (!input.task || !projects.some(project => project.id === input.projectId) || !categories.includes(input.category)) { setError('Add a task description and choose a project and category.'); return; }
     try { onStart(input); } catch (problem) { setError(problem instanceof Error ? problem.message : 'Could not start the timer.'); }
   };
-  return <Dialog open onClose={onClose} fullWidth maxWidth="sm">
-    <DialogTitle sx={{ pb: 1 }}><Stack direction="row" justifyContent="space-between" alignItems="flex-start"><Box><Typography variant="h6">Start a timer</Typography><Typography variant="caption" color="text.secondary">The same details as a daily entry. Hours and date are filled in when you finish.</Typography></Box><IconButton onClick={onClose} aria-label="Close"><CloseRoundedIcon /></IconButton></Stack></DialogTitle>
-    <Box component="form" onSubmit={submit}>
-      <DialogContent dividers><Grid container spacing={2}>
-        <Grid size={12}><TextField fullWidth autoFocus label="Task description" name="task" required defaultValue={draft.task} slotProps={{ htmlInput: { maxLength: 300 } }} placeholder="What are you working on?" /></Grid>
-        <Grid size={{ xs: 12, sm: 6 }}><TextField fullWidth select label="Project" name="projectId" required defaultValue={draft.projectId}><MenuItem value="">Select project</MenuItem>{projects.map(project => <MenuItem value={project.id} key={project.id}>{project.name} · {project.type}</MenuItem>)}</TextField></Grid>
-        <Grid size={{ xs: 12, sm: 6 }}><TextField fullWidth select label="Task category" name="category" required defaultValue={draft.category || categories[0]}>{categories.map(category => <MenuItem value={category} key={category}>{category}</MenuItem>)}</TextField></Grid>
-        <Grid size={12}><TextField fullWidth multiline minRows={2} label="Notes" name="notes" defaultValue={draft.notes} slotProps={{ htmlInput: { maxLength: 2000 } }} /></Grid>
-        {error && <Grid size={12}><Typography role="alert" color="error" variant="body2">{error}</Typography></Grid>}
-      </Grid></DialogContent>
-      <DialogActions sx={{ px: 3, py: 2 }}><Button color="inherit" onClick={onClose}>Cancel</Button><Button type="submit" variant="contained" startIcon={<PlayArrowRoundedIcon />}>Start timer</Button></DialogActions>
-    </Box>
+  return <Dialog open onOpenChange={next => { if (!next) onClose(); }}>
+    <DialogContent className="sm:max-w-xl">
+      <DialogHeader><DialogTitle className="text-[1.05rem]">Start a timer</DialogTitle><DialogDescription>The same details as a daily entry. Hours and date are filled in when you finish.</DialogDescription></DialogHeader>
+      <form onSubmit={submit} className="flex flex-col gap-4">
+        <TextField label="Task description" name="task" required autoFocus defaultValue={draft.task} maxLength={300} placeholder="What are you working on?" />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <SelectField label="Project" required value={projectId} onValueChange={setProjectId} placeholder="Select project" options={projects.map(project => ({ value: project.id, label: `${project.name} · ${project.type}` }))} />
+          <SelectField label="Task category" required value={category} onValueChange={setCategory} options={categories.map(item => ({ value: item, label: item }))} />
+        </div>
+        <TextField multiline label="Notes" name="notes" defaultValue={draft.notes} maxLength={2000} rows={2} />
+        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        <DialogFooter><Button type="button" variant="ghost" onClick={onClose}>Cancel</Button><Button type="submit"><Play data-icon="inline-start" />Start timer</Button></DialogFooter>
+      </form>
+    </DialogContent>
   </Dialog>;
 }

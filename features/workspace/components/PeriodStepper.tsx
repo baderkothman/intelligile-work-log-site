@@ -1,8 +1,9 @@
 'use client';
 
-import { Button, IconButton, Stack, Tooltip } from '@mui/material';
-import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded';
-import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 type Props = {
   /** The period's name for screen readers and tooltips, e.g. "day", "week", "month". */
@@ -12,14 +13,15 @@ type Props = {
   onCurrent?: () => void; currentLabel: string;
   /** A picker for jumping to any period, shown between the arrows. */
   children: React.ReactNode;
+  className?: string;
 };
 
 /** ‹ [picker] › [Today]: step through days, weeks or months one at a time, or jump. */
-export function PeriodStepper({ unit, onPrevious, onNext, nextDisabled, onCurrent, currentLabel, children }: Props) {
-  return <Stack className="no-print" direction="row" spacing={.5} alignItems="center" role="group" aria-label={`Choose ${unit}`}>
-    <Tooltip title={`Previous ${unit}`}><IconButton onClick={onPrevious} aria-label={`Previous ${unit}`}><ChevronLeftRoundedIcon /></IconButton></Tooltip>
+export function PeriodStepper({ unit, onPrevious, onNext, nextDisabled, onCurrent, currentLabel, children, className }: Props) {
+  return <div className={cn('no-print flex items-end gap-1', className)} role="group" aria-label={`Choose ${unit}`}>
+    <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon-lg" onClick={onPrevious} aria-label={`Previous ${unit}`}><ChevronLeft /></Button></TooltipTrigger><TooltipContent>{`Previous ${unit}`}</TooltipContent></Tooltip>
     {children}
-    <Tooltip title={nextDisabled ? '' : `Next ${unit}`}><span><IconButton onClick={onNext} disabled={nextDisabled} aria-label={`Next ${unit}`}><ChevronRightRoundedIcon /></IconButton></span></Tooltip>
-    {onCurrent && <Button size="small" variant="outlined" onClick={onCurrent} sx={{ ml: .5, flexShrink: 0 }}>{currentLabel}</Button>}
-  </Stack>;
+    <Tooltip><TooltipTrigger asChild><span><Button variant="ghost" size="icon-lg" onClick={onNext} disabled={nextDisabled} aria-label={`Next ${unit}`}><ChevronRight /></Button></span></TooltipTrigger>{!nextDisabled && <TooltipContent>{`Next ${unit}`}</TooltipContent>}</Tooltip>
+    {onCurrent && <Button variant="outline" onClick={onCurrent} className="ml-1 h-10 shrink-0 rounded-lg bg-transparent">{currentLabel}</Button>}
+  </div>;
 }

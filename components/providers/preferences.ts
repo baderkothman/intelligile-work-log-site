@@ -5,13 +5,12 @@
 export const COLOR_MODE_STORAGE_KEY = 'intelligile.color-mode';
 
 export const SIDEBAR_STORAGE_KEY = 'intelligile.sidebar-collapsed';
-// The init script sets this attribute on <html>; CSS keyed on it sizes and lays out the rail, so the
-// server-rendered sidebar is already correct on first paint. The rail only exists on desktop (MUI `md` and up).
-// Use `html`, not `:root`: when nested as `<selector> &`, Emotion treats a leading `:` as a pseudo-class of the
-// element itself (`.x:root[...] .x`), which never matches.
-export const SIDEBAR_COLLAPSED_SELECTOR = 'html[data-sidebar="collapsed"]';
-// Same rule for nested dark-mode selectors; the `dark` class is set on <html> by InitColorSchemeScript.
-export const DARK_SELECTOR = 'html.dark';
-export const SIDEBAR_RAIL_MEDIA = '@media (min-width:900px)';
+// The init script below sets `data-sidebar="collapsed"` on <html>; CSS keyed on it (globals.css, and the sidebar's own
+// classes) sizes and lays out the rail, so the server-rendered sidebar is already correct on first paint.
+// The rail only exists on desktop (md and up, 900px).
 
 export const sidebarInitScript = `try{if(localStorage.getItem(${JSON.stringify(SIDEBAR_STORAGE_KEY)})==='1')document.documentElement.setAttribute('data-sidebar','collapsed')}catch(e){}`;
+
+// Adds the `dark` class to <html> before first paint, so there is no flash. The stored value is 'light' | 'dark' | 'system'
+// (a missing value means 'system'), the same format the previous MUI theme wrote, so each user's saved choice carries over.
+export const colorModeInitScript = `try{var m=localStorage.getItem(${JSON.stringify(COLOR_MODE_STORAGE_KEY)})||'system';var d=m==='dark'||(m!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d)}catch(e){}`;

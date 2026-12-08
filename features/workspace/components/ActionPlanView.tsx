@@ -1,13 +1,15 @@
 'use client';
 
 import { useMemo, useState, type FormEvent } from 'react';
-import { Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, Grid, IconButton, LinearProgress, MenuItem, Select, Stack, Tab, Tabs, TextField, Tooltip, Typography } from '@mui/material';
-import AddRoundedIcon from '@mui/icons-material/AddRounded';
-import EditRoundedIcon from '@mui/icons-material/EditRounded';
-import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
-import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
-import ReportProblemRoundedIcon from '@mui/icons-material/ReportProblemRounded';
-import RedoRoundedIcon from '@mui/icons-material/RedoRounded';
+import Link from 'next/link';
+import { ArrowRight, ListChecks, Pencil, Redo2, Trash2, TriangleAlert } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Progress } from '@/components/ui/progress';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
 import { PLAN_LIMIT, PLAN_PRIORITIES, PLAN_STATUSES, type PlanItem, type PlanPriority, type PlanStatus, type Project } from '../model';
 import { addDays, fmtDate, longMonth, monday, today } from '../lib/date';
 import { carryOver, isOverdue, nextPeriod, planProgress, previousPeriod, sortPlan } from '../lib/plans';
@@ -15,13 +17,11 @@ import { filterPlan } from '../lib/workFilters';
 import { FilterValue, useWorkFilters, WorkFilterBar } from './WorkFilters';
 import { IsoDatePicker } from './IsoDatePicker';
 import { PeriodStepper } from './PeriodStepper';
-import { StatusChip } from './StatusChip';
-import Link from 'next/link';
 import { softLink } from '../lib/desktop';
-import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import { hrefFor } from '../routes';
 import { EmptyState, PageHeading, Panel } from './ui';
-import ChecklistRoundedIcon from '@mui/icons-material/ChecklistRounded';
+import { SelectField, TextField } from './fields';
+import { StatusSelect } from './StatusSelect';
 
 type Kind = 'week' | 'month';
 type Notify = (message: string, options?: { error?: boolean; undo?: () => void }) => void;
@@ -38,7 +38,7 @@ type Props = {
 };
 
 const makeId = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? `plan-${crypto.randomUUID()}` : `plan-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`);
-const PRIORITY_SX: Record<PlanPriority, object> = { High: { color: 'var(--wl-chip-hold-fg)', borderColor: 'var(--wl-chip-hold-fg)' }, Medium: { color: 'text.secondary', borderColor: 'divider' }, Low: { color: 'text.disabled', borderColor: 'divider' } };
+const PRIORITY_CLASS: Record<PlanPriority, string> = { High: 'border-[var(--wl-chip-hold-fg)] text-[var(--wl-chip-hold-fg)]', Medium: 'text-muted-foreground', Low: 'text-muted-foreground/60' };
 const currentPeriod = (kind: Kind) => (kind === 'week' ? monday(today()) : today().slice(0, 7));
 const periodLabel = (kind: Kind, period: string) => (kind === 'week' ? `${fmtDate(period, { month: 'short', day: 'numeric' })} – ${fmtDate(addDays(period, 6), { month: 'short', day: 'numeric', year: 'numeric' })}` : longMonth(period));
 
@@ -60,79 +60,74 @@ export function ActionPlanView({ kind, period, setPeriod, onSwitchKind, items, p
   const carryForward = () => { const room = PLAN_LIMIT - items.length; const moved = carry.slice(0, room); if (moved.length && save([...items, ...moved])) notify(`Carried over ${moved.length} unfinished action${moved.length === 1 ? '' : 's'}.`, { undo: () => { const ids = new Set(moved.map(entry => entry.id)); onUndo(current => current.filter(entry => !ids.has(entry.id))); } }); };
 
   return <>
-    <PageHeading title={kind === 'week' ? 'Week action plan' : 'Month action plan'} subtitle={`${periodLabel(kind, period)} · what you plan to get done, tracked to finished.`} action={<Button className="no-print" variant="outlined" component={Link} {...softLink(hrefFor(kind === 'week' ? 'weekly' : 'monthly', period))} endIcon={<ArrowForwardRoundedIcon />}>{kind === 'week' ? 'Weekly report' : 'Monthly report'}</Button>} />
-    <Typography variant="body2" color="text.secondary" sx={{ mt: -1.5, mb: 2.5 }}>{kind === 'week' ? 'Feeds the weekly meeting deck: reviewed on slide 2 of this week\'s deck, and listed as next week\'s actions (slide 8) in last week\'s.' : 'Feeds the monthly Word report: shown on this month\'s report, and as "Focus for next month" in last month\'s.'}</Typography>
+    <PageHeading title={kind === 'week' ? 'Week action plan' : 'Month action plan'} subtitle={`${periodLabel(kind, period)} · what you plan to get done, tracked to finished.`} action={<Button className="no-print" variant="outline" asChild><Link {...softLink(hrefFor(kind === 'week' ? 'weekly' : 'monthly', period))}>{kind === 'week' ? 'Weekly report' : 'Monthly report'}<ArrowRight data-icon="inline-end" /></Link></Button>} />
+    <p className="-mt-3 mb-5 text-sm text-muted-foreground">{kind === 'week' ? 'Feeds the weekly meeting deck: reviewed on slide 2 of this week\'s deck, and listed as next week\'s actions (slide 8) in last week\'s.' : 'Feeds the monthly Word report: shown on this month\'s report, and as "Focus for next month" in last month\'s.'}</p>
 
-    <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" spacing={1.5} sx={{ mb: 2.5 }}>
-      <Tabs className="no-print" value={kind} onChange={(_, value: Kind) => onSwitchKind(value)}><Tab value="week" label="Week" /><Tab value="month" label="Month" /></Tabs>
+    <div className="mb-5 flex flex-col justify-between gap-3 md:flex-row md:items-end">
+      <Tabs className="no-print" value={kind} onValueChange={value => onSwitchKind(value as Kind)}><TabsList className="h-10"><TabsTrigger value="week" className="px-5">Week</TabsTrigger><TabsTrigger value="month" className="px-5">Month</TabsTrigger></TabsList></Tabs>
       <PeriodStepper unit={unit} onPrevious={() => setPeriod(previousPeriod(kind, period))} onNext={() => setPeriod(nextPeriod(kind, period))} onCurrent={period === currentPeriod(kind) ? undefined : () => setPeriod(currentPeriod(kind))} currentLabel={kind === 'week' ? 'This week' : 'This month'}>
         {kind === 'week' ? <IsoDatePicker label="Week of" value={period} onChange={value => setPeriod(monday(value))} weekNumbers width={180} /> : <IsoDatePicker granularity="month" label="Month" value={period} onChange={setPeriod} width={180} />}
       </PeriodStepper>
-    </Stack>
+    </div>
 
     <WorkFilterBar projectsOnly />
-    {(visibleItems.length > 0 || carry.length > 0) && <Panel sx={{ mb: 2.5, p: 2.5 }}>
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems={{ sm: 'center' }}>
-        {visibleItems.length > 0 ? <><Box flex={1} minWidth={0}>
-          <Stack direction="row" justifyContent="space-between" sx={{ mb: .75 }}><Typography variant="body2" fontWeight={700}>{progress.done} of {progress.total} done</Typography><Typography variant="body2" color="text.secondary">{progress.percent}%</Typography></Stack>
-          <LinearProgress variant="determinate" value={progress.percent} aria-label={`${progress.percent}% of planned actions done`} sx={{ height: 8, borderRadius: 99, '& .MuiLinearProgress-bar': { bgcolor: 'success.main', borderRadius: 99 } }} />
-        </Box>
-        <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-          <Typography variant="body2" color="text.secondary"><b>{progress.open}</b> open</Typography>
-          {progress.overdue > 0 && <Stack direction="row" spacing={.5} alignItems="center" sx={{ color: 'var(--wl-chip-hold-fg)' }}><ReportProblemRoundedIcon sx={{ fontSize: 17 }} /><Typography variant="body2" fontWeight={700}>{progress.overdue} overdue</Typography></Stack>}
-        </Stack></> : <Typography variant="body2" color="text.secondary" sx={{ flex: 1 }}>Last {unit} has {carry.length} unfinished action{carry.length === 1 ? '' : 's'}.</Typography>}
-        {carry.length > 0 && items.length < PLAN_LIMIT && <Button variant="outlined" startIcon={<RedoRoundedIcon />} onClick={carryForward} sx={{ flexShrink: 0 }}>Carry over {carry.length} unfinished from last {unit}</Button>}
-      </Stack>
+    {(visibleItems.length > 0 || carry.length > 0) && <Panel className="mb-5 p-5">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+        {visibleItems.length > 0 ? <><div className="min-w-0 flex-1">
+          <div className="mb-1.5 flex justify-between"><span className="text-sm font-bold">{progress.done} of {progress.total} done</span><span className="text-sm text-muted-foreground">{progress.percent}%</span></div>
+          <Progress value={progress.percent} aria-label={`${progress.percent}% of planned actions done`} className="h-2" indicatorClassName="bg-success" />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <p className="text-sm text-muted-foreground"><b>{progress.open}</b> open</p>
+          {progress.overdue > 0 && <p className="flex items-center gap-1 text-[var(--wl-chip-hold-fg)]"><TriangleAlert className="size-4" /><span className="text-sm font-bold">{progress.overdue} overdue</span></p>}
+        </div></> : <p className="flex-1 text-sm text-muted-foreground">Last {unit} has {carry.length} unfinished action{carry.length === 1 ? '' : 's'}.</p>}
+        {carry.length > 0 && items.length < PLAN_LIMIT && <Button variant="outline" onClick={carryForward} className="shrink-0"><Redo2 data-icon="inline-start" />Carry over {carry.length} unfinished from last {unit}</Button>}
+      </div>
     </Panel>}
 
     <Panel>
-      {sorted.length ? <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }} aria-label="Planned actions">
-        {sorted.map(item => { const done = item.status === 'Done'; const overdue = isOverdue(item, today()); return <Box component="li" key={item.id} sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, px: { xs: 1.5, sm: 2.5 }, py: 1.5, borderTop: 1, borderColor: 'divider', ...(overdue ? { bgcolor: 'var(--wl-chip-hold-bg)' } : {}) }}>
-          <Checkbox checked={done} onChange={event => patch(item.id, { status: event.target.checked ? 'Done' : 'Not started' })} slotProps={{ input: { 'aria-label': `Mark "${item.action}" ${done ? 'not done' : 'done'}` } }} sx={{ mt: -.5, ml: -1 }} />
-          <Box flex={1} minWidth={0}>
-            <Typography variant="body2" fontWeight={700} sx={{ ...(done ? { textDecoration: 'line-through', color: 'text.secondary' } : {}), overflowWrap: 'anywhere' }}>{item.action}</Typography>
-            <Stack direction="row" spacing={1.25} alignItems="center" flexWrap="wrap" useFlexGap sx={{ mt: .5 }}>
-              <Box component="span" sx={{ px: .75, py: .1, border: 1, borderRadius: 1, typography: 'caption', fontWeight: 700, ...PRIORITY_SX[item.priority] }}>{item.priority}</Box>
-              {item.projectId && <FilterValue facet="project" value={item.projectId}><Typography variant="caption" color="text.secondary">{projectName(item.projectId)}</Typography></FilterValue>}
-              {item.dueDate && <Stack direction="row" spacing={.5} alignItems="center" sx={{ color: overdue ? 'var(--wl-chip-hold-fg)' : 'text.secondary' }}>{overdue && <ReportProblemRoundedIcon sx={{ fontSize: 14 }} />}<Typography variant="caption" fontWeight={overdue ? 700 : 400}>{overdue ? 'Overdue · ' : 'Due '}{fmtDate(item.dueDate, { weekday: 'short', month: 'short', day: 'numeric' })}</Typography></Stack>}
-            </Stack>
-            {item.notes && <Typography variant="caption" color="text.secondary" component="p" sx={{ mt: .5, overflowWrap: 'anywhere' }}>{item.notes}</Typography>}
-          </Box>
-          <Select size="small" variant="standard" disableUnderline value={item.status} onChange={event => patch(item.id, { status: event.target.value as PlanStatus })} renderValue={value => <StatusChip label={value} />} inputProps={{ 'aria-label': `Status of "${item.action}"` }} sx={{ flexShrink: 0, '& .MuiSelect-select': { py: .25, display: 'flex', alignItems: 'center' } }}>{PLAN_STATUSES.map(status => <MenuItem key={status} value={status}><StatusChip label={status} /></MenuItem>)}</Select>
-          <Stack direction="row" sx={{ flexShrink: 0 }}>
-            <Tooltip title="Edit"><IconButton size="small" aria-label={`Edit "${item.action}"`} onClick={() => setEditing(item)}><EditRoundedIcon fontSize="small" /></IconButton></Tooltip>
-            <Tooltip title="Delete"><IconButton size="small" color="error" aria-label={`Delete "${item.action}"`} onClick={() => onRequestRemove(item)}><DeleteOutlineRoundedIcon fontSize="small" /></IconButton></Tooltip>
-          </Stack>
-        </Box>; })}
-      </Box> : <EmptyState sx={{ borderTop: 1, borderColor: 'divider' }} icon={ChecklistRoundedIcon} title={items.length ? 'No actions match your filters' : `Nothing planned for this ${unit} yet`} description={items.length ? 'Clear the filters to see the full plan.' : `Add the actions you intend to finish${carry.length ? `, or carry over the ${carry.length} unfinished from last ${unit}` : ''}.`} />}
+      {sorted.length ? <ul className="m-0 list-none p-0" aria-label="Planned actions">
+        {sorted.map(item => { const done = item.status === 'Done'; const overdue = isOverdue(item, today()); return <li key={item.id} className={cn('flex items-start gap-3 border-t px-3 py-3 first:border-t-0 sm:px-5', overdue && 'bg-[var(--wl-chip-hold-bg)]')}>
+          <Checkbox checked={done} onCheckedChange={checked => patch(item.id, { status: checked ? 'Done' : 'Not started' })} aria-label={`Mark "${item.action}" ${done ? 'not done' : 'done'}`} className="mt-1" />
+          <div className="min-w-0 flex-1">
+            <p className={cn('text-sm font-bold [overflow-wrap:anywhere]', done && 'text-muted-foreground line-through')}>{item.action}</p>
+            <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <span className={cn('rounded-lg border px-1.5 text-xs font-bold', PRIORITY_CLASS[item.priority])}>{item.priority}</span>
+              {item.projectId && <FilterValue facet="project" value={item.projectId}><span className="text-xs text-muted-foreground">{projectName(item.projectId)}</span></FilterValue>}
+              {item.dueDate && <span className={cn('flex items-center gap-1', overdue ? 'text-[var(--wl-chip-hold-fg)]' : 'text-muted-foreground')}>{overdue && <TriangleAlert className="size-3.5" />}<span className={cn('text-xs', overdue && 'font-bold')}>{overdue ? 'Overdue · ' : 'Due '}{fmtDate(item.dueDate, { weekday: 'short', month: 'short', day: 'numeric' })}</span></span>}
+            </div>
+            {item.notes && <p className="mt-1 text-xs text-muted-foreground [overflow-wrap:anywhere]">{item.notes}</p>}
+          </div>
+          <StatusSelect value={item.status} options={PLAN_STATUSES} label={`Status of "${item.action}"`} onChange={status => patch(item.id, { status: status as PlanStatus })} />
+          <div className="flex shrink-0">
+            <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon-sm" aria-label={`Edit "${item.action}"`} onClick={() => setEditing(item)}><Pencil /></Button></TooltipTrigger><TooltipContent>Edit</TooltipContent></Tooltip>
+            <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon-sm" className="text-destructive" aria-label={`Delete "${item.action}"`} onClick={() => onRequestRemove(item)}><Trash2 /></Button></TooltipTrigger><TooltipContent>Delete</TooltipContent></Tooltip>
+          </div>
+        </li>; })}
+      </ul> : <EmptyState icon={ListChecks} title={items.length ? 'No actions match your filters' : `Nothing planned for this ${unit} yet`} description={items.length ? 'Clear the filters to see the full plan.' : `Add the actions you intend to finish${carry.length ? `, or carry over the ${carry.length} unfinished from last ${unit}` : ''}.`} />}
     </Panel>
     {creating && <ActionDialog projects={projects} onClose={onCloseCreate} onSave={change => { if (add(change)) onCloseCreate(); }} />}
     {editing && <ActionDialog item={editing} projects={projects} onClose={() => setEditing(null)} onSave={change => { if (patch(editing.id, change)) setEditing(null); }} />}
   </>;
 }
 
-function ProjectSelect({ projects, value, onChange, fullWidth }: { projects: Project[]; value: string; onChange: (value: string) => void; fullWidth?: boolean }) {
-  return <TextField select size="small" label="Project" value={value} onChange={event => onChange(event.target.value)} fullWidth={fullWidth} sx={fullWidth ? undefined : { minWidth: 180 }} slotProps={{ inputLabel: { shrink: true }, select: { displayEmpty: true } }}><MenuItem value="">No project</MenuItem>{projects.map(project => <MenuItem key={project.id} value={project.id}>{project.name}</MenuItem>)}</TextField>;
-}
-function PrioritySelect({ value, onChange, fullWidth }: { value: PlanPriority; onChange: (value: PlanPriority) => void; fullWidth?: boolean }) {
-  return <TextField select size="small" label="Priority" value={value} onChange={event => onChange(event.target.value as PlanPriority)} fullWidth={fullWidth} sx={fullWidth ? undefined : { minWidth: 120 }}>{PLAN_PRIORITIES.map(priority => <MenuItem key={priority} value={priority}>{priority}</MenuItem>)}</TextField>;
-}
-
 function ActionDialog({ item, projects, onClose, onSave }: { item?: PlanItem; projects: Project[]; onClose: () => void; onSave: (change: Omit<PlanItem, 'id'>) => void }) {
   const [draft, setDraft] = useState<Omit<PlanItem, 'id'>>({ action: item?.action ?? '', projectId: item?.projectId ?? '', dueDate: item?.dueDate ?? '', priority: item?.priority ?? 'Medium', status: item?.status ?? 'Not started', notes: item?.notes ?? '' });
   const set = (change: Partial<typeof draft>) => setDraft(current => ({ ...current, ...change }));
-  return <Dialog open onClose={onClose} fullWidth maxWidth="sm">
-    <DialogTitle sx={{ pb: 1 }}><Stack direction="row" justifyContent="space-between" alignItems="center"><Typography variant="h6">{item ? 'Edit action' : 'New action'}</Typography><IconButton onClick={onClose} aria-label="Close"><CloseRoundedIcon /></IconButton></Stack></DialogTitle>
-    <Box component="form" onSubmit={(event: FormEvent) => { event.preventDefault(); if (draft.action.trim()) onSave({ ...draft, action: draft.action.trim(), notes: draft.notes.trim() }); }}>
-      <DialogContent dividers><Grid container spacing={2}>
-        <Grid size={12}><TextField fullWidth required autoFocus label="Action" value={draft.action} onChange={event => set({ action: event.target.value })} slotProps={{ htmlInput: { maxLength: 300 } }} /></Grid>
-        <Grid size={{ xs: 12, sm: 6 }}><ProjectSelect projects={projects} value={draft.projectId} onChange={projectId => set({ projectId })} fullWidth /></Grid>
-        <Grid size={{ xs: 12, sm: 6 }}><IsoDatePicker label="Due" value={draft.dueDate} onChange={dueDate => set({ dueDate })} clearable fullWidth /></Grid>
-        <Grid size={{ xs: 12, sm: 6 }}><PrioritySelect value={draft.priority} onChange={priority => set({ priority })} fullWidth /></Grid>
-        <Grid size={{ xs: 12, sm: 6 }}><TextField select fullWidth size="small" label="Status" value={draft.status} onChange={event => set({ status: event.target.value as PlanStatus })}>{PLAN_STATUSES.map(status => <MenuItem key={status} value={status}>{status}</MenuItem>)}</TextField></Grid>
-        <Grid size={12}><TextField fullWidth multiline minRows={2} label="Notes" value={draft.notes} onChange={event => set({ notes: event.target.value })} slotProps={{ htmlInput: { maxLength: 1000 } }} /></Grid>
-      </Grid></DialogContent>
-      <DialogActions sx={{ px: 3, py: 2 }}><Button color="inherit" onClick={onClose}>Cancel</Button><Button type="submit" variant="contained" disabled={!draft.action.trim()}>{item ? 'Save' : 'Add action'}</Button></DialogActions>
-    </Box>
+  return <Dialog open onOpenChange={next => { if (!next) onClose(); }}>
+    <DialogContent className="sm:max-w-xl">
+      <DialogHeader><DialogTitle className="text-[1.05rem]">{item ? 'Edit action' : 'New action'}</DialogTitle></DialogHeader>
+      <form className="flex flex-col gap-4" onSubmit={(event: FormEvent) => { event.preventDefault(); if (draft.action.trim()) onSave({ ...draft, action: draft.action.trim(), notes: draft.notes.trim() }); }}>
+        <TextField label="Action" required autoFocus value={draft.action} onChange={event => set({ action: event.target.value })} maxLength={300} />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <SelectField label="Project" value={draft.projectId} onValueChange={projectId => set({ projectId })} noneLabel="No project" placeholder="No project" options={projects.map(project => ({ value: project.id, label: project.name }))} />
+          <IsoDatePicker label="Due" value={draft.dueDate} onChange={dueDate => set({ dueDate })} clearable fullWidth />
+          <SelectField label="Priority" value={draft.priority} onValueChange={priority => set({ priority: priority as PlanPriority })} options={PLAN_PRIORITIES.map(priority => ({ value: priority, label: priority }))} />
+          <SelectField label="Status" value={draft.status} onValueChange={status => set({ status: status as PlanStatus })} options={PLAN_STATUSES.map(status => ({ value: status, label: status }))} />
+        </div>
+        <TextField multiline label="Notes" value={draft.notes} onChange={event => set({ notes: event.target.value })} maxLength={1000} rows={2} />
+        <DialogFooter><Button type="button" variant="ghost" onClick={onClose}>Cancel</Button><Button type="submit" disabled={!draft.action.trim()}>{item ? 'Save' : 'Add action'}</Button></DialogFooter>
+      </form>
+    </DialogContent>
   </Dialog>;
 }

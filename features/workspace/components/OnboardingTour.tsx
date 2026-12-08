@@ -1,25 +1,31 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Box, Button, Paper, Stack, Typography, Unstable_TrapFocus as FocusTrap, useMediaQuery, useTheme } from '@mui/material';
+import { FocusScope } from '@radix-ui/react-focus-scope';
+import { Button } from '@/components/ui/button';
+import { usePathname } from 'next/navigation';
+import { useMediaQuery } from '@/hooks/use-media-query';
+import type { Page } from '../routes';
 
 type Step = {
   title: string; body: string;
+  /** The page this step is about: the tour opens it so the highlighted control is really there. None: stay where you are. */
+  page?: Page;
   /** Selectors tried in order; the first one that is actually on screen is highlighted. None on screen: a centred card. */
   targets?: string[];
 };
 
 // Elements are found through data-tour attributes so restyling or reordering the layout can't break the tour.
 export const TOUR_STEPS: Step[] = [
-  { title: 'Welcome to your work log', body: 'This is a private place to record what you work on, see where your time goes, plan what comes next and turn it into reports. Everything stays on this device. This short tour shows the main parts.' },
-  { title: 'Daily log', body: 'Log each task with its project, category, status and hours. Tasks marked Done need their outputs or deliverables written down. Hours on Not started tasks are kept but not counted in totals.', targets: ['[data-tour="nav-daily"]', '[data-tour="menu-button"]'] },
-  { title: 'Add entries here', body: 'The main button always creates the kind of record the page is about: a work entry on the daily log, a project on Projects, an action on the action plans.', targets: ['[data-tour="primary-action"]', '[data-tour="menu-button"]'] },
-  { title: 'Time tracking', body: 'Start a timer when you begin a task and stop it when you finish. Use the play button on an existing log entry to add time to that entry instead of creating a new one.', targets: ['[data-tour="timers"]'] },
-  { title: 'Projects', body: 'Every entry belongs to a project. Each gets a short code such as EXT-01 automatically, which you can edit. You can also create a project from the entry form without leaving it.', targets: ['[data-tour="nav-projects"]', '[data-tour="menu-button"]'] },
-  { title: 'Action plans', body: 'Plan what you intend to finish this week or month, with due dates and priorities. Unfinished actions can be carried over to the next period.', targets: ['[data-tour="nav-week-plan"]', '[data-tour="menu-button"]'] },
-  { title: 'Reports', body: 'Weekly, monthly and yearly reports chart your hours, projects and outputs, and can be downloaded as PowerPoint or Word.', targets: ['[data-tour="nav-weekly"]', '[data-tour="menu-button"]'] },
-  { title: 'Recycle Bin', body: 'Deleted entries, projects and actions wait here for 72 hours, so you can restore them if you change your mind. After that they are removed for good.', targets: ['[data-tour="nav-trash"]', '[data-tour="menu-button"]'] },
-  { title: 'You are all set', body: 'Backups and the option to replay this tour live in Settings & data. Start by adding a project, then log your first task.', targets: ['[data-tour="nav-settings"]', '[data-tour="menu-button"]'] }
+  { page: 'overview', title: 'Welcome to your work log', body: 'Hi there! This is your own private space to jot down what you work on, see where your time goes, plan what\'s next and create reports. Everything stays on this device. Let\'s take a quick look around.' },
+  { page: 'daily', title: 'Daily log', body: 'Write down each thing you work on: which project it belongs to, what kind of work it was, how it\'s going and how many hours it took. When you mark something Done, just note what you produced. Tasks that haven\'t started yet are saved, but their hours won\'t be added to your totals.', targets: ['[data-tour="nav-daily"]', '[data-tour="menu-button"]'] },
+  { page: 'daily', title: 'Add entries here', body: 'This button is your shortcut for adding something new. It always adds the right thing for the page you\'re on: a task on your daily log, a project on Projects, or a to-do on your plans.', targets: ['[data-tour="primary-action"]', '[data-tour="menu-button"]'] },
+  { title: 'Time tracking', body: 'Press start when you begin working and stop when you\'re done, and we\'ll count the time for you. Want to add more time to something you already logged? Tap the play button on that entry.', targets: ['[data-tour="timers"]'] },
+  { page: 'projects', title: 'Projects', body: 'Every task belongs to a project. We give each one a short code like EXT-01 for you, and you can change it anytime. Need a new project while logging a task? You can create it right there.', targets: ['[data-tour="nav-projects"]', '[data-tour="menu-button"]'] },
+  { page: 'week-plan', title: 'Action plans', body: 'Decide what you want to get done this week or month, and set due dates and priorities. Didn\'t finish something? No worries, you can move it to the next period.', targets: ['[data-tour="nav-week-plan"]', '[data-tour="menu-button"]'] },
+  { page: 'weekly', title: 'Reports', body: 'See your week, month or year at a glance, with easy charts of your hours, projects and results. You can download them as PowerPoint or Word to share.', targets: ['[data-tour="nav-weekly"]', '[data-tour="menu-button"]'] },
+  { page: 'trash', title: 'Recycle Bin', body: 'Deleted something by mistake? It stays here for 72 hours so you can bring it back. After that, it\'s gone for good.', targets: ['[data-tour="nav-trash"]', '[data-tour="menu-button"]'] },
+  { page: 'settings', title: 'You are all set', body: 'You can back up your data and replay this tour anytime in Settings & data. To get started, add your first project, then log a task. Enjoy!', targets: ['[data-tour="nav-settings"]', '[data-tour="menu-button"]'] }
 ];
 
 const PAD = 6;
@@ -36,15 +42,16 @@ function findTarget(selectors: string[] | undefined): HTMLElement | null {
   return null;
 }
 
-export function OnboardingTour({ onClose }: { onClose: (completed: boolean) => void }) {
-  const theme = useTheme();
-  const compact = useMediaQuery(theme.breakpoints.down('sm'));
+export function OnboardingTour({ onClose, onNavigate }: { onClose: (completed: boolean) => void; onNavigate: (page: Page) => void }) {
+  const pathname = usePathname();
+  const compact = useMediaQuery('(max-width: 599.95px)');
   const [index, setIndex] = useState(0);
   const [rect, setRect] = useState<Box4 | null>(null);
   const [cardHeight, setCardHeight] = useState(200);
   const card = useRef<HTMLDivElement>(null);
   const step = TOUR_STEPS[index];
   const last = index === TOUR_STEPS.length - 1;
+  const goTo = (next: number) => { setIndex(next); const page = TOUR_STEPS[next].page; if (page) onNavigate(page); };
 
   const measure = useCallback(() => {
     const target = findTarget(step.targets);
@@ -59,8 +66,10 @@ export function OnboardingTour({ onClose }: { onClose: (completed: boolean) => v
     measure();
     window.addEventListener('resize', measure);
     window.addEventListener('scroll', measure, true);
-    return () => { window.removeEventListener('resize', measure); window.removeEventListener('scroll', measure, true); };
-  }, [step, measure]);
+    // The target may only exist once the new page has rendered.
+    const frame = window.requestAnimationFrame(() => { findTarget(step.targets)?.scrollIntoView({ block: 'center', inline: 'nearest' }); measure(); });
+    return () => { window.cancelAnimationFrame(frame); window.removeEventListener('resize', measure); window.removeEventListener('scroll', measure, true); };
+  }, [step, measure, pathname]);
   useLayoutEffect(() => { if (card.current) setCardHeight(card.current.offsetHeight); }, [index, compact]);
 
   const finish = useCallback((completed: boolean) => onClose(completed), [onClose]);
@@ -84,20 +93,22 @@ export function OnboardingTour({ onClose }: { onClose: (completed: boolean) => v
     position = { top: Math.min(Math.max(16, top), Math.max(16, viewport.height - cardHeight - 16)), left };
   }
 
-  return <Box className="no-print" sx={{ position: 'fixed', inset: 0, zIndex: theme.zIndex.tooltip + 10 }}>
+  return <div className="no-print fixed inset-0 z-[100]">
     {/* Blocks clicks on the page behind; the highlight (or, without one, a plain dim) shows what is being described. */}
-    <Box aria-hidden onClick={() => undefined} sx={{ position: 'absolute', inset: 0, bgcolor: rect ? 'transparent' : 'rgba(0,0,0,.55)' }} />
-    {rect && <Box aria-hidden sx={{ position: 'fixed', top: rect.top, left: rect.left, width: rect.width, height: rect.height, borderRadius: 2, boxShadow: '0 0 0 9999px rgba(0,0,0,.55)', outline: '2px solid', outlineColor: 'primary.main', pointerEvents: 'none', transition: 'top .2s ease, left .2s ease, width .2s ease, height .2s ease' }} />}
-    <FocusTrap open><Paper ref={card} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-body" elevation={8} sx={{ position: 'fixed', width: compact ? 'auto' : cardWidth, p: 2.5, borderRadius: 3, maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', ...position }}>
-      <Typography variant="caption" color="text.secondary" fontWeight={700}>Step {index + 1} of {TOUR_STEPS.length}</Typography>
-      <Typography id="tour-title" variant="h6" component="h2" sx={{ mt: .25 }}>{step.title}</Typography>
-      <Typography id="tour-body" variant="body2" color="text.secondary" sx={{ mt: 1, mb: 2 }}>{step.body}</Typography>
-      <Stack direction="row" spacing={1} alignItems="center">
-        {!last && <Button color="inherit" size="small" onClick={() => finish(false)}>Skip tour</Button>}
-        <Box flex={1} />
-        <Button size="small" variant="outlined" disabled={index === 0} onClick={() => setIndex(index - 1)}>Previous</Button>
-        {last ? <Button size="small" variant="contained" autoFocus onClick={() => finish(true)}>Finish</Button> : <Button size="small" variant="contained" autoFocus onClick={() => setIndex(index + 1)}>Next</Button>}
-      </Stack>
-    </Paper></FocusTrap>
-  </Box>;
+    <div aria-hidden className={rect ? 'absolute inset-0' : 'absolute inset-0 bg-black/55'} />
+    {rect && <div aria-hidden className="pointer-events-none fixed rounded-2xl outline-2 outline-primary transition-[top,left,width,height] duration-200 ease-out" style={{ top: rect.top, left: rect.left, width: rect.width, height: rect.height, boxShadow: '0 0 0 9999px rgba(0,0,0,.55)' }} />}
+    <FocusScope asChild trapped loop>
+      <div ref={card} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-body" className="fixed overflow-y-auto rounded-3xl bg-popover p-5 text-popover-foreground shadow-2xl ring-1 ring-foreground/10" style={{ width: compact ? 'auto' : cardWidth, maxHeight: 'calc(100dvh - 32px)', ...position }}>
+        <p className="text-xs font-bold text-muted-foreground">Step {index + 1} of {TOUR_STEPS.length}</p>
+        <h2 id="tour-title" className="mt-0.5 text-[1.05rem] font-semibold">{step.title}</h2>
+        <p id="tour-body" className="mt-2 mb-4 text-sm text-muted-foreground">{step.body}</p>
+        <div className="flex items-center gap-2">
+          {!last && <Button variant="ghost" size="sm" onClick={() => finish(false)}>Skip tour</Button>}
+          <span className="flex-1" />
+          <Button size="sm" variant="outline" disabled={index === 0} onClick={() => goTo(index - 1)}>Previous</Button>
+          {last ? <Button size="sm" autoFocus onClick={() => finish(true)}>Finish</Button> : <Button size="sm" autoFocus onClick={() => goTo(index + 1)}>Next</Button>}
+        </div>
+      </div>
+    </FocusScope>
+  </div>;
 }

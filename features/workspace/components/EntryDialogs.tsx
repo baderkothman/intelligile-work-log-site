@@ -1,18 +1,26 @@
 'use client';
 
 import { FormEvent, useRef, useState } from 'react';
-import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Divider, Grid, IconButton, MenuItem, Stack, TextField, Typography } from '@mui/material';
-import CheckCircleOutlineRoundedIcon from '@mui/icons-material/CheckCircleOutlineRounded';
-import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
+import { CircleCheck, Info } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { SelectGroup, SelectItem, SelectSeparator } from '@/components/ui/select';
 import { PROJECT_CODE_MAX, PROJECT_TYPES, type Project, type ProjectType, type WorkLog } from '../model';
 import { today } from '../lib/date';
 import { OUTPUT_REQUIRED_MESSAGE, outputRequired } from '../lib/logRules';
 import { isNotStarted } from '../lib/hours';
 import { normalizeProjectCode, projectCodeProblem, projectNameProblem } from '../lib/projectCode';
 import { IsoDatePicker } from './IsoDatePicker';
+import { SelectField, TextField } from './fields';
 
 export function ModalShell({ children, title, description, onClose }: { children: React.ReactNode; title: string; description: string; onClose: () => void }) {
-  return <Dialog open onClose={onClose} fullWidth maxWidth="sm"><DialogTitle sx={{ pb: 1 }}><Stack direction="row" justifyContent="space-between" alignItems="flex-start"><Box><Typography variant="h6">{title}</Typography><Typography variant="caption" color="text.secondary">{description}</Typography></Box><IconButton onClick={onClose} aria-label="Close"><CloseRoundedIcon /></IconButton></Stack></DialogTitle>{children}</Dialog>;
+  return <Dialog open onOpenChange={next => { if (!next) onClose(); }}>
+    <DialogContent className="sm:max-w-xl">
+      <DialogHeader><DialogTitle className="text-[1.05rem]">{title}</DialogTitle><DialogDescription>{description}</DialogDescription></DialogHeader>
+      {children}
+    </DialogContent>
+  </Dialog>;
 }
 
 /** Saves a project. Returns a message when it can't be saved (shown inside the dialog), or null on success. */
@@ -54,13 +62,15 @@ export function ProjectModal({ project, projects, suggestCode, onClose, onSave }
   };
 
   return <ModalShell title={project ? 'Edit project' : 'Add a new project'} description="Projects power your dropdowns and reports." onClose={onClose}>
-    <Box component="form" onSubmit={submit} noValidate><DialogContent dividers><Stack spacing={2}>
-      <TextField fullWidth autoFocus label="Project name" required value={name} onChange={event => { setName(event.target.value); setFormError(''); }} error={touched && Boolean(nameError)} helperText={touched && nameError ? nameError : ' '} slotProps={{ htmlInput: { maxLength: 120 } }} placeholder="e.g. MAP 4 — Reverse Engineering" />
-      <TextField fullWidth select label="Project type" required value={type} onChange={event => changeType(event.target.value as ProjectType)}>{PROJECT_TYPES.map(item => <MenuItem value={item} key={item}>{item}</MenuItem>)}</TextField>
-      <TextField fullWidth label="Code" required={!project} value={code} onChange={event => { setCode(event.target.value.toUpperCase()); setCodeEdited(true); setFormError(''); }} error={Boolean(codeError) && (touched || codeEdited)} helperText={codeError && (touched || codeEdited) ? codeError : project ? 'A short reference used where the name won\'t fit, such as the weekly meeting deck.' : 'Generated for you from the project type. You can edit it.'} slotProps={{ htmlInput: { maxLength: PROJECT_CODE_MAX, style: { textTransform: 'uppercase' } } }} />
-      <Alert severity="info">Project type is applied automatically to every task linked to this project.</Alert>
-      {formError && <Alert severity="error">{formError}</Alert>}
-    </Stack></DialogContent><DialogActions><Button onClick={onClose} color="inherit">Cancel</Button><Button variant="contained" type="submit">{project ? 'Save changes' : 'Create project'}</Button></DialogActions></Box>
+    <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+      <TextField label="Project name" required autoFocus value={name} onChange={event => { setName(event.target.value); setFormError(''); }} error={touched ? nameError ?? undefined : undefined} maxLength={120} placeholder="e.g. MAP 4 — Reverse Engineering" />
+      <SelectField label="Project type" required value={type} onValueChange={value => changeType(value as ProjectType)} options={PROJECT_TYPES.map(item => ({ value: item, label: item }))} />
+      <TextField label="Code" required={!project} value={code} onChange={event => { setCode(event.target.value.toUpperCase()); setCodeEdited(true); setFormError(''); }} error={codeError && (touched || codeEdited) ? codeError : undefined}
+        hint={project ? 'A short reference used where the name won\'t fit, such as the weekly meeting deck.' : 'Generated for you from the project type. You can edit it.'} maxLength={PROJECT_CODE_MAX} className="[&_input]:uppercase" />
+      <Alert variant="info"><Info /><AlertDescription>Project type is applied automatically to every task linked to this project.</AlertDescription></Alert>
+      {formError && <Alert variant="destructive"><AlertDescription>{formError}</AlertDescription></Alert>}
+      <DialogFooter><Button type="button" variant="ghost" onClick={onClose}>Cancel</Button><Button type="submit">{project ? 'Save changes' : 'Create project'}</Button></DialogFooter>
+    </form>
   </ModalShell>;
 }
 
@@ -115,23 +125,26 @@ export function TaskModal({ log, defaultDate, initialStatus, projects, categorie
 
   return <>
     <ModalShell title={log ? 'Edit work entry' : 'Log your work'} description="Keep it brief. Your reports will update automatically." onClose={onClose}>
-      <Box component="form" onSubmit={submit} noValidate><DialogContent dividers><Grid container spacing={2}>
-        <Grid size={{ xs: 12, sm: 6 }}><IsoDatePicker label="Date" value={values.date} onChange={value => set('date', value)} required fullWidth weekNumbers /></Grid>
-        <Grid size={{ xs: 12, sm: 6 }}><TextField fullWidth label="Hours spent" type="number" required value={values.hours} onChange={event => set('hours', event.target.value)} error={Boolean(errors.hours)} slotProps={{ htmlInput: { min: 0, max: 24, step: .5 } }} helperText={errors.hours ?? 'Use 0.5-hour increments.'} /></Grid>
-        <Grid size={12}><TextField fullWidth select label="Project" required value={values.projectId} error={Boolean(errors.projectId)} helperText={errors.projectId}
-          onChange={event => { if (event.target.value === CREATE_PROJECT) setCreating(true); else set('projectId', event.target.value); }}>
-          <MenuItem value="">Select project</MenuItem>
-          {projects.map(project => <MenuItem value={project.id} key={project.id}>{project.name} · {project.type}</MenuItem>)}
-          <Divider component="li" />
-          <MenuItem value={CREATE_PROJECT} sx={{ color: 'primary.main', fontWeight: 700 }}>+ Create Project</MenuItem>
-        </TextField></Grid>
-        <Grid size={12}><TextField fullWidth label="Task description" required value={values.task} onChange={event => set('task', event.target.value)} error={Boolean(errors.task)} helperText={errors.task} slotProps={{ htmlInput: { maxLength: 300 } }} placeholder="What did you work on?" /></Grid>
-        <Grid size={{ xs: 12, sm: 6 }}><TextField fullWidth select label="Task category" required value={values.category} onChange={event => set('category', event.target.value)} error={Boolean(errors.category)} helperText={errors.category}>{categories.map(category => <MenuItem value={category} key={category}>{category}</MenuItem>)}</TextField></Grid>
-        <Grid size={{ xs: 12, sm: 6 }}><TextField fullWidth select label="Status" required value={values.status} onChange={event => set('status', event.target.value)} error={Boolean(errors.status)} helperText={errors.status}>{statuses.map(status => <MenuItem value={status} key={status}>{status}</MenuItem>)}</TextField></Grid>
-        <Grid size={12}><TextField fullWidth label="Output / deliverable" required={outputRequired(values.status, '')} value={values.output} onChange={event => set('output', event.target.value)} error={Boolean(errors.output)} helperText={errors.output ?? (outputRequired(values.status, '') ? 'Required when a task is Done.' : 'Optional until the task is Done.')} slotProps={{ htmlInput: { maxLength: 300 } }} /></Grid>
-        <Grid size={12}><TextField fullWidth multiline minRows={3} label="Notes / challenges" value={values.notes} onChange={event => set('notes', event.target.value)} slotProps={{ htmlInput: { maxLength: 2000 } }} /></Grid>
-        {formError && <Grid size={12}><Alert severity="error">{formError}</Alert></Grid>}
-      </Grid></DialogContent><DialogActions><Button onClick={onClose} color="inherit">Cancel</Button><Button variant="contained" type="submit" startIcon={<CheckCircleOutlineRoundedIcon />}>{log ? 'Save changes' : 'Save work entry'}</Button></DialogActions></Box>
+      <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <IsoDatePicker label="Date" value={values.date} onChange={value => set('date', value)} required fullWidth weekNumbers />
+          <TextField label="Hours spent" type="number" required value={values.hours} onChange={event => set('hours', event.target.value)} error={errors.hours} min={0} max={24} step={.5} hint="Use 0.5-hour increments." />
+        </div>
+        <SelectField label="Project" required value={values.projectId} placeholder="Select project" error={errors.projectId}
+          onValueChange={value => { if (value === CREATE_PROJECT) setCreating(true); else set('projectId', value); }}
+          options={projects.map(project => ({ value: project.id, label: `${project.name} · ${project.type}` }))}>
+          <SelectSeparator /><SelectGroup><SelectItem value={CREATE_PROJECT} className="font-bold text-primary">+ Create Project</SelectItem></SelectGroup>
+        </SelectField>
+        <TextField label="Task description" required value={values.task} onChange={event => set('task', event.target.value)} error={errors.task} maxLength={300} placeholder="What did you work on?" />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <SelectField label="Task category" required value={values.category} onValueChange={value => set('category', value)} error={errors.category} options={categories.map(category => ({ value: category, label: category }))} />
+          <SelectField label="Status" required value={values.status} onValueChange={value => set('status', value)} error={errors.status} options={statuses.map(status => ({ value: status, label: status }))} />
+        </div>
+        <TextField label="Output / deliverable" required={outputRequired(values.status, '')} value={values.output} onChange={event => set('output', event.target.value)} error={errors.output} hint={outputRequired(values.status, '') ? 'Required when a task is Done.' : 'Optional until the task is Done.'} maxLength={300} />
+        <TextField multiline label="Notes / challenges" value={values.notes} onChange={event => set('notes', event.target.value)} maxLength={2000} rows={3} />
+        {formError && <Alert variant="destructive"><AlertDescription>{formError}</AlertDescription></Alert>}
+        <DialogFooter><Button type="button" variant="ghost" onClick={onClose}>Cancel</Button><Button type="submit"><CircleCheck data-icon="inline-start" />{log ? 'Save changes' : 'Save work entry'}</Button></DialogFooter>
+      </form>
     </ModalShell>
     {/* A sibling of the form, not inside it, so its submit can never reach the entry form. */}
     {creating && <ProjectModal projects={projects} suggestCode={suggestCode} onClose={() => setCreating(false)} onSave={input => { let created = ''; const problem = onCreateProject(input, id => { created = id; }); if (problem) return problem; setValues(current => ({ ...current, projectId: created })); setErrors(current => ({ ...current, projectId: undefined })); setCreating(false); return null; }} />}

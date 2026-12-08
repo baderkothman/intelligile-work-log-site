@@ -1,14 +1,17 @@
-import { Box, Button, Typography } from '@mui/material';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 
 export default function NotFound() {
-  return <Box component="main" sx={{ minHeight: '100vh', display: 'grid', placeItems: 'center', p: 3, bgcolor: 'background.default', textAlign: 'center' }}>
-    <Box>
+  return <main className="grid min-h-screen place-items-center bg-background p-6 text-center">
+    <div>
       {/* Colour logo on light; the white logo on dark, where the deep-teal wordmark would disappear. */}
-      <Box component="img" src="/brand/intelligile-logo.png" alt="Intelligile" width={1055} height={424} sx={{ display: 'block', width: 180, height: 'auto', mx: 'auto', mb: 4, 'html.dark &': { display: 'none' } }} />
-      <Box component="img" src="/brand/intelligile-logo-white.png" alt="Intelligile" width={1055} height={424} sx={{ display: 'none', width: 180, height: 'auto', mx: 'auto', mb: 4, 'html.dark &': { display: 'block' } }} />
-      <Typography variant="h4" component="h1">This page doesn’t exist</Typography>
-      <Typography color="text.secondary" sx={{ mt: 1, mb: 3 }}>The link may be mistyped, or the date in it isn’t valid.</Typography>
-      <Button variant="contained" href="/">Go to your overview</Button>
-    </Box>
-  </Box>;
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/brand/intelligile-logo.png" alt="Intelligile" width={1055} height={424} className="mx-auto mb-8 block h-auto w-[180px] dark:hidden" />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/brand/intelligile-logo-white.png" alt="Intelligile" width={1055} height={424} className="mx-auto mb-8 hidden h-auto w-[180px] dark:block" />
+      <h1 className="text-3xl font-semibold tracking-tight">This page doesn’t exist</h1>
+      <p className="mb-6 mt-2 text-muted-foreground">The link may be mistyped, or the date in it isn’t valid.</p>
+      <Button asChild><Link href="/">Go to your overview</Link></Button>
+    </div>
+  </main>;
 }

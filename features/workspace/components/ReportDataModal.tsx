@@ -12,7 +12,7 @@ import { AttendanceEditor } from './StandupAttendance';
 import { TextField } from './fields';
 
 const SPAN: Record<number, string> = { 12: 'sm:col-span-12', 6: 'sm:col-span-6', 3: 'sm:col-span-3' };
-const Overline = ({ children }: { children: React.ReactNode }) => <p className="text-xs font-semibold tracking-[.08em] text-primary uppercase">{children}</p>;
+const Overline = ({ children }: { children: React.ReactNode }) => <p className="text-xs font-medium tracking-[.08em] text-primary uppercase">{children}</p>;
 
 type ReportDataModalProps = {
   mode: 'weekly' | 'monthly';
@@ -39,7 +39,7 @@ function RowsEditor<T extends { id: string }>({ title, item, fields, rows, onCha
   // Copies plan rows not already here (fresh ids, so they can be edited independently), up to the limit.
   const copyPlan = () => { const have = new Set(rows.map(row => JSON.stringify({ ...row, id: '' }))); onChange([...rows, ...(planRows ?? []).filter(row => !have.has(JSON.stringify({ ...row, id: '' }))).map(row => ({ ...row, id: create().id }))].slice(0, max)); };
   return <section aria-label={title}>
-    <div className="mb-2 flex items-baseline justify-between"><h3 className="text-sm font-semibold">{title}</h3><span className="text-xs text-muted-foreground">{rows.length} of {max}</span></div>
+    <div className="mb-2 flex items-baseline justify-between"><h3 className="text-sm font-medium">{title}</h3><span className="text-xs text-muted-foreground">{rows.length} of {max}</span></div>
     <div className="flex flex-col gap-3">
       {rows.map((row, index) => <div key={row.id} className="rounded-2xl border p-3">
         <div className="flex items-start gap-2">
@@ -121,7 +121,7 @@ export function ReportDataModal({ mode, periodLabel, profile, weekly = emptyWeek
           <Overline>Weekly meeting content</Overline>
           <RowsEditor title="Review of this week's actions (deck slide 2)" item="action" fields={actionFields('status')} rows={actions} onChange={setActions} max={REPORT_LIMITS.actions} create={newReportRow.action} planRows={fromPlan?.actions} />
           <section aria-label="My standup attendance">
-            <h3 className="mb-3 text-sm font-semibold">My standup attendance</h3>
+            <h3 className="mb-3 text-sm font-medium">My standup attendance</h3>
             <AttendanceEditor value={attendanceDraft ?? getPersonalAttendance(weekly, profile.employeeName) ?? newPersonalAttendance()} onChange={setAttendanceDraft} />
           </section>
           <RowsEditor title="Highlights and achievements" item="highlight" fields={highlightFields} rows={highlights} onChange={setHighlights} max={REPORT_LIMITS.highlights} create={newReportRow.highlight} />

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import {
-  ArrowRight, CalendarCheck, CalendarDays, ChartColumn, ChevronLeft, ChevronRight, CircleCheck, CircleHelp, ClipboardList, CloudDownload, CloudUpload, Loader2,
+  ArrowRight, CalendarCheck, CalendarDays, ChartColumn, ChevronLeft, ChevronRight, CircleCheck, Download, CircleHelp, ClipboardList, CloudDownload, CloudUpload, Loader2,
   Filter, FolderOpen, Info, LayoutGrid, ListChecks, type LucideIcon, Menu, Moon, Pencil, Play, Plus, Printer, Search, Settings, Sun, Trash2, TrendingUp, TriangleAlert
 } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -42,7 +42,6 @@ import { FilterValue, WorkFilterBar, WorkFilterContext, useWorkFilters, type Ext
 import { OnboardingTour } from './OnboardingTour';
 import { ProjectModal, TaskModal } from './EntryDialogs';
 import { RecycleBinView } from './RecycleBinView';
-import { outputRequired } from '../lib/logRules';
 import { countsTowardHours, loggedHours, sumHours } from '../lib/hours';
 import { nextProjectCode } from '../lib/projectCode';
 import { isOnboardingComplete, markOnboardingComplete, resetOnboarding } from '../lib/onboarding';
@@ -55,6 +54,7 @@ import { filterWorkspace, workFilterOptions, type WorkFacet, type WorkFilters } 
 import { ChartPanel, EmptyState, PageHeading, Panel, TokenChip } from './ui';
 import { TimerControls } from './TimerControls';
 import { useTimers } from '../hooks/useTimers';
+import { useAppUpdate } from '../hooks/useAppUpdate';
 import { MIN_LOGGABLE_MS, elapsed, isRunning, timerToLog, type Timer, type TimerInput } from '../lib/timers';
 import { CountLines, HoursColumns, RankedBars, ShareDonut, StackedColumns, type StackSeries } from './ReportCharts';
 import { OTHER_COLOR, colorAt, foldSlices, type Slice } from '../lib/chartData';
@@ -110,8 +110,8 @@ function projectSeries(groups: WorkLog[][], logs: WorkLog[], projects: Project[]
 
 function StatCard({ title, value, foot, icon: Icon }: { title: string; value: string | number; foot: string; icon: LucideIcon }) {
   return <Card className="h-full gap-0 rounded-lg border py-0 shadow-sm ring-0"><CardContent className="p-5">
-    <div className="flex items-center justify-between"><p className="text-sm font-bold text-muted-foreground">{title}</p><Avatar className="hidden size-[34px] sm:flex"><AvatarFallback className="bg-[var(--wl-tint-success)] text-success"><Icon className="size-[19px]" /></AvatarFallback></Avatar></div>
-    <p className="mt-2 text-[1.75rem] leading-tight font-black sm:text-[2.125rem]">{value}</p>
+    <div className="flex items-center justify-between"><p className="text-sm font-medium text-muted-foreground">{title}</p><Avatar className="hidden size-[34px] sm:flex"><AvatarFallback className="bg-[var(--wl-tint-success)] text-success"><Icon className="size-[19px]" /></AvatarFallback></Avatar></div>
+    <p className="mt-2 text-[1.75rem] leading-tight font-semibold sm:text-[2.125rem]">{value}</p>
     <p className="text-xs text-muted-foreground">{foot}</p>
   </CardContent></Card>;
 }
@@ -138,22 +138,22 @@ function LogTable({ logs, projectName, actions = true, onEdit, onDelete, statuse
     { key: 'date', label: 'Date', value: log => log.date, cellClassName: 'whitespace-nowrap', render: log => <>
       <div className="flex items-center gap-1">
         {needsAttention(log) && <TriangleAlert aria-label="Needs attention" role="img" className="size-[15px] text-[var(--wl-chip-hold-fg)]" />}
-        <span className="text-xs font-bold">{fmtDate(log.date, { weekday: 'short' })}</span>
+        <span className="text-xs font-medium">{fmtDate(log.date, { weekday: 'short' })}</span>
       </div>
       <span className="block text-xs text-muted-foreground">{fmtDate(log.date)}</span>
     </> },
     { key: 'task', label: 'Task description', value: log => log.task, cellClassName: 'min-w-40', render: log => <>
-      <p className="text-sm font-extrabold">{log.task}</p>
+      <p className="text-sm font-semibold">{log.task}</p>
       {log.notes && <div className="mt-1 flex items-center gap-1">
         <Info className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
         <span className="truncate text-xs text-muted-foreground">{log.notes}</span>
       </div>}
     </> },
     { key: 'project', label: 'Project', value: log => projectName(log.projectId), cellClassName: 'min-w-30 max-w-[190px]', render: log =>
-      <FilterValue facet="project" value={log.projectId}><span className="text-sm font-bold">{projectName(log.projectId)}</span></FilterValue> },
+      <FilterValue facet="project" value={log.projectId}><span className="text-sm font-medium">{projectName(log.projectId)}</span></FilterValue> },
     { key: 'category', label: 'Category', value: log => log.category, cellClassName: 'min-w-30 max-w-[190px]', render: log =>
       <FilterValue facet="category" value={log.category}><span className="text-xs">{log.category}</span></FilterValue> },
-    { key: 'hours', label: 'Hours', value: log => log.hours, render: log => countsTowardHours(log) ? <span className="font-extrabold">{formatNumber(log.hours)}h</span> : <><span className="font-extrabold text-muted-foreground">{formatNumber(log.hours)}h</span><span className="block text-xs text-muted-foreground">Not counted</span></> },
+    { key: 'hours', label: 'Hours', value: log => log.hours, render: log => countsTowardHours(log) ? <span className="font-semibold">{formatNumber(log.hours)}h</span> : <><span className="font-semibold text-muted-foreground">{formatNumber(log.hours)}h</span><span className="block text-xs text-muted-foreground">Not counted</span></> },
     { key: 'status', label: 'Status', value: log => log.status, render: log =>
       statuses && onStatusChange ? <div className="flex items-center gap-1">
         <StatusSelect value={log.status} options={statuses.includes(log.status) ? statuses : [log.status, ...statuses]} label={`Status of "${log.task}"`} onChange={status => onStatusChange(log.id, status)} />
@@ -182,8 +182,8 @@ function ProjectBars({ logs, projects }: { logs: WorkLog[]; projects: Project[] 
   return <div className="flex flex-col gap-5">
     {rows.map(([project, hours]) => <div key={project.id}>
       <div className="mb-1.5 flex justify-between gap-4">
-        <FilterValue facet="project" value={project.id}><span className="text-sm font-bold">{project.name}</span></FilterValue>
-        <p className="text-sm font-extrabold whitespace-nowrap">{formatNumber(hours)}h <span className="text-xs font-normal text-muted-foreground">({total ? Math.round(hours / total * 100) : 0}%)</span></p>
+        <FilterValue facet="project" value={project.id}><span className="text-sm font-medium">{project.name}</span></FilterValue>
+        <p className="text-sm font-semibold whitespace-nowrap">{formatNumber(hours)}h <span className="text-xs font-normal text-muted-foreground">({total ? Math.round(hours / total * 100) : 0}%)</span></p>
       </div>
       <Progress value={total ? hours / total * 100 : 0} aria-label={`${project.name}: ${formatNumber(hours)} hours`} className="h-2 bg-background" indicatorClassName="bg-[var(--wl-bar-project)]" />
     </div>)}
@@ -209,13 +209,13 @@ function LoadingView() {
 
 // What still needs action leads the overview, beside the month's numbers, so it's seen without scrolling.
 function AttentionPanel({ pending, projectName }: { pending: WorkLog[]; projectName: (id: string) => string }) {
-  if (!pending.length) return <Panel className="h-full"><div className="flex h-full items-center gap-3 p-5"><Avatar className="size-[38px]"><AvatarFallback className="bg-[var(--wl-chip-done-bg)] text-[var(--wl-chip-done-fg)]"><CircleCheck className="size-[21px]" /></AvatarFallback></Avatar><div><p className="text-base font-extrabold">All clear</p><p className="text-sm text-muted-foreground">Nothing in progress or on hold this month.</p></div></div></Panel>;
+  if (!pending.length) return <Panel className="h-full"><div className="flex h-full items-center gap-3 p-5"><Avatar className="size-[38px]"><AvatarFallback className="bg-[var(--wl-chip-done-bg)] text-[var(--wl-chip-done-fg)]"><CircleCheck className="size-[21px]" /></AvatarFallback></Avatar><div><p className="text-base font-semibold">All clear</p><p className="text-sm text-muted-foreground">Nothing in progress or on hold this month.</p></div></div></Panel>;
   return <section aria-labelledby="attention-title" className="flex flex-col overflow-hidden rounded-3xl border border-[var(--wl-chip-hold-fg)] bg-[var(--wl-chip-hold-bg)]">
-    <div className="flex items-center gap-2.5 px-5 pt-4 pb-2.5"><TriangleAlert className="text-[var(--wl-chip-hold-fg)]" aria-hidden /><h2 id="attention-title" className="flex-1 text-[1.05rem] font-semibold">Needs your attention</h2><span className="rounded-full bg-[var(--wl-chip-hold-fg)] px-2 text-xs font-extrabold text-card">{pending.length}</span></div>
+    <div className="flex items-center gap-2.5 px-5 pt-4 pb-2.5"><TriangleAlert className="text-[var(--wl-chip-hold-fg)]" aria-hidden /><h2 id="attention-title" className="flex-1 text-[1.05rem] font-medium">Needs your attention</h2><span className="rounded-full bg-[var(--wl-chip-hold-fg)] px-2 text-xs font-semibold text-card">{pending.length}</span></div>
     <p className="-mt-1.5 mb-2 px-5 text-xs text-muted-foreground">In progress or on hold this month</p>
     <ul className="m-0 flex max-h-[236px] min-h-0 flex-1 list-none flex-col gap-1.5 overflow-y-auto overscroll-y-contain px-3 pb-3">{pending.map(log => <li key={log.id} className="flex items-center gap-3 rounded-2xl bg-card px-2.5 py-2">
-      <div className="min-w-0 flex-1"><p className="truncate text-sm font-extrabold">{log.task}</p><p className="truncate text-xs text-muted-foreground"><FilterValue facet="project" value={log.projectId}>{projectName(log.projectId)}</FilterValue> · {fmtDate(log.date, { month: 'short', day: 'numeric' })}</p></div>
-      <StatusChip label={log.status} /><span className="min-w-9 text-right text-sm font-extrabold">{formatNumber(log.hours)}h</span>
+      <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{log.task}</p><p className="truncate text-xs text-muted-foreground"><FilterValue facet="project" value={log.projectId}>{projectName(log.projectId)}</FilterValue> · {fmtDate(log.date, { month: 'short', day: 'numeric' })}</p></div>
+      <StatusChip label={log.status} /><span className="min-w-9 text-right text-sm font-semibold">{formatNumber(log.hours)}h</span>
     </li>)}</ul>
     <div className="px-3 pb-2.5"><Button size="sm" variant="ghost" asChild><Link href={dailyAttentionHref()}>Update in daily log<ArrowRight data-icon="inline-end" /></Link></Button></div>
   </section>;
@@ -239,7 +239,7 @@ function OverviewView({ workspace, month, projectName, projectType, go }: { work
       <div className="lg:col-span-7"><ChartPanel title="Hours across the month" caption="Each week belongs to the month of its Monday" action={<Button size="sm" variant="ghost" onClick={() => go('monthly')} className="shrink-0">Monthly report<ArrowRight data-icon="inline-end" /></Button>}><StackedColumns filter="type" buckets={weeks.map(week => `Week ${week.index}`)} series={typeSeries(weeks.map(week => week.logs), projectType)} height={250} /></ChartPanel></div>
       <div className="lg:col-span-5"><ChartPanel title="Time by project" caption="Your project effort, ranked by hours" action={<Button size="sm" variant="ghost" onClick={() => go('projects')} className="shrink-0">All projects<ArrowRight data-icon="inline-end" /></Button>}><ProjectBars logs={logs} projects={workspace.projects} /></ChartPanel></div>
     </div>
-    <Panel><div className="flex items-center justify-between p-5 pb-3"><div><h2 className="text-[1.05rem] font-semibold">Recent activity</h2><p className="text-xs text-muted-foreground">Latest tasks from your daily log</p></div><Button size="sm" variant="ghost" onClick={() => go('daily')}>Open log<ArrowRight data-icon="inline-end" /></Button></div><LogTable logs={recent} projectName={projectName} actions={false} /></Panel></>;
+    <Panel><div className="flex items-center justify-between p-5 pb-3"><div><h2 className="text-[1.05rem] font-medium">Recent activity</h2><p className="text-xs text-muted-foreground">Latest tasks from your daily log</p></div><Button size="sm" variant="ghost" onClick={() => go('daily')}>Open log<ArrowRight data-icon="inline-end" /></Button></div><LogTable logs={recent} projectName={projectName} actions={false} /></Panel></>;
 }
 
 // Shows one day at a time (‹ › to step back through earlier days). A date range or "needs attention" widens the view.
@@ -263,9 +263,9 @@ function DailyView({ workspace, day, setDay, attentionOnly, setAttentionOnly, on
     </Alert>}
     <Panel>
       <div className="flex flex-col items-start justify-between gap-2 p-5 pb-3 sm:flex-row sm:items-center">
-        {dayMode ? <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-4"><PeriodStepper unit="day" className="-ml-3" onPrevious={() => setDay(addDays(day, -1))} onNext={() => setDay(addDays(day, 1))} nextDisabled={day >= today()} onCurrent={isToday ? undefined : () => setDay(today())} currentLabel="Today"><IsoDatePicker label="Day" value={day} onChange={setDay} width={180} /></PeriodStepper><div><h2 className="text-[1.05rem] font-semibold">{isToday ? 'Today' : day === addDays(today(), -1) ? 'Yesterday' : fmtDate(day, { weekday: 'long' })}</h2><p className="text-xs text-muted-foreground">{fmtDate(day, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })} · {filtered.length} task{filtered.length === 1 ? '' : 's'}</p></div></div>
-          : <div className="flex items-center gap-3"><div><h2 className="text-[1.05rem] font-semibold">{attentionOnly ? 'Needs your attention' : 'Entries in range'}</h2><p className="text-xs text-muted-foreground">{filtered.length} task{filtered.length === 1 ? '' : 's'} matching your filters</p></div><Button size="sm" variant="ghost" onClick={() => { setRange(EMPTY_RANGE); setAttentionOnly(false); }}>Back to day view</Button></div>}
-        <p className="text-sm text-muted-foreground"><span className="font-semibold">{formatNumber(totalHours(filtered))}h</span> logged · {countOutputs(filtered)} outputs</p>
+        {dayMode ? <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-4"><PeriodStepper unit="day" className="-ml-3" onPrevious={() => setDay(addDays(day, -1))} onNext={() => setDay(addDays(day, 1))} nextDisabled={day >= today()} onCurrent={isToday ? undefined : () => setDay(today())} currentLabel="Today"><IsoDatePicker label="Day" value={day} onChange={setDay} width={180} /></PeriodStepper><div><h2 className="text-[1.05rem] font-medium">{isToday ? 'Today' : day === addDays(today(), -1) ? 'Yesterday' : fmtDate(day, { weekday: 'long' })}</h2><p className="text-xs text-muted-foreground">{fmtDate(day, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })} · {filtered.length} task{filtered.length === 1 ? '' : 's'}</p></div></div>
+          : <div className="flex items-center gap-3"><div><h2 className="text-[1.05rem] font-medium">{attentionOnly ? 'Needs your attention' : 'Entries in range'}</h2><p className="text-xs text-muted-foreground">{filtered.length} task{filtered.length === 1 ? '' : 's'} matching your filters</p></div><Button size="sm" variant="ghost" onClick={() => { setRange(EMPTY_RANGE); setAttentionOnly(false); }}>Back to day view</Button></div>}
+        <p className="text-sm text-muted-foreground"><span className="font-medium">{formatNumber(totalHours(filtered))}h</span> logged · {countOutputs(filtered)} outputs</p>
       </div>
       {dayMode && !filtered.length ? <EmptyState className="border-t" icon={CalendarCheck} title={search || hasWorkFilters ? 'No matching entries on this day' : `Nothing logged ${isToday ? 'today' : 'on this day'} yet`} description="Use the arrows to look at earlier days, or log work for this one." action={<Button variant="outline" onClick={() => onNewEntry(day)}><Plus data-icon="inline-start" />Log work for {isToday ? 'today' : fmtDate(day, { month: 'short', day: 'numeric' })}</Button>} />
         : attentionOnly && !attentionCount ? <EmptyState className="border-t" icon={CircleCheck} title="No tasks need your attention" description={hasWorkFilters ? 'No in-progress or on-hold tasks match your work filters.' : 'You have no tasks in progress or on hold.'} />
@@ -274,7 +274,7 @@ function DailyView({ workspace, day, setDay, attentionOnly, setAttentionOnly, on
 }
 
 function ReportControls({ page, period, setPeriod, go, actions }: { page: 'weekly' | 'monthly' | 'yearly'; period: string | number; setPeriod: (value: string) => void; go: (page: Page) => void; actions?: React.ReactNode }) {
-  return <><p className="print-only mb-4 text-[1.05rem] font-semibold">{page === 'weekly' ? `Week of ${fmtDate(String(period), { month: 'long', day: 'numeric', year: 'numeric' })}` : page === 'monthly' ? longMonth(String(period)) : String(period)}</p>
+  return <><p className="print-only mb-4 text-[1.05rem] font-medium">{page === 'weekly' ? `Week of ${fmtDate(String(period), { month: 'long', day: 'numeric', year: 'numeric' })}` : page === 'monthly' ? longMonth(String(period)) : String(period)}</p>
     <div className="no-print mb-5 flex flex-wrap items-center justify-between gap-3">
       <Tabs value={page} onValueChange={value => go(value as Page)} className="shrink-0"><TabsList className="h-10"><TabsTrigger value="weekly" className="px-5">Weekly</TabsTrigger><TabsTrigger value="monthly" className="px-5">Monthly</TabsTrigger><TabsTrigger value="yearly" className="px-5">Yearly</TabsTrigger></TabsList></Tabs>
       <div className="flex flex-wrap items-end gap-2">{page === 'weekly' ? <IsoDatePicker label="Week of" value={String(period)} onChange={setPeriod} weekNumbers width={180} /> : page === 'monthly' ? <IsoDatePicker granularity="month" label="Month" value={String(period)} onChange={setPeriod} width={180} /> : <IsoDatePicker granularity="year" label="Year" value={String(period)} onChange={setPeriod} width={130} />}{actions}<Button variant="outline" className="h-10" onClick={() => window.print()}><Printer data-icon="inline-start" />Print</Button></div>
@@ -320,7 +320,7 @@ function WeeklyView({ workspace, allProjects, week, setWeek, projectName, projec
         { title: "Next week's plan", caption: "Slide 8: next week's actions", items: workspace.plans.weekly[addDays(start, 7)] ?? [], href: hrefFor('week-plan', addDays(start, 7)) }
       ]} />
     <Panel>
-      <div className="p-5 pb-3"><h2 className="text-[1.05rem] font-semibold">Tasks completed and in progress</h2><p className="text-xs text-muted-foreground">{logs.length} tasks · {formatNumber(totalHours(logs))}h</p></div>
+      <div className="p-5 pb-3"><h2 className="text-[1.05rem] font-medium">Tasks completed and in progress</h2><p className="text-xs text-muted-foreground">{logs.length} tasks · {formatNumber(totalHours(logs))}h</p></div>
       <LogTable logs={sortedLogs(logs)} projectName={projectName} actions={false} />
     </Panel>
   </>;
@@ -359,7 +359,7 @@ function MonthlyView({ workspace, allProjects, month, setMonth, projectName, pro
       ]} />
     <Panel>
       <div className="p-5 pb-3">
-        <h2 className="text-[1.05rem] font-semibold">Project hours by week</h2>
+        <h2 className="text-[1.05rem] font-medium">Project hours by week</h2>
         <p className="text-xs text-muted-foreground">Equivalent to the workbook's monthly project-by-week table</p>
         <div className="mt-4"><StackedColumns filter="project" buckets={buckets} series={projectSeries(groups, logs, allProjects)} height={260} /></div>
       </div>
@@ -397,7 +397,7 @@ function YearlyView({ workspace, allProjects, year, setYear, projectType, go }: 
       unit="Month" buckets={months.map(month => ({ ...month, label: fmtDate(`${month.id}-01`, { month: 'long' }) }))} logs={logs} projectType={projectType} />
     <Panel>
       <div className="p-5 pb-3">
-        <h2 className="text-[1.05rem] font-semibold">Project hours by month</h2>
+        <h2 className="text-[1.05rem] font-medium">Project hours by month</h2>
         <p className="text-xs text-muted-foreground">Navigate horizontally to inspect the full year</p>
       </div>
       <ProjectHoursTable label="Project hours by month" buckets={months} projects={workspace.projects} logs={logs} />
@@ -411,9 +411,9 @@ function ProjectsView({ workspace, onAdd, onEdit, onDelete }: { workspace: Retur
       const logs = workspace.logs.filter(log => log.projectId === project.id);
       return <Card key={project.id} className="h-full gap-0 rounded-lg border py-0 shadow-none ring-0"><CardContent className="p-5">
         <div className="flex items-center justify-between"><Avatar className="size-10"><AvatarFallback className="bg-[var(--wl-tint-primary)] text-primary"><FolderOpen /></AvatarFallback></Avatar><FilterValue facet="type" value={project.type}><StatusChip label={project.type} type /></FilterValue></div>
-        {project.code && <p className="mt-4 text-xs font-bold text-muted-foreground tabular-nums">{project.code}</p>}
-        <h2 className={cn('text-[1.05rem] font-semibold', !project.code && 'mt-4')}><FilterValue facet="project" value={project.id}>{project.name}</FilterValue></h2>
-        <div className="mt-2 flex justify-between"><p className="text-sm text-muted-foreground">{logs.length} task{logs.length === 1 ? '' : 's'} logged</p><p className="text-sm font-extrabold">{formatNumber(totalHours(logs))} hour{totalHours(logs) === 1 ? '' : 's'}</p></div>
+        {project.code && <p className="mt-4 text-xs font-medium text-muted-foreground tabular-nums">{project.code}</p>}
+        <h2 className={cn('text-[1.05rem] font-medium', !project.code && 'mt-4')}><FilterValue facet="project" value={project.id}>{project.name}</FilterValue></h2>
+        <div className="mt-2 flex justify-between"><p className="text-sm text-muted-foreground">{logs.length} task{logs.length === 1 ? '' : 's'} logged</p><p className="text-sm font-semibold">{formatNumber(totalHours(logs))} hour{totalHours(logs) === 1 ? '' : 's'}</p></div>
         <Separator className="my-4" />
         <div className="flex justify-end gap-2">
           <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon-lg" aria-label={`Edit project "${project.name}"`} onClick={() => onEdit(project.id)}><Pencil /></Button></TooltipTrigger><TooltipContent>Edit</TooltipContent></Tooltip>
@@ -449,13 +449,13 @@ function SettingsView({ workspace, onAdd, onRename, onDelete, onExportJson, onEx
   </form>;
   return <><PageHeading title="Settings & data" subtitle="Customize dropdowns, save backups and restore data safely." />
     <div className="mb-5 grid grid-cols-1 gap-5 md:grid-cols-2">
-      <Panel><div className="p-5"><div className="mb-4 flex justify-between"><div><h2 className="text-[1.05rem] font-semibold">Task categories</h2><p className="text-xs text-muted-foreground">Categories available when logging a task.</p></div><Badge variant="secondary">{`${workspace.categories.length} categories`}</Badge></div>{tokens('category')}{settingForm('category', 'New category name')}</div></Panel>
-      <Panel><div className="p-5"><div className="mb-4 flex justify-between"><div><h2 className="text-[1.05rem] font-semibold">Task statuses</h2><p className="text-xs text-muted-foreground">Progress labels available for your entries.</p></div><Badge variant="secondary">{`${workspace.statuses.length} statuses`}</Badge></div>{tokens('status')}{settingForm('status', 'New status name')}</div></Panel>
+      <Panel><div className="p-5"><div className="mb-4 flex justify-between"><div><h2 className="text-[1.05rem] font-medium">Task categories</h2><p className="text-xs text-muted-foreground">Categories available when logging a task.</p></div><Badge variant="secondary">{`${workspace.categories.length} categories`}</Badge></div>{tokens('category')}{settingForm('category', 'New category name')}</div></Panel>
+      <Panel><div className="p-5"><div className="mb-4 flex justify-between"><div><h2 className="text-[1.05rem] font-medium">Task statuses</h2><p className="text-xs text-muted-foreground">Progress labels available for your entries.</p></div><Badge variant="secondary">{`${workspace.statuses.length} statuses`}</Badge></div>{tokens('status')}{settingForm('status', 'New status name')}</div></Panel>
     </div>
     <DesktopUpdates />
-    <Panel className="mb-5"><div className="p-5"><div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center"><div><h2 className="text-[1.05rem] font-semibold">Guided tour</h2><p className="text-xs text-muted-foreground">A short walkthrough of the daily log, projects, action plans, timers and reports.</p></div><Button variant="outline" onClick={onRestartTour} className="shrink-0">Restart guided tour</Button></div></div></Panel>
+    <Panel className="mb-5"><div className="p-5"><div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center"><div><h2 className="text-[1.05rem] font-medium">Guided tour</h2><p className="text-xs text-muted-foreground">A short walkthrough of the daily log, projects, action plans, timers and reports.</p></div><Button variant="outline" onClick={onRestartTour} className="shrink-0">Restart guided tour</Button></div></div></Panel>
     <Panel className="mb-5"><div className="p-5">
-      <div className="mb-4 flex justify-between"><div><h2 className="text-[1.05rem] font-semibold">Your data, your control</h2><p className="text-xs text-muted-foreground">Create a backup, export the work log, or import a previous backup.</p></div><CloudDownload className="text-primary" aria-hidden /></div>
+      <div className="mb-4 flex justify-between"><div><h2 className="text-[1.05rem] font-medium">Your data, your control</h2><p className="text-xs text-muted-foreground">Create a backup, export the work log, or import a previous backup.</p></div><CloudDownload className="text-primary" aria-hidden /></div>
       <div className="flex flex-col flex-wrap gap-2 sm:flex-row">
         <Button onClick={onExportJson}><CloudDownload data-icon="inline-start" />Download JSON backup</Button>
         <Button variant="outline" onClick={onExportCsv}><CloudDownload data-icon="inline-start" />Export daily log CSV</Button>
@@ -466,7 +466,7 @@ function SettingsView({ workspace, onAdd, onRename, onDelete, onExportJson, onEx
       <p className="mt-4 text-sm text-muted-foreground">Backups include your projects, categories, statuses, tasks, report inputs and action plans. Imports are checked before they replace your data, and nothing is uploaded.</p>
     </div></Panel>
     <Panel><div className="p-5">
-      <div className="mb-4 flex justify-between"><div><h2 className="text-[1.05rem] font-semibold">Local storage</h2><p className="text-xs text-muted-foreground">Your workspace is saved locally on this device.</p></div><Badge variant="outline">Local only</Badge></div>
+      <div className="mb-4 flex justify-between"><div><h2 className="text-[1.05rem] font-medium">Local storage</h2><p className="text-xs text-muted-foreground">Your workspace is saved locally on this device.</p></div><Badge variant="outline">Local only</Badge></div>
       <Alert variant="info"><Info /><AlertDescription>Your workspace stays on this device. Download a backup before clearing local app data.</AlertDescription></Alert>
       <Separator className="my-5" />
       <Alert variant="warning"><TriangleAlert /><AlertDescription className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><span>Reset removes all workspace data and restores the default category and status choices.</span><Button variant="destructive" size="sm" onClick={onReset} className="shrink-0">Reset workspace</Button></AlertDescription></Alert>
@@ -486,8 +486,8 @@ function GuideView() {
   return <><PageHeading title="A simple work log that stays useful." subtitle="Log the work, plan what's next, and let the reports do the arithmetic." />
     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
       {GUIDE.map(([title, body], index) => <Card key={title} className="h-full gap-0 rounded-lg border py-0 shadow-none ring-0"><CardContent className="p-5">
-        <Avatar className="mb-4 size-10"><AvatarFallback className="bg-mint font-bold text-mint-foreground">{index + 1}</AvatarFallback></Avatar>
-        <h2 className="text-[1.05rem] font-semibold">{title}</h2>
+        <Avatar className="mb-4 size-10"><AvatarFallback className="bg-mint font-medium text-mint-foreground">{index + 1}</AvatarFallback></Avatar>
+        <h2 className="text-[1.05rem] font-medium">{title}</h2>
         <p className="mt-2 text-muted-foreground">{body}</p>
       </CardContent></Card>)}
       <div className="sm:col-span-2"><Alert variant="info"><Info /><AlertDescription><b>Private by design.</b> Your data stays on this device. Imports are size-limited and checked, and the site blocks embedding and third-party scripts.</AlertDescription></Alert></div>
@@ -504,7 +504,7 @@ type NavItem = { id: Page; label: string; icon: LucideIcon; also?: readonly Page
 function Sidebar({ page, collapsed, mobile, logCount, trashCount, onToggleCollapsed }: { page: Page; collapsed: boolean; mobile: boolean; logCount?: number; trashCount?: number; onToggleCollapsed: () => void }) {
   const tips = collapsed && !mobile;
   const tip = (label: string, node: React.ReactElement, key?: string) => <Tooltip key={key}><TooltipTrigger asChild>{node}</TooltipTrigger>{tips && <TooltipContent side="right">{label}</TooltipContent>}</Tooltip>;
-  const itemClass = 'mb-1 flex min-h-11 w-full items-center gap-2.5 rounded-2xl px-3 text-sm font-bold text-[var(--wl-nav-fg)] hover:bg-[var(--wl-nav-hover)] rail:justify-center rail:px-0';
+  const itemClass = 'mb-1 flex min-h-11 w-full items-center gap-2.5 rounded-2xl px-3 text-sm font-medium text-[var(--wl-nav-fg)] hover:bg-[var(--wl-nav-hover)] rail:justify-center rail:px-0';
   const chip = (count: number, aria?: string) => <span aria-label={aria} className="rounded-full bg-[var(--wl-nav-chip)] px-2 text-xs font-medium rail:hidden">{count}</span>;
   const renderItem = (item: NavItem) => {
     const Icon = item.icon; const active = page === item.id || !!item.also?.includes(page);
@@ -514,7 +514,7 @@ function Sidebar({ page, collapsed, mobile, logCount, trashCount, onToggleCollap
       {item.id === 'trash' && !!trashCount && chip(trashCount, `${trashCount} deleted items`)}
     </Link>, item.id);
   };
-  const section = (label: string, first = false) => <><p className={cn('mb-2 px-2 text-xs font-extrabold tracking-[.14em] text-[var(--wl-nav-muted)] rail:hidden', first ? 'mt-0' : 'mt-6')}>{label}</p><Separator className={cn('mx-2 mb-3 hidden w-auto bg-[var(--wl-nav-line)] rail:block', first ? 'mt-0' : 'mt-4')} /></>;
+  const section = (label: string, first = false) => <><p className={cn('mb-2 px-2 text-xs font-semibold tracking-[.14em] text-[var(--wl-nav-muted)] rail:hidden', first ? 'mt-0' : 'mt-6')}>{label}</p><Separator className={cn('mx-2 mb-3 hidden w-auto bg-[var(--wl-nav-line)] rail:block', first ? 'mt-0' : 'mt-4')} /></>;
   return <div className="flex h-full flex-col overflow-x-hidden overflow-y-auto overscroll-y-contain bg-[var(--wl-nav-bg)] p-4 text-[var(--wl-nav-fg)] rail:p-3">
     <Link href="/" aria-label="Intelligile Work Log, go to overview" className="mb-3 block rounded-2xl px-2 pt-2 pb-4 text-inherit no-underline rail:mb-0 rail:flex rail:h-[60px] rail:items-center rail:justify-center rail:rounded-none rail:p-0">
       {/* The white logo from the brand kit: full lockup in the sidebar, the pill mark alone in the rail. */}
@@ -522,13 +522,13 @@ function Sidebar({ page, collapsed, mobile, logCount, trashCount, onToggleCollap
       <img src="/brand/intelligile-logo-white.png" alt="" width={1055} height={424} className="block h-auto w-[148px] rail:hidden" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/brand/intelligile-mark-white.png" alt="" width={692} height={213} className="hidden h-auto w-10 rail:block" />
-      <p className="mt-1.5 pl-[37px] text-xs font-semibold text-[var(--wl-nav-muted)] rail:hidden">Work log</p>
+      <p className="mt-1.5 pl-[37px] text-xs font-medium text-[var(--wl-nav-muted)] rail:hidden">Work log</p>
     </Link>
     {section('YOUR WORKSPACE', true)}<ul className="m-0 list-none p-0">{(NAV as readonly NavItem[]).map(renderItem)}</ul>
     {section('MANAGE')}<ul className="m-0 list-none p-0">{(MANAGE as readonly NavItem[]).map(renderItem)}</ul>
     <div className="mt-auto pt-4">
       {tip('Expand sidebar', <button type="button" onClick={onToggleCollapsed} aria-expanded={!collapsed} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} className={cn(itemClass, 'mt-2 mb-0 hidden text-[var(--wl-nav-muted)] md:flex')}>
-        <span className="grid size-5 shrink-0 place-items-center"><ChevronLeft className="size-5 rail:hidden" aria-hidden /><ChevronRight className="hidden size-5 rail:block" aria-hidden /></span><span className="min-w-0 flex-1 truncate text-left text-[0.8125rem] font-semibold rail:hidden">Collapse sidebar</span>
+        <span className="grid size-5 shrink-0 place-items-center"><ChevronLeft className="size-5 rail:hidden" aria-hidden /><ChevronRight className="hidden size-5 rail:block" aria-hidden /></span><span className="min-w-0 flex-1 truncate text-left text-[0.8125rem] font-medium rail:hidden">Collapse sidebar</span>
       </button>)}
     </div>
   </div>;
@@ -536,6 +536,7 @@ function Sidebar({ page, collapsed, mobile, logCount, trashCount, onToggleCollap
 
 export function WorkspaceApp() {
   const data = useWorkspace();
+  const appUpdate = useAppUpdate();
   const desktop = useMediaQuery('(min-width: 900px)'); const { toggleColorMode } = useColorMode(); const [drawerOpen, setDrawerOpen] = useState(false); const [collapsed, setCollapsed] = useState(false); const [modal, setModal] = useState<Modal>(null); const [confirm, setConfirm] = useState<Confirm>({ open: false, title: '', body: '', confirmLabel: '', onConfirm: () => undefined }); const [reportModal, setReportModal] = useState<ReportModal>(null); 
   // The init script has already applied the saved preference to <html>; mirror it into state for tooltips and labels.
   useEffect(() => { setCollapsed(document.documentElement.dataset.sidebar === 'collapsed'); }, []);
@@ -644,7 +645,7 @@ export function WorkspaceApp() {
       return;
     }
     if (!workspace.projects.some(project => project.id === timer.projectId) || !workspace.categories.includes(timer.category)) { release(); notify(`Can't log "${timer.task}": its project or category was removed. Discard the timer and log it by hand.`, true); return; }
-    // A new entry from a timer starts as work in progress: Done needs its outputs written down, which a timer doesn't know.
+    // A new entry from a timer starts as work in progress: a timer can't know whether the work is finished.
     const status = workspace.statuses.find(item => item.toLowerCase() === 'in progress') ?? 'In progress';
     const entry = timerToLog(timer, Date.now(), status);
     try { if (!workspace.statuses.includes(status)) data.update(current => ({ ...current, statuses: [...current.statuses, status] })); const id = data.addLog(entry); timers.remove(timer.id); setNotice({ message: `Logged ${formatNumber(entry.hours)}h for "${timer.task}" as ${status}.`, undo: () => { data.update(current => ({ ...current, logs: current.logs.filter(log => log.id !== id) })); timers.restore(pausedAt(timer, ms)); release(); notify('Entry removed; the timer is back (paused).'); } }); } catch (error) { release(); notify(error instanceof Error ? error.message : 'Could not log this timer.', true); }
@@ -661,8 +662,6 @@ export function WorkspaceApp() {
   const planUndo = (kind: 'weekly' | 'monthly', period: string) => (change: (current: PlanItem[]) => PlanItem[]) => data.savePlan(kind, period, change(latest.current.plans[kind][period] ?? []));
   const changeStatus = (id: string, status: string) => {
     const log = workspace.logs.find(item => item.id === id); if (!log || log.status === status) return;
-    // Done needs outputs. Rather than just refusing, open the entry on Done so the deliverable can be written right away.
-    if (outputRequired(status, log.output)) { setModal({ kind: 'task', id, status }); notify(`Add the outputs or deliverables to "${log.task}" to mark it Done.`, true); return; }
     try { data.setLogStatus(id, status); notify(`"${log.task}" marked ${status}.`); } catch (error) { notify(error instanceof Error ? error.message : 'Could not update status.', true); }
   };
   const deleteLog = (id: string) => {
@@ -699,7 +698,7 @@ export function WorkspaceApp() {
   const exportWeekly = () => runExport(() => downloadWeeklyTemplateReport(workspace, week, workspace.reports.weekly[week] ?? emptyWeeklyReport(), workspace.reports.profile, projectName, projectType), 'Weekly PowerPoint report downloaded.', 'Could not create the weekly report.');
   const exportMonthly = () => runExport(() => downloadMonthlyTemplateReport(workspace, month, workspace.reports.monthly[month] ?? emptyMonthlyReport(), workspace.reports.profile, projectName, projectType), 'Monthly Word report downloaded.', 'Could not create the monthly report.');
   const reportActions = (kind: 'weekly' | 'monthly') => <><Button variant="outline" className="h-10" onClick={() => setReportModal({ kind })}>Report inputs</Button><Button variant="outline" className="h-10" disabled={exporting} onClick={kind === 'weekly' ? exportWeekly : exportMonthly}>{exporting ? <Loader2 className="animate-spin" data-icon="inline-start" /> : <CloudDownload data-icon="inline-start" />}{exporting ? 'Preparing…' : 'Download report'}</Button></>;
-  const importFile = async (file: File) => { if (file.size > MAX_IMPORT_BYTES) { notify('Import file is too large.', true); return; } try { const text = await file.text(); if (file.name.toLowerCase().endsWith('.json')) { const next = parseJsonBackup(text); setConfirm({ open: true, title: 'Replace your workspace?', body: `Your current ${workspace.logs.length} tasks and ${workspace.projects.length} projects will be replaced by ${next.logs.length} tasks and ${next.projects.length} projects from this backup. This can't be undone, so download a backup first if you might need the current data.`, confirmLabel: 'Replace workspace', onConfirm: () => { data.replaceWorkspace(next); notify('Workspace restored from JSON backup.'); } }); return; } const rows = parseCsv(text.replace(/^\ufeff/, '')); if (rows.length < 2) throw new Error('CSV has no data rows.'); const clean = (value: string) => value.trim().toLowerCase().replace(/\s+/g, ' '); const headers = rows[0].map(clean); const get = (row: string[], keys: string[]) => { for (const key of keys) { const index = headers.indexOf(clean(key)); if (index >= 0) return row[index] ?? ''; } return ''; }; if (!['date', 'project', 'task description', 'hours'].every(header => headers.includes(header))) throw new Error('CSV must include Date, Project, Task description, and Hours columns.'); let added = 0; let skipped = 0; data.update(current => { const next = structuredClone(current); for (const row of rows.slice(1)) { const date = normalizeImportedDate(get(row, ['Date'])); const task = get(row, ['Task description', 'Task']).trim(); const name = get(row, ['Project']).trim(); const hours = Number(get(row, ['Hours'])); if (!date || !task || !name || !Number.isFinite(hours) || hours <= 0 || hours > 24 || !Number.isInteger(hours * 2)) { skipped += 1; continue; } const category = get(row, ['Task category', 'Category']).trim() || DEFAULT_CATEGORIES[6]; const output = get(row, ['Output / deliverable', 'Output']).trim(); const status = get(row, ['Status']).trim() || (output ? DEFAULT_STATUSES[0] : 'In progress'); if (outputRequired(status, output)) { skipped += 1; continue; } let project = next.projects.find(item => item.name.toLowerCase() === name.toLowerCase()); if (!project) { const rawType = get(row, ['Type']).trim(); const type = PROJECT_TYPES.find(item => item.toLowerCase() === rawType.toLowerCase()) ?? 'Internal'; const rawCode = get(row, ['Project code', 'Code']).trim().toUpperCase().slice(0, PROJECT_CODE_MAX); const code = rawCode && !next.projects.some(item => item.code.toUpperCase() === rawCode) ? rawCode : nextProjectCode(type, [...next.projects.map(item => item.code), ...next.trash.flatMap(item => item.kind === 'project' ? [item.project.code] : [])]); const created = { id: `import-${crypto.randomUUID()}`, code, name, type }; next.projects.push(created); project = created; } if (!next.categories.includes(category)) next.categories.push(category); if (!next.statuses.includes(status)) next.statuses.push(status); next.logs.push({ id: `import-${crypto.randomUUID()}`, date, projectId: project.id, task, category, hours, status, output, notes: get(row, ['Notes / challenges', 'Notes']).trim() }); added += 1; } return next; }); notify(`Imported ${added} task${added === 1 ? '' : 's'}${skipped ? `; skipped ${skipped} invalid row${skipped === 1 ? '' : 's'}` : ''}.`, !added); } catch (error) { notify(error instanceof Error ? error.message : 'Could not read file.', true); } };
+  const importFile = async (file: File) => { if (file.size > MAX_IMPORT_BYTES) { notify('Import file is too large.', true); return; } try { const text = await file.text(); if (file.name.toLowerCase().endsWith('.json')) { const next = parseJsonBackup(text); setConfirm({ open: true, title: 'Replace your workspace?', body: `Your current ${workspace.logs.length} tasks and ${workspace.projects.length} projects will be replaced by ${next.logs.length} tasks and ${next.projects.length} projects from this backup. This can't be undone, so download a backup first if you might need the current data.`, confirmLabel: 'Replace workspace', onConfirm: () => { data.replaceWorkspace(next); notify('Workspace restored from JSON backup.'); } }); return; } const rows = parseCsv(text.replace(/^\ufeff/, '')); if (rows.length < 2) throw new Error('CSV has no data rows.'); const clean = (value: string) => value.trim().toLowerCase().replace(/\s+/g, ' '); const headers = rows[0].map(clean); const get = (row: string[], keys: string[]) => { for (const key of keys) { const index = headers.indexOf(clean(key)); if (index >= 0) return row[index] ?? ''; } return ''; }; if (!['date', 'project', 'task description', 'hours'].every(header => headers.includes(header))) throw new Error('CSV must include Date, Project, Task description, and Hours columns.'); let added = 0; let skipped = 0; data.update(current => { const next = structuredClone(current); for (const row of rows.slice(1)) { const date = normalizeImportedDate(get(row, ['Date'])); const task = get(row, ['Task description', 'Task']).trim(); const name = get(row, ['Project']).trim(); const hours = Number(get(row, ['Hours'])); if (!date || !task || !name || !Number.isFinite(hours) || hours <= 0 || hours > 24 || !Number.isInteger(hours * 2)) { skipped += 1; continue; } const category = get(row, ['Task category', 'Category']).trim() || DEFAULT_CATEGORIES[6]; const output = get(row, ['Output / deliverable', 'Output']).trim(); const status = get(row, ['Status']).trim() || (output ? DEFAULT_STATUSES[0] : 'In progress'); let project = next.projects.find(item => item.name.toLowerCase() === name.toLowerCase()); if (!project) { const rawType = get(row, ['Type']).trim(); const type = PROJECT_TYPES.find(item => item.toLowerCase() === rawType.toLowerCase()) ?? 'Internal'; const rawCode = get(row, ['Project code', 'Code']).trim().toUpperCase().slice(0, PROJECT_CODE_MAX); const code = rawCode && !next.projects.some(item => item.code.toUpperCase() === rawCode) ? rawCode : nextProjectCode(type, [...next.projects.map(item => item.code), ...next.trash.flatMap(item => item.kind === 'project' ? [item.project.code] : [])]); const created = { id: `import-${crypto.randomUUID()}`, code, name, type }; next.projects.push(created); project = created; } if (!next.categories.includes(category)) next.categories.push(category); if (!next.statuses.includes(status)) next.statuses.push(status); next.logs.push({ id: `import-${crypto.randomUUID()}`, date, projectId: project.id, task, category, hours, status, output, notes: get(row, ['Notes / challenges', 'Notes']).trim() }); added += 1; } return next; }); notify(`Imported ${added} task${added === 1 ? '' : 's'}${skipped ? `; skipped ${skipped} invalid row${skipped === 1 ? '' : 's'}` : ''}.`, !added); } catch (error) { notify(error instanceof Error ? error.message : 'Could not read file.', true); } };
 
   const view = !data.hydrated ? <LoadingView /> : page === 'overview' ? <OverviewView workspace={filteredWorkspace} month={month} projectName={projectName} projectType={projectType} go={go} /> : page === 'daily' ? <DailyView workspace={filteredWorkspace} day={day} setDay={setDay} attentionOnly={attentionOnly} setAttentionOnly={setAttentionOnly} onNewEntry={date => setModal({ kind: 'task', date })} projectName={projectName} onEdit={id => setModal({ kind: 'task', id })} onDelete={deleteLog} onStatusChange={changeStatus} onStartTimer={startTimerForLog} /> : page === 'weekly' ? <WeeklyView workspace={filteredWorkspace} allProjects={workspace.projects} week={week} setWeek={setWeek} projectName={projectName} projectType={projectType} go={go} reportActions={reportActions('weekly')} onSaveAttendance={attendance => {
     data.saveAttendance(week, attendance);
@@ -724,11 +723,12 @@ export function WorkspaceApp() {
         <div className="flex min-h-[72px] items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <Button variant="ghost" size="icon-lg" className="md:hidden" onClick={() => setDrawerOpen(true)} aria-label="Open navigation" data-tour="menu-button" aria-expanded={drawerOpen}><Menu /></Button>
-            <div className="min-w-0"><p className="text-xs font-semibold text-muted-foreground">{SECTIONS[page]}</p><p className="truncate text-[1.05rem] font-semibold">{TITLES[page]}</p></div>
+            <div className="min-w-0"><p className="text-xs font-medium text-muted-foreground">{SECTIONS[page]}</p><p className="truncate text-[1.05rem] font-medium">{TITLES[page]}</p></div>
           </div>
           <div className="flex items-center gap-2">
             <p className="hidden text-sm text-muted-foreground lg:block">{printedOn || null}</p>
             {data.hydrated && timers.hydrated && <span data-tour="timers" className="inline-flex"><TimerControls timers={timers.timers} now={timers.now} projects={workspace.projects} categories={workspace.categories} projectName={projectName} draft={timerDraft} onDraftChange={setTimerDraft} onStart={startTimer} onPause={timers.pause} onResume={timers.resume} onFinish={finishTimer} onDiscard={discardTimer} /></span>}
+            {appUpdate.update && <Button variant="outline" size="sm" disabled={appUpdate.installing} onClick={() => void appUpdate.install(appUpdate.update!)} aria-label={`Install version ${appUpdate.update.version} and restart`} className="border-primary text-primary"><Download data-icon="inline-start" /><span className="hidden sm:inline">{appUpdate.installing ? 'Updating…' : `Update to ${appUpdate.update.version}`}</span></Button>}
             <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon-lg" onClick={toggleColorMode} aria-label="Switch between light and dark mode"><Moon className="dark:hidden" /><Sun className="hidden dark:block" /></Button></TooltipTrigger><TooltipContent>Switch light / dark mode</TooltipContent></Tooltip>
             {primary && <Button variant="mint" data-tour="primary-action" onClick={primary.open} className="hidden sm:inline-flex"><Plus data-icon="inline-start" />{primary.label}</Button>}
           </div>

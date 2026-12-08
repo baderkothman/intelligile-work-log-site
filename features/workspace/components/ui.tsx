@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 
 export function PageHeading({ title, subtitle, action }: { title: string; subtitle: string; action?: React.ReactNode }) {
   return <div className="mb-6 flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between">
-    <div><h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight text-balance sm:text-[2.125rem]">{title}</h1><p className="mt-1.5 max-w-[68ch] text-muted-foreground">{subtitle}</p></div>
+    <div><h1 className="text-[1.75rem] leading-tight font-medium tracking-tight text-balance sm:text-[2.125rem]">{title}</h1><p className="mt-1.5 max-w-[68ch] text-muted-foreground">{subtitle}</p></div>
     {action}
   </div>;
 }
@@ -22,7 +22,7 @@ export function Panel({ children, className }: { children: React.ReactNode; clas
 /** A panel with a title, optional caption, and an optional action (a link or button) on the right. */
 export function ChartPanel({ title, caption, action, children, className }: { title: string; caption?: string; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return <Panel className={cn('h-full', className)}><div className="p-5">
-    <div className="flex items-start justify-between gap-4"><div className="min-w-0"><h2 className="text-[1.05rem] font-semibold">{title}</h2>{caption && <p className="text-xs text-muted-foreground">{caption}</p>}</div>{action}</div>
+    <div className="flex items-start justify-between gap-4"><div className="min-w-0"><h2 className="text-[1.05rem] font-medium">{title}</h2>{caption && <p className="text-xs text-muted-foreground">{caption}</p>}</div>{action}</div>
     <div className="mt-4">{children}</div>
   </div></Panel>;
 }

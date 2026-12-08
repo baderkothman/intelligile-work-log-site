@@ -74,12 +74,12 @@ export function ActionPlanView({ kind, period, setPeriod, onSwitchKind, items, p
     {(visibleItems.length > 0 || carry.length > 0) && <Panel className="mb-5 p-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
         {visibleItems.length > 0 ? <><div className="min-w-0 flex-1">
-          <div className="mb-1.5 flex justify-between"><span className="text-sm font-bold">{progress.done} of {progress.total} done</span><span className="text-sm text-muted-foreground">{progress.percent}%</span></div>
+          <div className="mb-1.5 flex justify-between"><span className="text-sm font-medium">{progress.done} of {progress.total} done</span><span className="text-sm text-muted-foreground">{progress.percent}%</span></div>
           <Progress value={progress.percent} aria-label={`${progress.percent}% of planned actions done`} className="h-2" indicatorClassName="bg-success" />
         </div>
         <div className="flex flex-wrap gap-2">
           <p className="text-sm text-muted-foreground"><b>{progress.open}</b> open</p>
-          {progress.overdue > 0 && <p className="flex items-center gap-1 text-[var(--wl-chip-hold-fg)]"><TriangleAlert className="size-4" /><span className="text-sm font-bold">{progress.overdue} overdue</span></p>}
+          {progress.overdue > 0 && <p className="flex items-center gap-1 text-[var(--wl-chip-hold-fg)]"><TriangleAlert className="size-4" /><span className="text-sm font-medium">{progress.overdue} overdue</span></p>}
         </div></> : <p className="flex-1 text-sm text-muted-foreground">Last {unit} has {carry.length} unfinished action{carry.length === 1 ? '' : 's'}.</p>}
         {carry.length > 0 && items.length < PLAN_LIMIT && <Button variant="outline" onClick={carryForward} className="shrink-0"><Redo2 data-icon="inline-start" />Carry over {carry.length} unfinished from last {unit}</Button>}
       </div>
@@ -90,11 +90,11 @@ export function ActionPlanView({ kind, period, setPeriod, onSwitchKind, items, p
         {sorted.map(item => { const done = item.status === 'Done'; const overdue = isOverdue(item, today()); return <li key={item.id} className={cn('flex items-start gap-3 border-t px-3 py-3 first:border-t-0 sm:px-5', overdue && 'bg-[var(--wl-chip-hold-bg)]')}>
           <Checkbox checked={done} onCheckedChange={checked => patch(item.id, { status: checked ? 'Done' : 'Not started' })} aria-label={`Mark "${item.action}" ${done ? 'not done' : 'done'}`} className="mt-1" />
           <div className="min-w-0 flex-1">
-            <p className={cn('text-sm font-bold [overflow-wrap:anywhere]', done && 'text-muted-foreground line-through')}>{item.action}</p>
+            <p className={cn('text-sm font-medium [overflow-wrap:anywhere]', done && 'text-muted-foreground line-through')}>{item.action}</p>
             <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1">
-              <span className={cn('rounded-lg border px-1.5 text-xs font-bold', PRIORITY_CLASS[item.priority])}>{item.priority}</span>
+              <span className={cn('rounded-lg border px-1.5 text-xs font-medium', PRIORITY_CLASS[item.priority])}>{item.priority}</span>
               {item.projectId && <FilterValue facet="project" value={item.projectId}><span className="text-xs text-muted-foreground">{projectName(item.projectId)}</span></FilterValue>}
-              {item.dueDate && <span className={cn('flex items-center gap-1', overdue ? 'text-[var(--wl-chip-hold-fg)]' : 'text-muted-foreground')}>{overdue && <TriangleAlert className="size-3.5" />}<span className={cn('text-xs', overdue && 'font-bold')}>{overdue ? 'Overdue · ' : 'Due '}{fmtDate(item.dueDate, { weekday: 'short', month: 'short', day: 'numeric' })}</span></span>}
+              {item.dueDate && <span className={cn('flex items-center gap-1', overdue ? 'text-[var(--wl-chip-hold-fg)]' : 'text-muted-foreground')}>{overdue && <TriangleAlert className="size-3.5" />}<span className={cn('text-xs', overdue && 'font-medium')}>{overdue ? 'Overdue · ' : 'Due '}{fmtDate(item.dueDate, { weekday: 'short', month: 'short', day: 'numeric' })}</span></span>}
             </div>
             {item.notes && <p className="mt-1 text-xs text-muted-foreground [overflow-wrap:anywhere]">{item.notes}</p>}
           </div>

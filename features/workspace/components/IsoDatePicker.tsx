@@ -59,7 +59,7 @@ export function IsoDatePicker({ value, onChange, granularity = 'day', label, req
           : <div className="w-64 p-3">
             <div className="mb-2 flex items-center justify-between">
               <Button type="button" variant="ghost" size="icon-sm" aria-label={granularity === 'month' ? 'Previous year' : 'Previous years'} onClick={() => setPage(page - (granularity === 'month' ? 1 : 12))}><ChevronLeft /></Button>
-              <span className="text-sm font-semibold">{granularity === 'month' ? page : `${yearStart} – ${yearStart + 11}`}</span>
+              <span className="text-sm font-medium">{granularity === 'month' ? page : `${yearStart} – ${yearStart + 11}`}</span>
               <Button type="button" variant="ghost" size="icon-sm" aria-label={granularity === 'month' ? 'Next year' : 'Next years'} onClick={() => setPage(page + (granularity === 'month' ? 1 : 12))}><ChevronRight /></Button>
             </div>
             <div className="grid grid-cols-3 gap-1">

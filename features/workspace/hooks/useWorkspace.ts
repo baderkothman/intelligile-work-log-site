@@ -6,8 +6,6 @@ import { readWorkspace, writeWorkspace } from '../lib/storage';
 import { cloneWorkspace, validateWorkspace } from '../lib/validation';
 import { monday, today } from '../lib/date';
 import { emptyWeeklyReport } from '../lib/reports';
-import { assertLogRules, outputRequired } from '../lib/logRules';
-import { isDone } from '../lib/hours';
 import { STORAGE_KEY } from '../lib/storage';
 import { nextProjectCode, normalizeProjectCode, projectCodeProblem, projectNameProblem } from '../lib/projectCode';
 import { purgeExpired, restoreFromTrash, trashLog, trashPlanItem, trashProject } from '../lib/trash';
@@ -55,9 +53,9 @@ export function useWorkspace() {
   /** Applies a change and saves it. Throws (nothing is changed) when the result would be invalid: callers show the message. */
   const update = useCallback((mutator: (current: Workspace) => Workspace) => commit(validateWorkspace(mutator(cloneWorkspace(latestRef.current)))), [commit]);
   // Returns the new entry's id so callers can offer Undo.
-  const addLog = useCallback((input: Omit<WorkLog, 'id'>) => { assertLogRules(input); const id = makeId('log'); update(state => ({ ...state, logs: [...state.logs, { ...input, id }] })); return id; }, [update]);
-  const editLog = useCallback((id: string, input: Omit<WorkLog, 'id'>) => { assertLogRules(input); update(state => ({ ...state, logs: state.logs.map(log => log.id === id ? { ...input, id, trackedMs: input.hours === log.hours ? log.trackedMs : undefined } : log) })); }, [update]);
-  const setLogStatus = useCallback((id: string, status: string) => update(state => ({ ...state, logs: state.logs.map(log => { if (log.id !== id) return log; assertLogRules({ status, output: log.output }); return { ...log, status }; }) })), [update]);
+  const addLog = useCallback((input: Omit<WorkLog, 'id'>) => { const id = makeId('log'); update(state => ({ ...state, logs: [...state.logs, { ...input, id }] })); return id; }, [update]);
+  const editLog = useCallback((id: string, input: Omit<WorkLog, 'id'>) => { update(state => ({ ...state, logs: state.logs.map(log => log.id === id ? { ...input, id, trackedMs: input.hours === log.hours ? log.trackedMs : undefined } : log) })); }, [update]);
+  const setLogStatus = useCallback((id: string, status: string) => update(state => ({ ...state, logs: state.logs.map(log => { if (log.id !== id) return log; return { ...log, status }; }) })), [update]);
   /** Soft delete: the entry moves to the Recycle Bin. Returns the bin item's id. */
   const deleteLog = useCallback((id: string) => { const trashId = makeId('trash'); update(state => trashLog(state, id, Date.now(), trashId)); return trashId; }, [update]);
   /** Adds one finished timer session to an entry (hours and tracked time only). */
@@ -89,7 +87,7 @@ export function useWorkspace() {
   const restoreTrash = useCallback((trashId: string) => { let note: string | undefined; update(state => { const restored = restoreFromTrash(state, trashId, Date.now()); note = restored.note; return restored.workspace; }); return note; }, [update]);
   const replaceWorkspace = useCallback((next: Workspace) => update(() => next), [update]);
   const reset = useCallback(() => commit(cloneWorkspace(DEFAULT_WORKSPACE)), [commit]);
-  const renameSetting = useCallback((kind: 'category' | 'status', index: number, value: string) => update(current => { if (kind === 'status' && isDone(value) && current.logs.some(log => log.status === current.statuses[index] && outputRequired(value, log.output))) throw new Error('Some entries with this status have no outputs or deliverables, so they can\'t become Done.'); const values = kind === 'category' ? [...current.categories] : [...current.statuses]; const previous = values[index]; values[index] = value; return { ...current, ...(kind === 'category' ? { categories: values, logs: current.logs.map(log => log.category === previous ? { ...log, category: value } : log) } : { statuses: values, logs: current.logs.map(log => log.status === previous ? { ...log, status: value } : log) }) }; }), [update]);
+  const renameSetting = useCallback((kind: 'category' | 'status', index: number, value: string) => update(current => { const values = kind === 'category' ? [...current.categories] : [...current.statuses]; const previous = values[index]; values[index] = value; return { ...current, ...(kind === 'category' ? { categories: values, logs: current.logs.map(log => log.category === previous ? { ...log, category: value } : log) } : { statuses: values, logs: current.logs.map(log => log.status === previous ? { ...log, status: value } : log) }) }; }), [update]);
   const addSetting = useCallback((kind: 'category' | 'status', value: string) => update(current => ({ ...current, ...(kind === 'category' ? { categories: [...current.categories, value] } : { statuses: [...current.statuses, value] }) })), [update]);
   const deleteSetting = useCallback((kind: 'category' | 'status', index: number) => update(current => ({ ...current, ...(kind === 'category' ? { categories: current.categories.filter((_, itemIndex) => itemIndex !== index) } : { statuses: current.statuses.filter((_, itemIndex) => itemIndex !== index) }) })), [update]);
   const saveReportProfile = useCallback((profile: ReportProfile) => update(current => ({ ...current, reports: { ...current.reports, profile } })), [update]);

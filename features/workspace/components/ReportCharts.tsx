@@ -60,7 +60,7 @@ export function RankedBars({ entries, limit = 8, filter }: { entries: readonly [
       <FilterValue facet={filter} value={name} detail={`${formatNumber(value)} hours`} className="grid min-h-10 w-full grid-cols-[minmax(0,48%)_1fr_auto] items-center gap-2.5 px-1 py-1 no-underline aria-pressed:bg-accent [&_.category-name]:underline [&_.category-name]:decoration-border [&_.category-name]:underline-offset-[.2em]">
         <span className="category-name text-sm [overflow-wrap:anywhere]">{name}</span>
         <span aria-hidden className="h-2 rounded-full bg-accent"><span className="block h-full rounded-[inherit] bg-primary" style={{ width: `${value / max * 100}%` }} /></span>
-        <span className="min-w-[4ch] text-end text-sm font-bold">{hours(value)}</span>
+        <span className="min-w-[4ch] text-end text-sm font-medium">{hours(value)}</span>
       </FilterValue>
     </li>)}
   </ul>;
@@ -139,7 +139,7 @@ export function ShareDonut({ slices, size = 200, filter }: { slices: readonly Sl
             className={cn(choose && 'cursor-pointer')} onClick={choose ? (_, index) => choose(slices[index]) : undefined} />
         </PieChart>
       </ChartContainer>
-      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center"><span className="text-[1.05rem] leading-none font-semibold">{formatNumber(total)}h</span><span className="text-xs text-muted-foreground">total</span></div>
+      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center"><span className="text-[1.05rem] leading-none font-medium">{formatNumber(total)}h</span><span className="text-xs text-muted-foreground">total</span></div>
     </div>
     <ul className="m-0 flex w-full min-w-0 flex-1 list-none flex-col gap-2 p-0">
       {slices.map(slice => <li key={slice.aggregate ? 'aggregate' : `value-${slice.id}`} className="flex items-baseline gap-2">
@@ -147,7 +147,7 @@ export function ShareDonut({ slices, size = 200, filter }: { slices: readonly Sl
         <span className="min-w-0 flex-1 text-sm [overflow-wrap:anywhere]">
           {filter && !slice.aggregate ? <FilterValue facet={filter} value={slice.id} detail={`${formatNumber(slice.value)} hours`}>{slice.label}</FilterValue> : slice.label}
         </span>
-        <span className="text-sm font-bold whitespace-nowrap">{hours(slice.value)}</span>
+        <span className="text-sm font-medium whitespace-nowrap">{hours(slice.value)}</span>
         <span className="w-9 text-right text-xs text-muted-foreground">{share(slice.value, total)}%</span>
       </li>)}
     </ul>

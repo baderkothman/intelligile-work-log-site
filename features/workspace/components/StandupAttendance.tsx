@@ -27,7 +27,7 @@ export function StandupAttendance({ attendance, onSave }: {
     <div className="flex flex-col gap-4 p-5">
       <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-[1.05rem] font-semibold">My standup attendance</h2>
+          <h2 className="text-[1.05rem] font-medium">My standup attendance</h2>
           <p className="text-sm text-muted-foreground">{attendance ? attendedLabel(attendance) : 'Record your attendance for this week.'}</p>
         </div>
         <Button className="no-print" variant="outline" onClick={() => setDraft(attendance ?? newPersonalAttendance())}><Pencil data-icon="inline-start" />{attendance ? 'Edit attendance' : 'Record attendance'}</Button>
@@ -35,7 +35,7 @@ export function StandupAttendance({ attendance, onSave }: {
       {attendance?.days && <dl className="m-0 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-6">
         {attendance.days.map((day, index) => <div key={dayLabels[index]} className="rounded-2xl border px-3 py-2">
           <dt className="text-xs text-muted-foreground">{dayLabels[index]}</dt>
-          <dd className="m-0 text-sm font-semibold">{day || 'Unmarked'}</dd>
+          <dd className="m-0 text-sm font-medium">{day || 'Unmarked'}</dd>
         </div>)}
       </dl>}
       {attendance?.comment && <p className="text-sm [overflow-wrap:anywhere]">{attendance.comment}</p>}

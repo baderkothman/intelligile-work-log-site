@@ -28,11 +28,11 @@ export function RecycleBinView({ items, onRestore }: { items: TrashItem[]; onRes
       {live.length ? <Table aria-label="Deleted items">
         <TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Type</TableHead><TableHead>Deleted</TableHead><TableHead>Expires</TableHead><TableHead>Time left</TableHead><TableHead className="text-right">Actions</TableHead></TableRow></TableHeader>
         <TableBody>{live.map(item => { const left = remainingMs(item, now); return <TableRow key={item.id}>
-          <TableCell className="max-w-80"><p className="text-sm font-extrabold [overflow-wrap:anywhere]">{item.label}</p>{item.kind === 'log' && <p className="text-xs text-muted-foreground">{item.log.date}</p>}</TableCell>
+          <TableCell className="max-w-80"><p className="text-sm font-semibold [overflow-wrap:anywhere]">{item.label}</p>{item.kind === 'log' && <p className="text-xs text-muted-foreground">{item.log.date}</p>}</TableCell>
           <TableCell><Badge variant="outline">{TRASH_KIND_LABEL[item.kind]}</Badge></TableCell>
           <TableCell className="whitespace-nowrap">{stamp(item.deletedAt)}</TableCell>
           <TableCell className="whitespace-nowrap">{stamp(expiresAt(item))}</TableCell>
-          <TableCell className={cn('whitespace-nowrap', left < URGENT_MS && 'font-extrabold text-[var(--wl-chip-hold-fg)]')}>{formatRemaining(left)}</TableCell>
+          <TableCell className={cn('whitespace-nowrap', left < URGENT_MS && 'font-semibold text-[var(--wl-chip-hold-fg)]')}>{formatRemaining(left)}</TableCell>
           <TableCell className="text-right"><Button size="sm" variant="outline" onClick={() => onRestore(item)} aria-label={`Restore ${TRASH_KIND_LABEL[item.kind].toLowerCase()} "${item.label}"`}><ArchiveRestore data-icon="inline-start" />Restore</Button></TableCell>
         </TableRow>; })}</TableBody>
       </Table> : <EmptyState icon={Trash2} title="The Recycle Bin is empty" description="When you delete an entry, project or action it waits here so you can bring it back." />}

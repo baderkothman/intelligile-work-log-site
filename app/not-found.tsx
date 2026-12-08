@@ -9,7 +9,7 @@ export default function NotFound() {
       <img src="/brand/intelligile-logo.png" alt="Intelligile" width={1055} height={424} className="mx-auto mb-8 block h-auto w-[180px] dark:hidden" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/brand/intelligile-logo-white.png" alt="Intelligile" width={1055} height={424} className="mx-auto mb-8 hidden h-auto w-[180px] dark:block" />
-      <h1 className="text-3xl font-semibold tracking-tight">This page doesn’t exist</h1>
+      <h1 className="text-3xl font-medium tracking-tight">This page doesn’t exist</h1>
       <p className="mb-6 mt-2 text-muted-foreground">The link may be mistyped, or the date in it isn’t valid.</p>
       <Button asChild><Link href="/">Go to your overview</Link></Button>
     </div>

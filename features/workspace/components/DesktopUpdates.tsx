@@ -44,7 +44,7 @@ export function DesktopUpdates() {
   const busy = state.kind === 'checking' || state.kind === 'installing';
   return <Panel className="mb-5"><div className="p-5">
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div><h2 className="text-[1.05rem] font-semibold">App updates</h2><p className="text-xs text-muted-foreground">Updates are signed and verified before they install. Your workspace is kept.</p></div>
+      <div><h2 className="text-[1.05rem] font-medium">App updates</h2><p className="text-xs text-muted-foreground">Updates are signed and verified before they install. Your workspace is kept.</p></div>
       {state.kind === 'available'
         ? <Button onClick={() => void install(state.update)} className="shrink-0">Install {state.update.version} and restart</Button>
         : <Button variant="outline" disabled={busy} onClick={() => void check()} className="shrink-0">{state.kind === 'checking' ? 'Checking…' : state.kind === 'installing' ? 'Installing…' : 'Check for updates'}</Button>}

@@ -64,7 +64,7 @@ export function WorkFilterBar({ projectsOnly = false, extra = [], children }: { 
       <section aria-label="Work filters" className="p-5">
         <div className="flex flex-wrap items-center gap-2">
           <Filter className="size-4 text-muted-foreground" aria-hidden />
-          <h2 className="text-sm font-extrabold">Filters</h2>
+          <h2 className="text-sm font-semibold">Filters</h2>
           <Badge variant={count ? 'default' : 'secondary'} aria-live="polite">{count ? `${count} active` : 'None active'}</Badge>
           <span className="flex-1" />
           {collapsed && count > 0 && <Button variant="ghost" size="sm" onClick={clearAll}>Clear filters</Button>}

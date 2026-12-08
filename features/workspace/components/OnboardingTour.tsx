@@ -18,7 +18,7 @@ type Step = {
 // Elements are found through data-tour attributes so restyling or reordering the layout can't break the tour.
 export const TOUR_STEPS: Step[] = [
   { page: 'overview', title: 'Welcome to your work log', body: 'Hi there! This is your own private space to jot down what you work on, see where your time goes, plan what\'s next and create reports. Everything stays on this device. Let\'s take a quick look around.' },
-  { page: 'daily', title: 'Daily log', body: 'Write down each thing you work on: which project it belongs to, what kind of work it was, how it\'s going and how many hours it took. When you mark something Done, just note what you produced. Tasks that haven\'t started yet are saved, but their hours won\'t be added to your totals.', targets: ['[data-tour="nav-daily"]', '[data-tour="menu-button"]'] },
+  { page: 'daily', title: 'Daily log', body: 'Write down each thing you work on: which project it belongs to, what kind of work it was, how it\'s going and how many hours it took. If you know what you produced, add it as the output. If not, leave it blank and come back later. Tasks that haven\'t started yet are saved, but their hours won\'t be added to your totals.', targets: ['[data-tour="nav-daily"]', '[data-tour="menu-button"]'] },
   { page: 'daily', title: 'Add entries here', body: 'This button is your shortcut for adding something new. It always adds the right thing for the page you\'re on: a task on your daily log, a project on Projects, or a to-do on your plans.', targets: ['[data-tour="primary-action"]', '[data-tour="menu-button"]'] },
   { title: 'Time tracking', body: 'Press start when you begin working and stop when you\'re done, and we\'ll count the time for you. Want to add more time to something you already logged? Tap the play button on that entry.', targets: ['[data-tour="timers"]'] },
   { page: 'projects', title: 'Projects', body: 'Every task belongs to a project. We give each one a short code like EXT-01 for you, and you can change it anytime. Need a new project while logging a task? You can create it right there.', targets: ['[data-tour="nav-projects"]', '[data-tour="menu-button"]'] },
@@ -99,8 +99,8 @@ export function OnboardingTour({ onClose, onNavigate }: { onClose: (completed: b
     {rect && <div aria-hidden className="pointer-events-none fixed rounded-2xl outline-2 outline-primary transition-[top,left,width,height] duration-200 ease-out" style={{ top: rect.top, left: rect.left, width: rect.width, height: rect.height, boxShadow: '0 0 0 9999px rgba(0,0,0,.55)' }} />}
     <FocusScope asChild trapped loop>
       <div ref={card} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-body" className="fixed overflow-y-auto rounded-3xl bg-popover p-5 text-popover-foreground shadow-2xl ring-1 ring-foreground/10" style={{ width: compact ? 'auto' : cardWidth, maxHeight: 'calc(100dvh - 32px)', ...position }}>
-        <p className="text-xs font-bold text-muted-foreground">Step {index + 1} of {TOUR_STEPS.length}</p>
-        <h2 id="tour-title" className="mt-0.5 text-[1.05rem] font-semibold">{step.title}</h2>
+        <p className="text-xs font-medium text-muted-foreground">Step {index + 1} of {TOUR_STEPS.length}</p>
+        <h2 id="tour-title" className="mt-0.5 text-[1.05rem] font-medium">{step.title}</h2>
         <p id="tour-body" className="mt-2 mb-4 text-sm text-muted-foreground">{step.body}</p>
         <div className="flex items-center gap-2">
           {!last && <Button variant="ghost" size="sm" onClick={() => finish(false)}>Skip tour</Button>}

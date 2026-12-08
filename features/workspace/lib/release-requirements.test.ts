@@ -3,7 +3,6 @@ import { DEFAULT_CATEGORIES, DEFAULT_STATUSES, TRASH_RETENTION_MS, type TrashIte
 import { TEST_WORKSPACE } from '../test-fixtures';
 import { parseJsonBackup } from './export';
 import { loggedHours, sumHours } from './hours';
-import { assertLogRules, OUTPUT_REQUIRED_MESSAGE } from './logRules';
 import { isOnboardingComplete, markOnboardingComplete, ONBOARDING_KEY, resetOnboarding } from './onboarding';
 import { nextProjectCode, normalizeProjectCode, projectCodeProblem } from './projectCode';
 import { addSessionToLog } from './timers';
@@ -39,17 +38,6 @@ describe('release requirements: counted hours and Done rules', () => {
     expect(sumHours([{ ...waiting, status: 'On hold' }, active])).toBe(10);
   });
 
-  it('requires a non-whitespace deliverable for Done writes', () => {
-    expect(() => assertLogRules({ status: 'Done', output: '  ' })).toThrow(OUTPUT_REQUIRED_MESSAGE);
-    expect(() => assertLogRules({ status: 'done', output: 'Test report' })).not.toThrow();
-    expect(() => assertLogRules({ status: 'In progress', output: '' })).not.toThrow();
-  });
-
-  it('rejects a tampered workspace that bypasses the Done deliverable rule', () => {
-    const workspace = base();
-    workspace.logs.push(validLog({ id: 'tampered-done', status: 'Done', output: '   ' }));
-    expect(() => validateWorkspace(workspace)).toThrow(OUTPUT_REQUIRED_MESSAGE);
-  });
 });
 
 describe('release requirements: onboarding persistence', () => {
@@ -162,11 +150,13 @@ describe('release requirements: Recycle Bin retention and integrity', () => {
     expect(() => trashProject(workspace, 'p2', 0, 'trash-project')).toThrow(/used by 1 action plan item/i);
   });
 
-  it('enforces Done deliverables when restoring a log', () => {
+  it('does not require an output for Done entries, including when restoring them', () => {
     const workspace = base();
+    workspace.logs.push(validLog({ id: 'done-no-output', status: 'Done', output: '' }));
+    expect(() => validateWorkspace(workspace)).not.toThrow();
     const log = validLog({ id: 'done-in-trash', status: 'Done', output: ' ' });
     workspace.trash = [{ id: 'trash-done', kind: 'log', label: log.task, deletedAt: 0, log }];
-    expect(() => restoreFromTrash(workspace, 'trash-done', 1)).toThrow(OUTPUT_REQUIRED_MESSAGE);
+    expect(() => restoreFromTrash(workspace, 'trash-done', 1)).not.toThrow();
   });
 });
 

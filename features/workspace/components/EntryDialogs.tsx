@@ -8,7 +8,6 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { SelectGroup, SelectItem, SelectSeparator } from '@/components/ui/select';
 import { PROJECT_CODE_MAX, PROJECT_TYPES, type Project, type ProjectType, type WorkLog } from '../model';
 import { today } from '../lib/date';
-import { OUTPUT_REQUIRED_MESSAGE, outputRequired } from '../lib/logRules';
 import { isNotStarted } from '../lib/hours';
 import { normalizeProjectCode, projectCodeProblem, projectNameProblem } from '../lib/projectCode';
 import { IsoDatePicker } from './IsoDatePicker';
@@ -110,7 +109,6 @@ export function TaskModal({ log, defaultDate, initialStatus, projects, categorie
     if (!categories.includes(values.category)) next.category = 'Choose a category.';
     if (!statuses.includes(values.status)) next.status = 'Choose a status.';
     if (!Number.isFinite(hours) || hours < minimum || hours > 24 || !Number.isInteger(hours * 2)) next.hours = minimum === 0 ? 'Enter hours from 0 to 24 in half-hour steps.' : 'Enter hours from 0.5 to 24 in half-hour steps.';
-    if (outputRequired(values.status, values.output)) next.output = OUTPUT_REQUIRED_MESSAGE;
     return next;
   };
 
@@ -133,14 +131,14 @@ export function TaskModal({ log, defaultDate, initialStatus, projects, categorie
         <SelectField label="Project" required value={values.projectId} placeholder="Select project" error={errors.projectId}
           onValueChange={value => { if (value === CREATE_PROJECT) setCreating(true); else set('projectId', value); }}
           options={projects.map(project => ({ value: project.id, label: `${project.name} · ${project.type}` }))}>
-          <SelectSeparator /><SelectGroup><SelectItem value={CREATE_PROJECT} className="font-bold text-primary">+ Create Project</SelectItem></SelectGroup>
+          <SelectSeparator /><SelectGroup><SelectItem value={CREATE_PROJECT} className="font-medium text-primary">+ Create Project</SelectItem></SelectGroup>
         </SelectField>
         <TextField label="Task description" required value={values.task} onChange={event => set('task', event.target.value)} error={errors.task} maxLength={300} placeholder="What did you work on?" />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <SelectField label="Task category" required value={values.category} onValueChange={value => set('category', value)} error={errors.category} options={categories.map(category => ({ value: category, label: category }))} />
           <SelectField label="Status" required value={values.status} onValueChange={value => set('status', value)} error={errors.status} options={statuses.map(status => ({ value: status, label: status }))} />
         </div>
-        <TextField label="Output / deliverable" required={outputRequired(values.status, '')} value={values.output} onChange={event => set('output', event.target.value)} error={errors.output} hint={outputRequired(values.status, '') ? 'Required when a task is Done.' : 'Optional until the task is Done.'} maxLength={300} />
+        <TextField label="Output / deliverable" value={values.output} onChange={event => set('output', event.target.value)} error={errors.output} hint="Optional. Add it whenever you know what was produced." maxLength={300} />
         <TextField multiline label="Notes / challenges" value={values.notes} onChange={event => set('notes', event.target.value)} maxLength={2000} rows={3} />
         {formError && <Alert variant="destructive"><AlertDescription>{formError}</AlertDescription></Alert>}
         <DialogFooter><Button type="button" variant="ghost" onClick={onClose}>Cancel</Button><Button type="submit"><CircleCheck data-icon="inline-start" />{log ? 'Save changes' : 'Save work entry'}</Button></DialogFooter>

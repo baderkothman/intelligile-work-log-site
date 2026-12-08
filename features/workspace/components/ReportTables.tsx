@@ -53,11 +53,11 @@ export function PeriodSummaryTable({ title, caption, unit, buckets, logs, projec
   ];
   return <Panel className="mb-5">
     <div className="p-5 pb-3">
-      <h2 className="text-[1.05rem] font-semibold">{title}</h2>
+      <h2 className="text-[1.05rem] font-medium">{title}</h2>
       <p className="text-xs text-muted-foreground">{caption}</p>
     </div>
     <SortableTable label={title} rows={rows} columns={columns} rowKey={row => row.id} initialSort={{ key: 'period', direction: 'asc' }}
-      footer={<TableRow className={TOTAL_ROW}><TableCell colSpan={weeks ? 2 : 1} className="font-semibold">
+      footer={<TableRow className={TOTAL_ROW}><TableCell colSpan={weeks ? 2 : 1} className="font-medium">
         <b>{weeks ? 'MONTH TOTAL' : 'YEAR TOTAL'}</b></TableCell>
         <TableCell><b>{hours(total.hours)}</b></TableCell>
         <TableCell>{hours(total.Internal)}</TableCell><TableCell>{hours(total.External)}</TableCell><TableCell>{hours(total.Admin)}</TableCell>
@@ -92,7 +92,7 @@ export function ProjectHoursTable({ label, buckets, projects, logs, monthly }: {
   ];
   const sum = (values: Map<string, number>) => [...values.values()].reduce((total, value) => total + value, 0);
   return <SortableTable label={label} rows={projects} columns={columns} rowKey={project => project.id} footer={
-    <TableRow className={TOTAL_ROW}><TableCell className="font-semibold">TOTAL</TableCell>
+    <TableRow className={TOTAL_ROW}><TableCell className="font-medium">TOTAL</TableCell>
       {buckets.map((bucket, index) => <TableCell key={bucket.id}><b>{display(sum(periodTotals[index]))}</b></TableCell>)}
       <TableCell><b>{display(sum(totals))}</b></TableCell>
     </TableRow>

@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_TIMERS, createTimer, elapsed, formatClock, parseTimers, pauseTimer, resumeTimer, timerToLog, toLoggedHours, type Timer } from './timers';
+import { MAX_TIMERS, createTimer, elapsed, formatClock, parseTimers, pauseTimer, resumeTimer, timerToLog, toLoggedHours, toLoggedMinutes, type Timer } from './timers';
 
 const MIN = 60_000;
 const input = { task: 'Write report', projectId: 'p1', category: '4. Modeling', notes: '' };
 const start = (timers: Timer[] = [], id = 't1', now = 0) => createTimer(timers, input, id, '2026-11-24', now);
 
 describe('toLoggedHours', () => {
-  it.each([[1 * MIN, 0.5], [44 * MIN, 0.5], [45 * MIN, 1], [74 * MIN, 1], [75 * MIN, 1.5], [30 * 60 * MIN, 24]])('%i ms → %f h', (ms, hours) => expect(toLoggedHours(ms)).toBe(hours));
-  it('always yields a valid half-hour step', () => { for (let ms = 0; ms < 10 * 60 * MIN; ms += 7 * MIN) expect(Number.isInteger(toLoggedHours(ms) * 2)).toBe(true); });
+  it.each([[1 * MIN, 5], [20 * MIN, 20], [23 * MIN, 25], [25 * MIN, 25], [26 * MIN, 30], [59 * MIN, 60], [30 * 60 * MIN, 24 * 60]])('%i ms → %i min', (ms, minutes) => expect(toLoggedMinutes(ms)).toBe(minutes));
+  it('converts rounded minutes to hours', () => expect(toLoggedHours(23 * MIN)).toBe(25 / 60));
 });
 
 describe('timer lifecycle', () => {
@@ -41,7 +41,7 @@ describe('timer lifecycle', () => {
 describe('timerToLog', () => {
   it('logs on the start day with rounded hours and the details from the timer', () => {
     const [timer] = start([], 't1', 0);
-    expect(timerToLog(timer, 100 * MIN, 'Done')).toEqual({ date: '2026-11-24', projectId: 'p1', task: 'Write report', category: '4. Modeling', hours: 1.5, status: 'Done', output: '', notes: '' });
+    expect(timerToLog(timer, 103 * MIN, 'Done')).toEqual({ date: '2026-11-24', projectId: 'p1', task: 'Write report', category: '4. Modeling', hours: 105 / 60, status: 'Done', output: '', notes: '' });
   });
 });
 

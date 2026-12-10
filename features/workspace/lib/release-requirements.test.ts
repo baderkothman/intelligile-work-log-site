@@ -84,8 +84,8 @@ describe('release requirements: existing-entry timers', () => {
     const original = validLog({ hours: 1, status: 'Not started', trackedMs: undefined });
     const first = addSessionToLog(original, 20 * 60_000).log;
     const second = addSessionToLog(first, 20 * 60_000).log;
-    expect(first.hours).toBe(1.5);
-    expect(second.hours).toBe(1.5);
+    expect(first.hours).toBeCloseTo(1 + 20 / 60);
+    expect(second.hours).toBeCloseTo(1 + 40 / 60);
     expect(second.trackedMs).toBe(40 * 60_000);
     expect({ ...second, hours: original.hours, trackedMs: original.trackedMs }).toEqual(original);
   });
@@ -94,7 +94,7 @@ describe('release requirements: existing-entry timers', () => {
     let log = validLog({ hours: 2 });
     log = addSessionToLog(log, 10 * 60_000).log;
     log = addSessionToLog(log, 40 * 60_000).log;
-    expect(log.hours).toBe(3);
+    expect(log.hours).toBeCloseTo(2 + 50 / 60);
     expect(log.trackedMs).toBe(50 * 60_000);
   });
 });

@@ -10,6 +10,7 @@ import { PROJECT_CODE_MAX, PROJECT_TYPES, type Project, type ProjectType, type W
 import { today } from '../lib/date';
 import { isNotStarted } from '../lib/hours';
 import { normalizeProjectCode, projectCodeProblem, projectNameProblem } from '../lib/projectCode';
+import { isFiveMinuteHours } from '../lib/timers';
 import { IsoDatePicker } from './IsoDatePicker';
 import { SelectField, TextField } from './fields';
 
@@ -91,7 +92,7 @@ export function TaskModal({ log, defaultDate, initialStatus, projects, categorie
   // and coming back leaves everything exactly as it was.
   const [values, setValues] = useState({
     date: log?.date ?? defaultDate ?? today(), projectId: log?.projectId ?? '', task: log?.task ?? '', category: log?.category ?? categories[0],
-    hours: log ? String(log.hours) : '', status: initialStatus && statuses.includes(initialStatus) ? initialStatus : log?.status ?? statuses[0], output: log?.output ?? '', notes: log?.notes ?? ''
+    hours: log ? String(Math.round(log.hours * 10_000) / 10_000) : '', status: initialStatus && statuses.includes(initialStatus) ? initialStatus : log?.status ?? statuses[0], output: log?.output ?? '', notes: log?.notes ?? ''
   });
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [formError, setFormError] = useState('');
@@ -101,14 +102,14 @@ export function TaskModal({ log, defaultDate, initialStatus, projects, categorie
   const validate = () => {
     const next: Partial<Record<Field, string>> = {};
     const hours = values.hours.trim() === '' ? NaN : Number(values.hours);
-    // 0 is allowed only for work that hasn't taken time yet; everything else needs real half-hour steps.
-    const minimum = isNotStarted(values.status) || values.status.trim().toLowerCase() === 'in progress' ? 0 : 0.5;
+    // 0 is allowed only for work that hasn't taken time yet; everything else needs real 5-minute steps.
+    const minimum = isNotStarted(values.status) || values.status.trim().toLowerCase() === 'in progress' ? 0 : 5 / 60;
     if (!values.date) next.date = 'Choose a date.';
     if (!values.projectId || !projects.some(project => project.id === values.projectId)) next.projectId = 'Choose a project, or create one.';
     if (!values.task.trim()) next.task = 'Describe the task.';
     if (!categories.includes(values.category)) next.category = 'Choose a category.';
     if (!statuses.includes(values.status)) next.status = 'Choose a status.';
-    if (!Number.isFinite(hours) || hours < minimum || hours > 24 || !Number.isInteger(hours * 2)) next.hours = minimum === 0 ? 'Enter hours from 0 to 24 in half-hour steps.' : 'Enter hours from 0.5 to 24 in half-hour steps.';
+    if (!Number.isFinite(hours) || hours < minimum || hours > 24 || !isFiveMinuteHours(hours)) next.hours = minimum === 0 ? 'Enter hours from 0 to 24 in 5-minute steps.' : 'Enter at least 5 minutes, using 5-minute steps.';
     return next;
   };
 
@@ -126,7 +127,7 @@ export function TaskModal({ log, defaultDate, initialStatus, projects, categorie
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <IsoDatePicker label="Date" value={values.date} onChange={value => set('date', value)} required fullWidth weekNumbers />
-          <TextField label="Hours spent" type="number" required value={values.hours} onChange={event => set('hours', event.target.value)} error={errors.hours} min={0} max={24} step={.5} hint="Use 0.5-hour increments." />
+          <TextField label="Hours spent" type="number" required value={values.hours} onChange={event => set('hours', event.target.value)} error={errors.hours} min={0} max={24} step={.0833} hint="Use 5-minute increments (0.0833 hours)." />
         </div>
         <SelectField label="Project" required value={values.projectId} placeholder="Select project" error={errors.projectId}
           onValueChange={value => { if (value === CREATE_PROJECT) setCreating(true); else set('projectId', value); }}

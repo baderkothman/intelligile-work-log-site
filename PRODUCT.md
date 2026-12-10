@@ -33,8 +33,8 @@ The log *is* the report: work is captured once, and the company's own Word and P
 ## Capabilities and Constraints
 
 - **Pages:** Overview, Daily log (one day at a time), Action plans (week/month), Reports (weekly, monthly and yearly, with charts), Projects, Settings & data, How it works.
-- **Entries:** date, project, category, hours in 0.5h steps, status, output and notes. Project types are Internal, External and Admin; categories and statuses are user-editable.
-- **Timers:** several can run in parallel; finishing one logs an entry rounded to the half hour.
+- **Entries:** date, project, category, hours in 5-minute steps, status, output and notes. Project types are Internal, External and Admin; categories and statuses are user-editable.
+- **Timers:** several can run in parallel; finishing one logs an entry rounded up to the next 5 minutes.
 - **Exports:** templates live in `public/templates/` (`weekly-team-meeting-template.pptx`, `monthly-report-template.docx`) and are filled in the browser without being modified. There is also a JSON backup/import and a CSV export/import.
 - **Data:** stored only in the browser's local storage, with no accounts, server or sync. Imports are schema-validated and size-limited.
 - **Open decision: data model.** Whether the app stays browser-local permanently or later gains a shared, signed-in server version is undecided. Work should not assume either. Keep storage behind the existing adapter boundary (`features/workspace/lib/storage.ts`, `useWorkspace`) so a server can be added without rewriting the UI.

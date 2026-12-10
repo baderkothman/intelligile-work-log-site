@@ -9,7 +9,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import type { Project } from '../model';
-import { elapsed, formatClock, isRunning, MAX_TIMERS, toLoggedHours, type Timer, type TimerInput } from '../lib/timers';
+import { elapsed, formatClock, isRunning, MAX_TIMERS, toLoggedMinutes, type Timer, type TimerInput } from '../lib/timers';
 import { SelectField, TextField } from './fields';
 
 const clock = 'font-semibold tabular-nums';
@@ -47,13 +47,13 @@ export function TimerControls({ timers, now, projects, categories, projectName, 
       <PopoverContent align="end" aria-label="Timers" className="w-[min(380px,calc(100vw-32px))] gap-0 rounded-3xl p-0">
         <div className="p-4 pb-2">
           <h2 className="text-[1.05rem] font-medium">Timers</h2>
-          <p className="text-xs text-muted-foreground">Finishing a timer adds its time to your daily log (to the entry it was started from, or as a new in-progress entry), rounded to the nearest half hour.</p>
+          <p className="text-xs text-muted-foreground">Finishing a timer adds its time to your daily log (to the entry it was started from, or as a new in-progress entry), rounded up to the next 5 minutes.</p>
         </div>
         {timers.length ? <ul className="m-0 flex max-h-[340px] list-none flex-col gap-1.5 overflow-y-auto overscroll-y-contain px-3 py-1">
           {timers.map(timer => { const on = isRunning(timer); const ms = elapsed(timer, now); return <li key={timer.id} className={cn('rounded-2xl border p-2.5', on ? 'border-warning bg-[var(--wl-chip-hold-bg)]' : 'border-border')}>
             <div className="flex items-start gap-2">
               <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{timer.task}</p><p className="truncate text-xs text-muted-foreground">{projectName(timer.projectId)}</p></div>
-              <div className="text-right"><p className={cn('text-sm', clock)}>{formatClock(ms)}</p><p className="text-xs text-muted-foreground">{on ? 'Running' : 'Paused'} · {timer.logId ? 'adds' : 'logs'} {toLoggedHours(ms)}h</p></div>
+              <div className="text-right"><p className={cn('text-sm', clock)}>{formatClock(ms)}</p><p className="text-xs text-muted-foreground">{on ? 'Running' : 'Paused'} · {timer.logId ? 'adds' : 'logs'} {toLoggedMinutes(ms)}m</p></div>
             </div>
             <div className="mt-2 flex items-center gap-1">
               {on ? <Button size="sm" variant="ghost" onClick={() => onPause(timer.id)}><Pause data-icon="inline-start" />Pause</Button> : <Button size="sm" variant="ghost" onClick={() => onResume(timer.id)}><Play data-icon="inline-start" />Resume</Button>}

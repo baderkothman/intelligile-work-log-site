@@ -22,8 +22,10 @@ describe('validateWorkspace', () => {
     expect(() => validateWorkspace(category)).toThrow('invalid work entry');
     expect(() => validateWorkspace(status)).toThrow('invalid work entry');
   });
-  it('rejects hours that are not in half-hour steps', () => {
-    const workspace = base(); firstLog(workspace).hours = 1.25;
+  it('accepts 5-minute steps and rejects other fractions', () => {
+    const valid = base(); firstLog(valid).hours = 1 + 5 / 60;
+    expect(() => validateWorkspace(valid)).not.toThrow();
+    const workspace = base(); firstLog(workspace).hours = 1.1;
     expect(() => validateWorkspace(workspace)).toThrow();
   });
   it('rejects project names that differ only by case', () => {

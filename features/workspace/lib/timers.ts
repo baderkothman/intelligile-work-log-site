@@ -21,13 +21,17 @@ export type TimerInput = Pick<Timer, 'task' | 'projectId' | 'category' | 'notes'
 export const MAX_TIMERS = 10;
 /** Work shorter than this is treated as an accidental start: finishing it logs nothing. */
 export const MIN_LOGGABLE_MS = 60_000;
-const HALF_HOUR_MS = 30 * 60_000;
+const FIVE_MINUTES_MS = 5 * 60_000;
 
 export const elapsed = (timer: Timer, now: number) => timer.elapsedMs + (timer.runningSince === null ? 0 : Math.max(0, now - timer.runningSince));
 export const isRunning = (timer: Timer) => timer.runningSince !== null;
 
-/** Hours to log: nearest half hour (entries use 0.5h steps), at least 0.5h, at most 24h. */
-export const toLoggedHours = (ms: number) => Math.min(24, Math.max(0.5, Math.round(ms / HALF_HOUR_MS) / 2));
+/** Minutes to log: always round upward to the next 5-minute mark, capped at 24 hours. */
+export const toLoggedMinutes = (ms: number) => Math.min(24 * 60, Math.max(5, Math.ceil(ms / FIVE_MINUTES_MS) * 5));
+export const toLoggedHours = (ms: number) => toLoggedMinutes(ms) / 60;
+
+/** Accept stored decimal hours that represent a 5-minute increment, allowing small decimal-serialization error. */
+export const isFiveMinuteHours = (hours: number) => Math.abs(hours * 12 - Math.round(hours * 12)) < 0.001;
 
 /** "0:05:09" / "12:00:00". */
 export function formatClock(ms: number) {
@@ -48,8 +52,8 @@ export function createTimer(timers: readonly Timer[], input: TimerInput, id: str
   return resumeTimer([...timers, timer], id, now);
 }
 
-/** Hours that tracked time stands for: nearest half hour, at least 0.5h once anything was tracked. */
-export const trackedHours = (ms: number) => (ms <= 0 ? 0 : Math.max(0.5, Math.round(ms / HALF_HOUR_MS) / 2));
+/** Hours that tracked time stands for, rounded upward to the next 5-minute mark. */
+export const trackedHours = (ms: number) => (ms <= 0 ? 0 : toLoggedMinutes(ms) / 60);
 
 /**
  * Adds one timer session to an existing entry. Only the hours and the tracked-time total change: status, output and

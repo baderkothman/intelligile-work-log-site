@@ -28,5 +28,5 @@ jobs:
           tagName: ${{ github.ref_name }}
           releaseName: 'Intelligile Work Log ${{ github.ref_name }}'
           releaseDraft: false
-          uploadUpdaterJson: true
+          includeUpdaterJson: true
           args: ${{ matrix.args }}

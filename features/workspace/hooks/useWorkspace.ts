@@ -1,15 +1,17 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { DEFAULT_WORKSPACE, type MonthlyReport, type PersonalAttendance, type PlanItem, type Project, type ReportProfile, type WeeklyReport, type WorkLog, type Workspace } from '../model';
+import { DEFAULT_WORKSPACE, MILESTONE_LIMIT, TASK_LIMIT, type Milestone, type ProjectTask, type MonthlyReport, type PersonalAttendance, type PlanItem, type Project, type ReportProfile, type WeeklyReport, type WorkLog, type Workspace } from '../model';
 import { readWorkspace, writeWorkspace } from '../lib/storage';
 import { cloneWorkspace, validateWorkspace } from '../lib/validation';
 import { monday, today } from '../lib/date';
 import { emptyWeeklyReport } from '../lib/reports';
 import { STORAGE_KEY } from '../lib/storage';
 import { nextProjectCode, normalizeProjectCode, projectCodeProblem, projectNameProblem } from '../lib/projectCode';
-import { purgeExpired, restoreFromTrash, trashLog, trashPlanItem, trashProject } from '../lib/trash';
+import { purgeExpired, restoreFromTrash, trashLog, trashMilestone, trashPlanItem, trashProject, trashTask } from '../lib/trash';
+import { markTaskUsed, moveMilestone as moveMilestoneIn, moveTask as moveTaskIn } from '../lib/board';
 import { addSessionToLog } from '../lib/timers';
+import { toMinutes } from '../lib/duration';
 import { relinkPlanProject } from '../lib/plans';
 
 // `undo` turns the notice into an undo toast for the action that produced it.
@@ -54,8 +56,9 @@ export function useWorkspace() {
   /** Applies a change and saves it. Throws (nothing is changed) when the result would be invalid: callers show the message. */
   const update = useCallback((mutator: (current: Workspace) => Workspace) => commit(validateWorkspace(mutator(cloneWorkspace(latestRef.current)))), [commit]);
   // Returns the new entry's id so callers can offer Undo.
-  const addLog = useCallback((input: Omit<WorkLog, 'id'>) => { const id = makeId('log'); update(state => ({ ...state, logs: [...state.logs, { ...input, id }] })); return id; }, [update]);
-  const editLog = useCallback((id: string, input: Omit<WorkLog, 'id'>) => { update(state => ({ ...state, logs: state.logs.map(log => log.id === id ? { ...input, id, trackedMs: input.hours === log.hours ? log.trackedMs : undefined } : log) })); }, [update]);
+  // Logging against a board card also moves the card along (To do → In progress, or Done when the entry is Done).
+  const addLog = useCallback((input: Omit<WorkLog, 'id'>) => { const id = makeId('log'); update(state => markTaskUsed({ ...state, logs: [...state.logs, { ...input, id }] }, input.taskId, input.status)); return id; }, [update]);
+  const editLog = useCallback((id: string, input: Omit<WorkLog, 'id'>) => { update(state => markTaskUsed({ ...state, logs: state.logs.map(log => log.id === id ? { ...input, id, trackedMs: toMinutes(input.hours) === toMinutes(log.hours) ? log.trackedMs : undefined } : log) }, input.taskId, input.status)); }, [update]);
   const setLogStatus = useCallback((id: string, status: string) => update(state => ({ ...state, logs: state.logs.map(log => { if (log.id !== id) return log; return { ...log, status }; }) })), [update]);
   /** Soft delete: the entry moves to the Recycle Bin. Returns the bin item's id. */
   const deleteLog = useCallback((id: string) => { const trashId = makeId('trash'); update(state => trashLog(state, id, Date.now(), trashId)); return trashId; }, [update]);
@@ -86,10 +89,46 @@ export function useWorkspace() {
   const trashPlanEntry = useCallback((scope: 'weekly' | 'monthly', period: string, itemId: string) => { const trashId = makeId('trash'); update(state => trashPlanItem(state, scope, period, itemId, Date.now(), trashId)); return trashId; }, [update]);
   /** Puts a Recycle Bin item back. Throws a readable message when it can't be restored. Returns an optional note to show. */
   const restoreTrash = useCallback((trashId: string) => { let note: string | undefined; update(state => { const restored = restoreFromTrash(state, trashId, Date.now()); note = restored.note; return restored.workspace; }); return note; }, [update]);
+  // ---- Project boards: milestones (columns) and predefined task cards. ----
+  const taskProblem = (state: Workspace, input: Omit<ProjectTask, 'id'>) => {
+    if (!state.projects.some(project => project.id === input.projectId)) return 'That project no longer exists.';
+    if (input.milestoneId && !state.milestones.some(item => item.id === input.milestoneId && item.projectId === input.projectId)) return 'Choose a milestone of this project.';
+    if (!state.categories.includes(input.category)) return 'Choose a task category.';
+    return null;
+  };
+  const addMilestone = useCallback((input: Omit<Milestone, 'id'>) => { const id = makeId('milestone'); update(state => {
+    if (!state.projects.some(project => project.id === input.projectId)) throw new Error('That project no longer exists.');
+    if (state.milestones.length >= MILESTONE_LIMIT) throw new Error(`A workspace holds up to ${MILESTONE_LIMIT} milestones.`);
+    return { ...state, milestones: [...state.milestones, { ...input, name: input.name.trim(), id }] };
+  }); return id; }, [update]);
+  const editMilestone = useCallback((id: string, change: Pick<Milestone, 'name' | 'dueDate'>) => update(state => {
+    if (!state.milestones.some(item => item.id === id)) throw new Error('That milestone no longer exists.');
+    return { ...state, milestones: state.milestones.map(item => (item.id === id ? { ...item, name: change.name.trim(), dueDate: change.dueDate } : item)) };
+  }), [update]);
+  const deleteMilestone = useCallback((id: string) => { const trashId = makeId('trash'); update(state => trashMilestone(state, id, Date.now(), trashId)); return trashId; }, [update]);
+  const moveMilestone = useCallback((id: string, step: -1 | 1) => update(state => moveMilestoneIn(state, id, step)), [update]);
+  const addTask = useCallback((input: Omit<ProjectTask, 'id'>) => { const id = makeId('task'); update(state => {
+    const problem = taskProblem(state, input); if (problem) throw new Error(problem);
+    if (state.tasks.length >= TASK_LIMIT) throw new Error(`A workspace holds up to ${TASK_LIMIT} board tasks.`);
+    return { ...state, tasks: [...state.tasks, { ...input, title: input.title.trim(), notes: input.notes.trim(), id }] };
+  }); return id; }, [update]);
+  // Editing keeps the card's place unless its milestone changes, in which case it goes to the end of the new column.
+  const editTask = useCallback((id: string, input: Omit<ProjectTask, 'id'>) => update(state => {
+    const existing = state.tasks.find(task => task.id === id); if (!existing) throw new Error('That task no longer exists.');
+    const problem = taskProblem(state, input); if (problem) throw new Error(problem);
+    const next = { ...state, tasks: state.tasks.map(task => (task.id === id ? { ...input, title: input.title.trim(), notes: input.notes.trim(), id } : task)) };
+    return existing.milestoneId === input.milestoneId ? next : moveTaskIn(next, id, input.milestoneId, Number.MAX_SAFE_INTEGER);
+  }), [update]);
+  const setTaskStatus = useCallback((id: string, status: ProjectTask['status']) => update(state => ({ ...state, tasks: state.tasks.map(task => (task.id === id ? { ...task, status } : task)) })), [update]);
+  const deleteTask = useCallback((id: string) => { const trashId = makeId('trash'); update(state => trashTask(state, id, Date.now(), trashId)); return trashId; }, [update]);
+  /** Drag-and-drop and the Move actions: changes only the card's milestone and position. */
+  const moveTask = useCallback((id: string, milestoneId: string, index: number) => update(state => moveTaskIn(state, id, milestoneId, index)), [update]);
+  /** A timer was started on a card. */
+  const markTaskStarted = useCallback((id: string) => update(state => markTaskUsed(state, id)), [update]);
   const replaceWorkspace = useCallback((next: Workspace) => update(() => next), [update]);
   const linkPlanProject = useCallback((fromId: string, toId: string) => update(state => { if (!state.projects.some(project => project.id === toId)) throw new Error('Choose a project to link these actions to.'); return relinkPlanProject(state, fromId, toId); }), [update]);
   const reset = useCallback(() => commit(cloneWorkspace(DEFAULT_WORKSPACE)), [commit]);
-  const renameSetting = useCallback((kind: 'category' | 'status', index: number, value: string) => update(current => { const values = kind === 'category' ? [...current.categories] : [...current.statuses]; const previous = values[index]; values[index] = value; return { ...current, ...(kind === 'category' ? { categories: values, logs: current.logs.map(log => log.category === previous ? { ...log, category: value } : log) } : { statuses: values, logs: current.logs.map(log => log.status === previous ? { ...log, status: value } : log) }) }; }), [update]);
+  const renameSetting = useCallback((kind: 'category' | 'status', index: number, value: string) => update(current => { const values = kind === 'category' ? [...current.categories] : [...current.statuses]; const previous = values[index]; values[index] = value; return { ...current, ...(kind === 'category' ? { categories: values, logs: current.logs.map(log => log.category === previous ? { ...log, category: value } : log), tasks: current.tasks.map(task => task.category === previous ? { ...task, category: value } : task) } : { statuses: values, logs: current.logs.map(log => log.status === previous ? { ...log, status: value } : log) }) }; }), [update]);
   const addSetting = useCallback((kind: 'category' | 'status', value: string) => update(current => ({ ...current, ...(kind === 'category' ? { categories: [...current.categories, value] } : { statuses: [...current.statuses, value] }) })), [update]);
   const deleteSetting = useCallback((kind: 'category' | 'status', index: number) => update(current => ({ ...current, ...(kind === 'category' ? { categories: current.categories.filter((_, itemIndex) => itemIndex !== index) } : { statuses: current.statuses.filter((_, itemIndex) => itemIndex !== index) }) })), [update]);
   const saveReportProfile = useCallback((profile: ReportProfile) => update(current => ({ ...current, reports: { ...current.reports, profile } })), [update]);
@@ -107,5 +146,5 @@ export function useWorkspace() {
   const projectName = useCallback((id: string) => getProject(id)?.name ?? 'Unknown project', [getProject]);
   const projectType = useCallback((id: string) => getProject(id)?.type ?? 'Internal', [getProject]);
 
-  return { workspace, hydrated, notice, setNotice, update, addLog, editLog, setLogStatus, deleteLog, addTrackedTime, addProject, editProject, deleteProject, trashPlanEntry, restoreTrash, replaceWorkspace, linkPlanProject, reset, renameSetting, addSetting, deleteSetting, saveReportProfile, saveWeeklyReport, saveMonthlyReport, saveAttendance, savePlan, getProject, projectName, projectType, currentDate: today(), currentWeek: monday(today()) };
+  return { workspace, hydrated, notice, setNotice, update, addLog, editLog, setLogStatus, deleteLog, addTrackedTime, addProject, editProject, deleteProject, trashPlanEntry, restoreTrash, replaceWorkspace, addMilestone, editMilestone, deleteMilestone, moveMilestone, addTask, editTask, setTaskStatus, deleteTask, moveTask, markTaskStarted, linkPlanProject, reset, renameSetting, addSetting, deleteSetting, saveReportProfile, saveWeeklyReport, saveMonthlyReport, saveAttendance, savePlan, getProject, projectName, projectType, currentDate: today(), currentWeek: monday(today()) };
 }

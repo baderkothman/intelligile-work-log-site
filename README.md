@@ -38,7 +38,12 @@ For local signed builds set `TAURI_SIGNING_PRIVATE_KEY` to the key's contents. I
 
 - `app/` — document metadata, the first-paint init scripts (colour mode, sidebar), and the 404 page.
 - `app/(workspace)/` — the layout mounts `WorkspaceApp` once; the optional catch-all page only validates the URL (404 for anything else) and sets the page title.
-- `features/workspace/routes.ts` — the URL scheme: `/`, `/daily`, `/weekly[/YYYY-MM-DD]`, `/monthly[/YYYY-MM]`, `/yearly[/YYYY]`, `/projects`, `/settings`, `/guide`. The URL is the source of truth for the page and report period, so Back, refresh and bookmarks restore the view.
+- `features/workspace/routes.ts` — the URL scheme: `/`, `/daily`, `/weekly[/YYYY-MM-DD]`, `/monthly[/YYYY-MM]`, `/yearly[/YYYY]`, `/range[/FROM..TO|/all]`, `/projects`, `/projects/<id>` (a project's board), `/settings`, `/guide`. The URL is the source of truth for the page and report period, so Back, refresh and bookmarks restore the view.
+- `features/workspace/lib/duration.ts` — durations. Entries store decimal `hours` (for backups, CSV and older versions), but every sum adds whole minutes and every display reads `1h 30m`, `45m`, `8h` (zero is `0m`). Stored hours are snapped to the exact minute when the workspace loads.
+- `features/workspace/lib/dateRange.ts` — the shared date-range presets (Today … All time), validation, reporting-month ranges and chart buckets used by `DateRangeInput`.
+- `features/workspace/lib/board.ts` and `components/ProjectBoardView.tsx` — project boards: milestones (columns) and predefined task cards with estimates. A card reaches the daily log only through Start (a timer) or Log time. Drag-and-drop uses `@dnd-kit`, with keyboard support and menu alternatives.
+- `features/workspace/lib/layout.ts` and `components/ArrangeableSections.tsx` — "Customize layout" on the overview and report pages; the section order is a per-device preference in `localStorage` (`intelligile.layout.v1`), not part of backups.
+- `features/workspace/components/ConfirmDeleteDialog.tsx` — every named delete (entry, project, action, milestone, task) asks for the item's name to be typed or pasted; the item then goes to the Recycle Bin for 72 hours.
 - `features/workspace/model.ts` — domain types, clean workspace defaults, and Zod schemas.
 - `features/workspace/lib/` — date/report rules, storage, validation, and import/export parsing.
 - `features/workspace/lib/template-export.ts` — template-preserving DOCX/PPTX report generation.
@@ -65,7 +70,9 @@ npm run build:clean
 
 The clean script uses Node.js filesystem APIs rather than platform-specific shell commands, so the same command works on macOS and Windows.
 
-`npm test` runs Vitest unit tests (`*.test.ts` next to the code) for the rules every report depends on: Monday-based weeks and their month/year, CSV and JSON import, workspace validation, report-row limits, and URL parsing.
+`npm test` runs Vitest unit tests (`*.test.ts` next to the code) for the rules every report depends on: Monday-based weeks and their month/year, CSV and JSON import, workspace validation, report-row limits, URL parsing, minute-exact durations, date ranges, project boards and their Recycle Bin handling, and layout preferences.
+
+End-to-end browser tests (Playwright, written and run independently with OpenAI Codex) live in `e2e/`; see `docs/feature-improvements-2026-12.md`.
 
 ## Report templates
 

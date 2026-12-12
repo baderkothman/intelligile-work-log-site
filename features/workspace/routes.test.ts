@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PAGES, SECTIONS, dailyAttentionHref, hrefFor, parsePath, parseSegments } from './routes';
+import { PAGES, SECTIONS, dailyAttentionHref, hrefFor, parsePath, parseSegments, projectHref, rangeHref } from './routes';
 
 describe('parsePath', () => {
   it.each([
@@ -26,7 +26,7 @@ describe('parsePath', () => {
     '/monthly/2026-13',
     '/monthly/2026-1',
     '/yearly/26',
-    '/projects/2026', // only period pages take a period
+    '/settings/2026', // only period pages take a period (/projects/<id> is a project board)
     '/daily/2026-11',
     '/daily/attention/2026-02-30',
     '/daily/attention/2026-11-20/extra',
@@ -68,5 +68,31 @@ describe('SECTIONS', () => {
     for (const page of PAGES) expect(SECTIONS[page]).toBeTruthy();
     expect(SECTIONS['month-plan']).toBe('Action plans');
     expect(SECTIONS.yearly).toBe('Reports');
+  });
+});
+
+describe('custom range and project board routes', () => {
+  it('parses ranges, open ends and all time', () => {
+    expect(parseSegments(['range'])).toEqual({ page: 'range' });
+    expect(parseSegments(['range', '2026-12-01..2026-12-31'])).toEqual({ page: 'range', range: { from: '2026-12-01', to: '2026-12-31' } });
+    expect(parseSegments(['range', '2026-12-01..'])).toEqual({ page: 'range', range: { from: '2026-12-01', to: '' } });
+    expect(parseSegments(['range', '..2026-12-31'])).toEqual({ page: 'range', range: { from: '', to: '2026-12-31' } });
+    expect(parseSegments(['range', 'all'])).toEqual({ page: 'range', range: { from: '', to: '' } });
+  });
+  it('rejects invalid or reversed ranges', () => {
+    for (const value of ['..', '2026-12-31..2026-12-01', '2026-02-30..', 'december', '2026-12-01..2026-12-31..']) expect(parseSegments(['range', value])).toBeNull();
+  });
+  it('builds range links that parse back', () => {
+    expect(rangeHref({ from: '2026-12-01', to: '2026-12-31' })).toBe('/range/2026-12-01..2026-12-31');
+    expect(rangeHref({ from: '', to: '' })).toBe('/range/all');
+    expect(parsePath(rangeHref({ from: '', to: '2026-01-05' }))).toEqual({ page: 'range', range: { from: '', to: '2026-01-05' } });
+  });
+  it('opens a project board by id', () => {
+    expect(parseSegments(['projects', 'project-1a2b'])).toEqual({ page: 'project', projectId: 'project-1a2b' });
+    expect(parsePath(projectHref('import-3f6c-4d'))).toEqual({ page: 'project', projectId: 'import-3f6c-4d' });
+    expect(parsePath(projectHref('a b/c'))).toEqual({ page: 'project', projectId: 'a b/c' });
+    expect(parseSegments(['projects', '%E0%A4%A'])).toBeNull();
+    expect(parseSegments(['projects', 'p1', 'extra'])).toBeNull();
+    expect(parseSegments(['project'])).toBeNull();
   });
 });

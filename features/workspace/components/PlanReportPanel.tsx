@@ -19,8 +19,8 @@ type Column = { title: string; caption: string; items: PlanItem[]; href: string;
 /** The action plans behind a report: what this period planned (and how it went) and what comes next. */
 export function PlanReportPanel({ title, caption, columns, projectName, projectType }: { title: string; caption: string; columns: [Column, Column]; projectName: (id: string) => string; projectType: (id: string) => string }) {
   const filters = useWorkFilters()?.filters ?? {};
-  return <ChartPanel title={title} caption={caption} className="mb-5">
-    <div className="grid grid-cols-1 gap-5 md:grid-cols-2">{columns.map(column => <PlanColumn key={column.title} column={column} items={filterPlan(column.items, filters, projectType)} projectName={projectName} />)}</div>
+  return <ChartPanel title={title} caption={caption} className="mb-(--wl-gap)">
+    <div className="grid grid-cols-1 gap-(--wl-gap) md:grid-cols-2">{columns.map(column => <PlanColumn key={column.title} column={column} items={filterPlan(column.items, filters, projectType)} projectName={projectName} />)}</div>
   </ChartPanel>;
 }
 

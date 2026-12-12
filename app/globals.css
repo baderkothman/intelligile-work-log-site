@@ -108,7 +108,10 @@
     --sidebar-border: transparent;
     --sidebar-ring: #0089fa;
     color-scheme: light;
-    --wl-sidebar-width: 260px;
+    --wl-sidebar-width: 15rem;
+    /* Density. One place for the app's rhythm, in rem so the interface scale (Settings, ⌘/Ctrl +/−/0) sizes it too.
+       --wl-gap: between sections and cards; --wl-pad: inside panels and cards; --wl-header-h: the top bar. */
+    --wl-gap: 1rem; --wl-pad: 1rem; --wl-header-h: 3rem;
     --wl-focus: #0089fa; --wl-scrollbar: #c9d5d4;
     --wl-appbar-bg: rgba(255,255,255,.85); --wl-appbar-filter: saturate(160%) blur(10px);
     --wl-tint-total: rgba(0,99,98,.07); --wl-tint-primary: rgba(0,99,98,.10); --wl-tint-success: rgba(42,122,75,.12);
@@ -173,7 +176,7 @@
 }
 
 /* The rail only exists on desktop; the attribute is set by an inline script before first paint (preferences.ts). */
-@media (min-width: 900px) { html[data-sidebar="collapsed"] { --wl-sidebar-width: 76px; } }
+@media (min-width: 900px) { html[data-sidebar="collapsed"] { --wl-sidebar-width: 4.75rem; } }
 /* Translucent chrome becomes solid paper when people ask for less transparency or more contrast. */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
     :root { --wl-appbar-bg: #ffffff; --wl-appbar-filter: none; }

@@ -14,3 +14,8 @@ export const sidebarInitScript = `try{if(localStorage.getItem(${JSON.stringify(S
 // Adds the `dark` class to <html> before first paint, so there is no flash. The stored value is 'light' | 'dark' | 'system'
 // (a missing value means 'system'), the same format the previous MUI theme wrote, so each user's saved choice carries over.
 export const colorModeInitScript = `try{var m=localStorage.getItem(${JSON.stringify(COLOR_MODE_STORAGE_KEY)})||'system';var d=m==='dark'||(m!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d)}catch(e){}`;
+
+// Interface scale (features/workspace/lib/uiScale.ts): a percentage applied as the root font size, before first paint
+// so the page never flashes at 100%. Out-of-range or junk values fall back to 100%.
+export const UI_SCALE_STORAGE_KEY = 'intelligile.ui-scale.v1';
+export const uiScaleInitScript = `try{var s=Number(localStorage.getItem(${JSON.stringify(UI_SCALE_STORAGE_KEY)}));if(s>=70&&s<=150&&s!==100){s=Math.round(s/10)*10;document.documentElement.style.fontSize=s+'%';document.documentElement.setAttribute('data-scale',String(s))}}catch(e){}`;

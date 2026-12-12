@@ -4,7 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 
 // Status and project-type chips: text plus a colour token, so meaning never rests on colour alone.
-export const CHIP_TOKEN: Record<string, string> = { Internal: 'internal', External: 'external', Admin: 'admin', Done: 'done', 'In progress': 'progress', 'On hold': 'hold', 'Not started': 'todo' };
+export const CHIP_TOKEN: Record<string, string> = { Internal: 'internal', External: 'external', Admin: 'admin', Done: 'done', 'In progress': 'progress', 'On hold': 'hold', 'Not started': 'todo', 'To do': 'todo' };
 const TONE: Record<string, string> = {
   internal: 'bg-[var(--wl-chip-internal-bg)] text-[var(--wl-chip-internal-fg)]', external: 'bg-[var(--wl-chip-external-bg)] text-[var(--wl-chip-external-fg)]', admin: 'bg-[var(--wl-chip-admin-bg)] text-[var(--wl-chip-admin-fg)]',
   done: 'bg-[var(--wl-chip-done-bg)] text-[var(--wl-chip-done-fg)]', progress: 'bg-[var(--wl-chip-progress-bg)] text-[var(--wl-chip-progress-fg)]', hold: 'bg-[var(--wl-chip-hold-bg)] text-[var(--wl-chip-hold-fg)]', todo: 'bg-[var(--wl-chip-todo-bg)] text-[var(--wl-chip-todo-fg)]'

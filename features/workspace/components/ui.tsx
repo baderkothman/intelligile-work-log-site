@@ -8,10 +8,18 @@ import { cn } from '@/lib/utils';
 
 // Shared page furniture, so every page uses the same heading, panel and empty state.
 
+/** A size designed in px, as rem, so it follows the interface scale (16px = 1rem at 100%). */
+export const rem = (px: number) => `${px / 16}rem`;
+
+// The action (a filter toggle, a link) sits on the title's own line, top-aligned with it; the subtitle runs below. On a
+// narrow screen a long title pushes the action onto the next line rather than squeezing it.
 export function PageHeading({ title, subtitle, action }: { title: string; subtitle: string; action?: React.ReactNode }) {
-  return <div className="mb-6 flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between">
-    <div><h1 className="text-[1.75rem] leading-tight font-medium tracking-tight text-balance sm:text-[2.125rem]">{title}</h1><p className="mt-1.5 max-w-[68ch] text-muted-foreground">{subtitle}</p></div>
-    {action}
+  return <div className="mb-(--wl-gap)">
+    <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+      <h1 className="min-w-0 text-[1.5rem] leading-tight font-medium tracking-tight text-balance sm:text-[1.75rem]">{title}</h1>
+      {action && <div className="shrink-0 sm:pt-0.5">{action}</div>}
+    </div>
+    <p className="mt-1 max-w-[80ch] text-sm text-muted-foreground">{subtitle}</p>
   </div>;
 }
 
@@ -21,15 +29,15 @@ export function Panel({ children, className }: { children: React.ReactNode; clas
 
 /** A panel with a title, optional caption, and an optional action (a link or button) on the right. */
 export function ChartPanel({ title, caption, action, children, className }: { title: string; caption?: string; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
-  return <Panel className={cn('h-full', className)}><div className="p-5">
+  return <Panel className={cn('h-full', className)}><div className="p-(--wl-pad)">
     <div className="flex items-start justify-between gap-4"><div className="min-w-0"><h2 className="text-[1.05rem] font-medium">{title}</h2>{caption && <p className="text-xs text-muted-foreground">{caption}</p>}</div>{action}</div>
-    <div className="mt-4">{children}</div>
+    <div className="mt-3">{children}</div>
   </div></Panel>;
 }
 
 /** The one empty state: icon, title, a line of help, and optionally the action that fills it. */
 export function EmptyState({ title, description, icon: Icon = ClipboardList, action, className }: { title: string; description: string; icon?: LucideIcon; action?: React.ReactNode; className?: string }) {
-  return <Empty className={cn('rounded-none border-0 border-solid p-10', className)}>
+  return <Empty className={cn('rounded-none border-0 border-solid p-6 md:p-8', className)}>
     <EmptyHeader>
       <EmptyMedia variant="icon"><Icon /></EmptyMedia>
       <EmptyTitle>{title}</EmptyTitle>

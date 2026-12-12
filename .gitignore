@@ -6,3 +6,6 @@ graphify-out/
 *.tsbuildinfo
 .DS_Store
 *.local
+test-results/
+playwright-report/
+.before/

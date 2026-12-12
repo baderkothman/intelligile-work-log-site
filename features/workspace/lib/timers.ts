@@ -11,12 +11,14 @@ export const TimerSchema = z.object({
   notes: z.string().max(2000),
   // Set when the timer was started from an existing daily-log entry: finishing it adds its time to that entry.
   logId: z.string().min(1).max(120).optional(),
+  // Set when the timer was started from a project-board card: the entry it becomes is linked to that card.
+  taskId: z.string().min(1).max(120).optional(),
   startedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), // the log date: the day the timer was first started
   elapsedMs: z.number().finite().min(0),
   runningSince: z.number().finite().nullable()
 });
 export type Timer = z.infer<typeof TimerSchema>;
-export type TimerInput = Pick<Timer, 'task' | 'projectId' | 'category' | 'notes'> & { logId?: string };
+export type TimerInput = Pick<Timer, 'task' | 'projectId' | 'category' | 'notes'> & { logId?: string; taskId?: string };
 
 export const MAX_TIMERS = 10;
 /** Work shorter than this is treated as an accidental start: finishing it logs nothing. */
@@ -69,7 +71,7 @@ export function addSessionToLog(log: WorkLog, sessionMs: number): { log: WorkLog
 }
 
 /** The daily-log entry a finished timer becomes. */
-export const timerToLog = (timer: Timer, now: number, status: string): Omit<WorkLog, 'id'> => ({ date: timer.startedOn, projectId: timer.projectId, task: timer.task, category: timer.category, hours: toLoggedHours(elapsed(timer, now)), status, output: '', notes: timer.notes });
+export const timerToLog = (timer: Timer, now: number, status: string): Omit<WorkLog, 'id'> => ({ date: timer.startedOn, projectId: timer.projectId, task: timer.task, category: timer.category, hours: toLoggedHours(elapsed(timer, now)), status, output: '', notes: timer.notes, ...(timer.taskId ? { taskId: timer.taskId } : {}) });
 
 /** Stored timers, dropping anything malformed rather than failing the whole list. */
 export function parseTimers(value: unknown): Timer[] {

@@ -41,3 +41,56 @@ export function workFilterOptions(workspace: Workspace) {
     type: options(PROJECT_TYPES)
   };
 }
+
+// ---- Which filters a page offers, and which of their values are worth offering ----
+
+/**
+ * The filters each page shows. Pages not listed have none. Every page keeps its own selections (see WorkspaceApp).
+ *  - Reports and the overview leave out Status: Not started time is never counted there, and "needs attention" already
+ *    covers open work on the overview.
+ *  - The Projects page lists projects, so only their type is a useful filter.
+ */
+export const PAGE_FACETS: Record<string, readonly WorkFacet[]> = {
+  overview: ['project', 'category', 'type'],
+  daily: ['project', 'category', 'status', 'type'],
+  weekly: ['project', 'category', 'type'], monthly: ['project', 'category', 'type'], yearly: ['project', 'category', 'type'], range: ['project', 'category', 'type'],
+  'week-plan': ['project', 'type'], 'month-plan': ['project', 'type'],
+  projects: ['type']
+};
+export const facetsFor = (page: string): readonly WorkFacet[] => PAGE_FACETS[page] ?? [];
+
+/** Keeps only the facets a page offers. */
+export const scopeFilters = (filters: WorkFilters, facets: readonly WorkFacet[]): WorkFilters => Object.fromEntries(facets.filter(facet => filters[facet]).map(facet => [facet, filters[facet]]));
+
+export type FacetOption = { value: string; label: string; count: number };
+export type FacetOptions = Partial<Record<WorkFacet, FacetOption[]>>;
+
+/**
+ * The values worth offering for each of a page's filters: only those found in the page's own records (the entries of
+ * its period, its plan, or its projects), each with how many records it would show given the page's other active
+ * filters. A value that is selected stays listed even at 0 so it can always be cleared. Order follows the workspace
+ * lists, so it doesn't jump around as counts change.
+ */
+export function facetOptions<T>(records: readonly T[], facets: readonly WorkFacet[], filters: WorkFilters, valueOf: (record: T, facet: WorkFacet) => string, labels: ReturnType<typeof workFilterOptions>): FacetOptions {
+  const result: FacetOptions = {};
+  for (const facet of facets) {
+    const others = facets.filter(other => other !== facet && filters[other]);
+    const counts = new Map<string, number>();
+    for (const record of records) {
+      if (!others.every(other => valueOf(record, other) === filters[other])) continue;
+      const value = valueOf(record, facet);
+      if (value) counts.set(value, (counts.get(value) ?? 0) + 1);
+    }
+    result[facet] = labels[facet].filter(option => counts.has(option.value) || option.value === filters[facet]).map(option => ({ ...option, count: counts.get(option.value) ?? 0 }));
+  }
+  return result;
+}
+
+/** How a work entry answers each filter. */
+export const logFacetValue = (projectType: (id: string) => string) => (log: WorkLog, facet: WorkFacet) =>
+  facet === 'project' ? log.projectId : facet === 'category' ? log.category : facet === 'status' ? log.status : projectType(log.projectId);
+/** How a plan action answers each filter (an action without a project answers none). */
+export const planFacetValue = (projectType: (id: string) => string) => (item: PlanItem, facet: WorkFacet) =>
+  !item.projectId ? '' : facet === 'project' ? item.projectId : facet === 'type' ? projectType(item.projectId) : '';
+/** How a project answers each filter. */
+export const projectFacetValue = (project: { id: string; type: string }, facet: WorkFacet) => (facet === 'project' ? project.id : facet === 'type' ? project.type : '');

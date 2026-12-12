@@ -112,8 +112,8 @@ export function ReportDataModal({ mode, periodLabel, profile, weekly = emptyWeek
   const profileField = (field: keyof ReportProfile, label: string) => <TextField label={label} value={profileForm[field]} maxLength={120} onChange={event => setProfile(field, event.target.value)} />;
   return <Dialog open onOpenChange={next => { if (!next) onClose(); }}>
     <DialogContent className="max-h-[calc(100dvh-2rem)] grid-rows-[auto_minmax(0,1fr)_auto] gap-0 overflow-hidden p-0 sm:max-w-3xl">
-      <DialogHeader className="border-b p-5"><DialogTitle className="text-[1.05rem]">{mode === 'weekly' ? 'Weekly report inputs' : 'Monthly report inputs'}</DialogTitle><DialogDescription>{periodLabel}. Empty rows are skipped when you save.</DialogDescription></DialogHeader>
-      <div className="flex flex-col gap-6 overflow-y-auto overscroll-y-contain p-5">
+      <DialogHeader className="border-b p-(--wl-pad)"><DialogTitle className="text-[1.05rem]">{mode === 'weekly' ? 'Weekly report inputs' : 'Monthly report inputs'}</DialogTitle><DialogDescription>{periodLabel}. Empty rows are skipped when you save.</DialogDescription></DialogHeader>
+      <div className="flex flex-col gap-6 overflow-y-auto overscroll-y-contain p-(--wl-pad)">
         <Overline>Report details</Overline>
         <div className="-mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">{profileField('employeeName', 'Employee name')}{profileField('role', 'Role')}{profileField('reportsTo', 'Reports to')}{profileField('preparedFor', 'Prepared for')}{mode === 'weekly' && profileField('facilitator', 'Meeting facilitator')}</div>
         <Separator />

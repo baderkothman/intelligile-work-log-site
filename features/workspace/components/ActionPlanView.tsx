@@ -13,8 +13,8 @@ import { cn } from '@/lib/utils';
 import { PLAN_LIMIT, PLAN_PRIORITIES, PLAN_STATUSES, type PlanItem, type PlanPriority, type PlanStatus, type Project } from '../model';
 import { addDays, fmtDate, longMonth, monday, today } from '../lib/date';
 import { carryOver, isOverdue, nextPeriod, planProgress, previousPeriod, sortPlan } from '../lib/plans';
-import { filterPlan } from '../lib/workFilters';
-import { FilterValue, useWorkFilters, WorkFilterBar } from './WorkFilters';
+import { filterPlan, planFacetValue } from '../lib/workFilters';
+import { FilterValue, useFacetOptions, useWorkFilterBar, useWorkFilters } from './WorkFilters';
 import { IsoDatePicker } from './IsoDatePicker';
 import { PeriodStepper } from './PeriodStepper';
 import { softLink } from '../lib/desktop';
@@ -45,6 +45,8 @@ const periodLabel = (kind: Kind, period: string) => (kind === 'week' ? `${fmtDat
 export function ActionPlanView({ kind, period, setPeriod, onSwitchKind, items, previousItems, projects, projectName, projectType, onSave, notify, onUndo, onRequestRemove, creating, onCloseCreate }: Props) {
   const [editing, setEditing] = useState<PlanItem | null>(null);
   const filters = useWorkFilters()?.filters ?? {};
+  const available = useFacetOptions(items, planFacetValue(projectType));
+  const filterBar = useWorkFilterBar({ available });
   const visibleItems = filterPlan(items, filters, projectType);
   const sorted = sortPlan(visibleItems);
   const progress = planProgress(visibleItems, today());
@@ -60,18 +62,18 @@ export function ActionPlanView({ kind, period, setPeriod, onSwitchKind, items, p
   const carryForward = () => { const room = PLAN_LIMIT - items.length; const moved = carry.slice(0, room); if (moved.length && save([...items, ...moved])) notify(`Carried over ${moved.length} unfinished action${moved.length === 1 ? '' : 's'}.`, { undo: () => { const ids = new Set(moved.map(entry => entry.id)); onUndo(current => current.filter(entry => !ids.has(entry.id))); } }); };
 
   return <>
-    <PageHeading title={kind === 'week' ? 'Week action plan' : 'Month action plan'} subtitle={`${periodLabel(kind, period)} · what you plan to get done, tracked to finished.`} action={<Button className="no-print" variant="outline" asChild><Link {...softLink(hrefFor(kind === 'week' ? 'weekly' : 'monthly', period))}>{kind === 'week' ? 'Weekly report' : 'Monthly report'}<ArrowRight data-icon="inline-end" /></Link></Button>} />
-    <p className="-mt-3 mb-5 text-sm text-muted-foreground">{kind === 'week' ? 'Feeds the weekly meeting deck: reviewed on slide 2 of this week\'s deck, and listed as next week\'s actions (slide 8) in last week\'s.' : 'Feeds the monthly Word report: shown on this month\'s report, and as "Focus for next month" in last month\'s.'}</p>
+    <PageHeading title={kind === 'week' ? 'Week action plan' : 'Month action plan'} subtitle={`${periodLabel(kind, period)} · what you plan to get done, tracked to finished.`} action={<div className="flex flex-wrap items-center gap-2">{filterBar.toggle}<Button className="no-print h-10" variant="outline" asChild><Link {...softLink(hrefFor(kind === 'week' ? 'weekly' : 'monthly', period))}>{kind === 'week' ? 'Weekly report' : 'Monthly report'}<ArrowRight data-icon="inline-end" /></Link></Button></div>} />
+    <p className="-mt-3 mb-(--wl-gap) text-sm text-muted-foreground">{kind === 'week' ? 'Feeds the weekly meeting deck: reviewed on slide 2 of this week\'s deck, and listed as next week\'s actions (slide 8) in last week\'s.' : 'Feeds the monthly Word report: shown on this month\'s report, and as "Focus for next month" in last month\'s.'}</p>
 
-    <div className="mb-5 flex flex-col justify-between gap-3 md:flex-row md:items-end">
-      <Tabs className="no-print" value={kind} onValueChange={value => onSwitchKind(value as Kind)}><TabsList className="h-10"><TabsTrigger value="week" className="px-5">Week</TabsTrigger><TabsTrigger value="month" className="px-5">Month</TabsTrigger></TabsList></Tabs>
+    <div className="mb-(--wl-gap) flex flex-col justify-between gap-3 md:flex-row md:items-end">
+      <Tabs className="no-print" value={kind} onValueChange={value => onSwitchKind(value as Kind)}><TabsList className="h-10"><TabsTrigger value="week" className="px-(--wl-pad)">Week</TabsTrigger><TabsTrigger value="month" className="px-(--wl-pad)">Month</TabsTrigger></TabsList></Tabs>
       <PeriodStepper unit={unit} onPrevious={() => setPeriod(previousPeriod(kind, period))} onNext={() => setPeriod(nextPeriod(kind, period))} onCurrent={period === currentPeriod(kind) ? undefined : () => setPeriod(currentPeriod(kind))} currentLabel={kind === 'week' ? 'This week' : 'This month'}>
         {kind === 'week' ? <IsoDatePicker label="Week of" value={period} onChange={value => setPeriod(monday(value))} weekNumbers width={180} /> : <IsoDatePicker granularity="month" label="Month" value={period} onChange={setPeriod} width={180} />}
       </PeriodStepper>
     </div>
 
-    <WorkFilterBar projectsOnly />
-    {(visibleItems.length > 0 || carry.length > 0) && <Panel className="mb-5 p-5">
+    {filterBar.panel}
+    {(visibleItems.length > 0 || carry.length > 0) && <Panel className="mb-(--wl-gap) p-(--wl-pad)">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
         {visibleItems.length > 0 ? <><div className="min-w-0 flex-1">
           <div className="mb-1.5 flex justify-between"><span className="text-sm font-medium">{progress.done} of {progress.total} done</span><span className="text-sm text-muted-foreground">{progress.percent}%</span></div>
@@ -87,7 +89,7 @@ export function ActionPlanView({ kind, period, setPeriod, onSwitchKind, items, p
 
     <Panel>
       {sorted.length ? <ul className="m-0 list-none p-0" aria-label="Planned actions">
-        {sorted.map(item => { const done = item.status === 'Done'; const overdue = isOverdue(item, today()); return <li key={item.id} className={cn('flex items-start gap-3 border-t px-3 py-3 first:border-t-0 sm:px-5', overdue && 'bg-[var(--wl-chip-hold-bg)]')}>
+        {sorted.map(item => { const done = item.status === 'Done'; const overdue = isOverdue(item, today()); return <li key={item.id} className={cn('flex items-start gap-3 border-t px-3 py-3 first:border-t-0 sm:px-(--wl-pad)', overdue && 'bg-[var(--wl-chip-hold-bg)]')}>
           <Checkbox checked={done} onCheckedChange={checked => patch(item.id, { status: checked ? 'Done' : 'Not started' })} aria-label={`Mark "${item.action}" ${done ? 'not done' : 'done'}`} className="mt-1" />
           <div className="min-w-0 flex-1">
             <p className={cn('text-sm font-medium [overflow-wrap:anywhere]', done && 'text-muted-foreground line-through')}>{item.action}</p>

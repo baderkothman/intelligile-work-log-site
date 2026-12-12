@@ -27,7 +27,7 @@ async function filledSlide(index: number) {
 }
 
 describe('weekly deck data', () => {
-  it('totals the week by project type', () => expect(data.totalsLine).toBe('Total time logged: 14 h   |   Internal: 5 h   ·   External: 8 h   ·   Admin: 1 h'));
+  it('totals the week by project type', () => expect(data.totalsLine).toBe('Total time logged: 14h   |   Internal: 5h   ·   External: 8h   ·   Admin: 1h'));
   it("uses this week's plan for the review and next week's plan for the action plan when no inputs exist", () => {
     expect(data.actions).toEqual([['Send revised deliverable', 'Client project 1', 'Nov 4', 'Delayed', 'Waiting on data']]); // overdue on Nov 24
     expect(data.nextActions).toEqual([['Book client workshop', 'Client project 2', 'Nov 12', 'Medium']]);
@@ -72,7 +72,7 @@ describe('fillWeeklyDeck', () => {
     expect(firstRow).not.toContain('8A8A8A');
   });
   it('fills the totals and highlights', async () => {
-    expect(await filledSlide(3)).toContain('Total time logged: 14 h');
+    expect(await filledSlide(3)).toContain('Total time logged: 14h');
     const highlights = await filledSlide(6);
     expect(highlights).toContain('<a:t>INT-01</a:t>'); // the project code in the teal box
     expect(highlights).toContain('<a:t>Model v2</a:t>');
@@ -84,7 +84,7 @@ describe('fillWeeklyDeck', () => {
   it('fills cells that hold only an empty paragraph, with the run before the paragraph end', async () => {
     const xml = await filledSlide(5);
     const hoursCell = xml.match(/<a:tr\b[\s\S]*?<\/a:tr>/g)![1].match(/<a:tc\b[\s\S]*?<\/a:tc>/g)![3];
-    expect(hoursCell).toMatch(/<a:r><a:rPr[^>]*>[\s\S]*?<a:t>\d+<\/a:t><\/a:r><a:endParaRPr/);
+    expect(hoursCell).toMatch(/<a:r><a:rPr[^>]*>[\s\S]*?<a:t>(?:\d+h(?: \d+m)?|\d+m)<\/a:t><\/a:r><a:endParaRPr/);
   });
 });
 
@@ -120,10 +120,10 @@ describe('monthly report', () => {
   });
   it('maps time allocation onto the fixed rows, by week', async () => {
     const xmlText = await filledMonthly();
-    expect(cellsOf(xmlText, 3, 2)).toEqual(['Internal project 1', '5', '0', '0', '0', '0', '5', '35.7%']);
+    expect(cellsOf(xmlText, 3, 2)).toEqual(['Internal project 1', '5h', '0m', '0m', '0m', '0m', '5h', '35.7%']);
     expect(cellsOf(xmlText, 3, 11)[0]).toBe('Client project 1');
     expect(cellsOf(xmlText, 3, 17)).toEqual(['', '', '', '', '', '', '', '']); // no leftover example row
-    expect(cellsOf(xmlText, 3, 21)).toEqual(['TOTAL HOURS', '14', '0', '0', '0', '0', '14', '100%']);
+    expect(cellsOf(xmlText, 3, 21)).toEqual(['TOTAL HOURS', '14h', '0m', '0m', '0m', '0m', '14h', '100%']);
   });
   it("uses next month's action plan for the focus section when no priorities are typed", async () => {
     expect(cellsOf(await filledMonthly(), 5, 1)).toEqual(['Internal project 1', 'Deliver phase 2 model', 'Dec 15', '']);

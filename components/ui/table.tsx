@@ -69,7 +69,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-10 px-2.5 text-left align-middle text-[0.6875rem] font-medium tracking-[.06em] whitespace-nowrap text-muted-foreground uppercase first:pl-5 last:pr-5 [&:has([role=checkbox])]:pr-0",
+        "h-9 px-2 text-left align-middle text-[0.6875rem] font-medium tracking-[.06em] whitespace-nowrap text-muted-foreground uppercase first:pl-(--wl-pad) last:pr-(--wl-pad) [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}
@@ -82,7 +82,7 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
     <td
       data-slot="table-cell"
       className={cn(
-        "px-2.5 py-2.5 align-middle first:pl-5 last:pr-5 [&:has([role=checkbox])]:pr-0",
+        "px-2 py-1.5 align-middle first:pl-(--wl-pad) last:pr-(--wl-pad) [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}

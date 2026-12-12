@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EMPTY_RANGE, formatRange, inRange, pickDay, rangePresets } from './dateRange';
+import { EMPTY_RANGE, formatRange, inRange, pickDay, rangeBuckets, rangePresets, rangeProblem, reportMonthRange } from './dateRange';
 
 describe('pickDay', () => {
   it('starts a range on the first click and closes it on the second', () => {
@@ -45,5 +45,37 @@ describe('rangePresets', () => {
     expect(presets['This month']).toEqual({ from: '2026-03-01', to: '2026-03-31' });
     expect(presets['Last month']).toEqual({ from: '2026-02-01', to: '2026-02-28' });
     expect(presets['Last 30 days']).toEqual({ from: '2026-02-03', to: '2026-03-04' });
+  });
+});
+
+describe('range additions', () => {
+  it('offers All time as the open range', () => {
+    expect(rangePresets('2026-03-04').find(preset => preset.label === 'All time')?.range).toEqual(EMPTY_RANGE);
+  });
+  it('validates typed ranges', () => {
+    expect(rangeProblem({ from: '2026-03-10', to: '2026-03-01' })).toMatch(/before/);
+    expect(rangeProblem({ from: '2026-02-30', to: '' })).toMatch(/start/);
+    expect(rangeProblem({ from: '', to: '2026-13-01' })).toMatch(/end/);
+    expect(rangeProblem({ from: '2026-03-01', to: '2026-03-01' })).toBeNull();
+    expect(rangeProblem(EMPTY_RANGE)).toBeNull();
+  });
+  it('turns a reporting month into its Monday-based dates', () => {
+    expect(reportMonthRange('2026-12')).toEqual({ from: '2026-12-07', to: '2027-01-03' });
+    expect(reportMonthRange('2026-06')).toEqual({ from: '2026-06-01', to: '2026-07-05' });
+  });
+  it('buckets by day, week or month depending on length', () => {
+    expect(rangeBuckets({ from: '2026-03-02', to: '2026-03-08' }, [], '2026-03-04').map(bucket => bucket.id)).toEqual(['2026-03-02', '2026-03-03', '2026-03-04', '2026-03-05', '2026-03-06', '2026-03-07', '2026-03-08']);
+    const weeks = rangeBuckets({ from: '2026-03-01', to: '2026-03-31' }, [], '2026-03-04');
+    expect(weeks[0]).toMatchObject({ id: '2026-02-23', from: '2026-03-01', to: '2026-03-01' });
+    expect(weeks[weeks.length - 1]).toMatchObject({ id: '2026-03-30', from: '2026-03-30', to: '2026-03-31' });
+    const months = rangeBuckets({ from: '2025-11-15', to: '2026-12-31' }, [], '2026-03-04');
+    expect(months.map(bucket => bucket.id)).toEqual(['2025-11', '2025-12', ...Array.from({ length: 12 }, (_, index) => `2026-${String(index + 1).padStart(2, '0')}`)]);
+    expect(months[0].from).toBe('2025-11-15');
+    expect(months[1]).toMatchObject({ from: '2025-12-01', to: '2025-12-31' });
+  });
+  it('resolves open ends from the data, or today', () => {
+    expect(rangeBuckets(EMPTY_RANGE, ['2026-03-05', '2026-03-03'], '2026-09-01').map(bucket => bucket.id)).toEqual(['2026-03-03', '2026-03-04', '2026-03-05']);
+    expect(rangeBuckets(EMPTY_RANGE, [], '2026-09-01')).toHaveLength(1);
+    expect(rangeBuckets({ from: '2026-03-10', to: '2026-03-01' }, [], '2026-09-01')).toEqual([]);
   });
 });

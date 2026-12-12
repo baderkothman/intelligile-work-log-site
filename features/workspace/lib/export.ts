@@ -1,13 +1,14 @@
 import { isValidDate } from './date';
 import { DEFAULT_CATEGORIES, type Workspace } from '../model';
 import { validateWorkspace } from './validation';
+import { csvHours, formatHours } from './duration';
 
 export const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
 export const csvCell = (value: unknown) => `"${String(value ?? '').replace(/"/g, '""')}"`;
 
 export function toCsv(workspace: Workspace, projectName: (id: string) => string, projectType: (id: string) => string, monday: (date: string) => string, day: (date: string) => string) {
-  const headings = ['Date', 'Day', 'Week start (Mon)', 'Project', 'Type', 'Task description', 'Task category', 'Hours', 'Status', 'Output / deliverable', 'Notes / challenges'];
-  const rows = [...workspace.logs].sort((a, b) => b.date.localeCompare(a.date)).map(log => [log.date, day(log.date), monday(log.date), projectName(log.projectId), projectType(log.projectId), log.task, log.category, log.hours, log.status, log.output, log.notes]);
+  const headings = ['Date', 'Day', 'Week start (Mon)', 'Project', 'Type', 'Task description', 'Task category', 'Hours', 'Time spent', 'Status', 'Output / deliverable', 'Notes / challenges'];
+  const rows = [...workspace.logs].sort((a, b) => b.date.localeCompare(a.date)).map(log => [log.date, day(log.date), monday(log.date), projectName(log.projectId), projectType(log.projectId), log.task, log.category, csvHours(log.hours), formatHours(log.hours), log.status, log.output, log.notes]);
   return '\ufeff' + [headings, ...rows].map(row => row.map(csvCell).join(',')).join('\r\n');
 }
 

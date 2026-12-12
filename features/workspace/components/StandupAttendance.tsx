@@ -23,8 +23,8 @@ export function StandupAttendance({ attendance, onSave }: {
     setDraft(null);
   };
 
-  return <Panel className="mb-5">
-    <div className="flex flex-col gap-4 p-5">
+  return <Panel className="mb-(--wl-gap)">
+    <div className="flex flex-col gap-4 p-(--wl-pad)">
       <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-[1.05rem] font-medium">My standup attendance</h2>

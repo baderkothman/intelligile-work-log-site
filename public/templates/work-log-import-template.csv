@@ -1,0 +1,15 @@
+Date,Day,Week start (Mon),Project,Type,Task description,Task category,Hours,Status,Output / deliverable,Notes / challenges
+2026-12-07,Monday,2026-12-07,Ticketing System,Internal,Developing the ticketing system,Development,3.5,In progress,,
+2026-12-07,Monday,2026-12-07,Reverse Engineering,Internal,Testing reverse engineering functionality,Testing & QA,0.5,Done,Identified functionality issues,
+2026-12-07,Monday,2026-12-07,Ticketing System,Internal,Continuing ticketing system development,Development,1,In progress,,
+2026-12-07,Monday,2026-12-07,Reverse Engineering,Internal,Documenting and reporting identified issues,Testing & QA,0.6667,Done,Issue report,
+2026-12-07,Monday,2026-12-07,Ticketing System,Internal,Resuming ticketing system development,Development,0.8333,In progress,,
+2026-12-07,Monday,2026-12-07,Process Quality Assurance,Internal,Developing a unified BPMN process quality assurance checklist,Quality Assurance,1,In progress,BPMN QA checklist,
+2026-12-08,Tuesday,2026-12-07,Ticketing System,Internal,Continuing ticketing system development,Development,4.75,In progress,,
+2026-12-09,Wednesday,2026-12-07,Ticketing System,Internal,Requirements elicitation for project-based ticketing scenarios,Requirements Elicitation,3.25,On hold,Ticketing scenarios,Project-based rather than category-based approach
+2026-12-09,Wednesday,2026-12-07,Reverse Engineering,Internal,Testing reverse engineering functionality after the new update,Testing & QA,0.5,On hold,,Testing resumed later
+2026-12-09,Wednesday,2026-12-07,Ticketing System,Internal,Implementing fixes in the ticketing system,Development,2.5,In progress,,
+2026-12-09,Wednesday,2026-12-07,Reverse Engineering,Internal,Resuming reverse engineering testing,Testing & QA,1,Done,,
+2026-12-10,Thursday,2026-12-07,Reverse Engineering,Internal,Continuing reverse engineering testing,Testing & QA,1.5,In progress,,
+2026-12-10,Thursday,2026-12-07,Ticketing System,Internal,Developing and refining ticketing system scenarios,Requirements Elicitation,2.5,In progress,Ticketing system scenarios,
+2026-12-11,Friday,2026-12-07,Ticketing System,Internal,Preparing a presentation for Fadel covering scenarios and pending decisions,Documentation & Presentation,0.8333,Done,Ticketing system scenarios presentation,Decisions required before proceeding with development

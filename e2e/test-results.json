@@ -1,0 +1,2226 @@
+{
+  "config": {
+    "argv": [
+      "/Users/baderothman/.local/share/fnm/node-versions/v24.18.0/installation/bin/node",
+      "/Users/baderothman/Downloads/intelligile-work-log-site/node_modules/.bin/playwright",
+      "test"
+    ],
+    "configFile": "/Users/baderothman/Downloads/intelligile-work-log-site/playwright.config.ts",
+    "rootDir": "/Users/baderothman/Downloads/intelligile-work-log-site/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 5
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/baderothman/Downloads/intelligile-work-log-site/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 5
+        },
+        "id": "desktop",
+        "name": "desktop",
+        "testDir": "/Users/baderothman/Downloads/intelligile-work-log-site/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "/Users/baderothman/Downloads/intelligile-work-log-site/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 5
+        },
+        "id": "phone",
+        "name": "phone",
+        "testDir": "/Users/baderothman/Downloads/intelligile-work-log-site/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/baderothman/Downloads/intelligile-work-log-site/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 5
+        },
+        "name": "desktop",
+        "testDir": "/Users/baderothman/Downloads/intelligile-work-log-site/e2e",
+        "snapshotDir": "/Users/baderothman/Downloads/intelligile-work-log-site/e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 30000,
+        "use": {
+          "baseURL": "http://localhost:3100",
+          "browserName": "chromium",
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "desktop"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/baderothman/Downloads/intelligile-work-log-site/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 5
+        },
+        "name": "phone",
+        "testDir": "/Users/baderothman/Downloads/intelligile-work-log-site/e2e",
+        "snapshotDir": "/Users/baderothman/Downloads/intelligile-work-log-site/e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 30000,
+        "use": {
+          "baseURL": "http://localhost:3100",
+          "browserName": "chromium",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "isMobile": true
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "phone"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "e2e/test-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.1",
+    "workers": 5,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "density-scaling.spec.ts",
+      "file": "density-scaling.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "density, interface scaling, and accessibility audit",
+          "file": "density-scaling.spec.ts",
+          "line": 54,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Mac/Windows/Linux simulated shortcuts step, clamp, notify, prevent browser zoom, and work in inputs",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1557,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:54:54.446Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 4,
+                      "status": "passed",
+                      "duration": 1508,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:54:54.435Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "497bb4534ff09f3fe017-c88c2e2daf587e0d0656",
+              "file": "density-scaling.spec.ts",
+              "line": 55,
+              "column": 3
+            },
+            {
+              "title": "settings scale panel, corrupt storage fallback, reload, restart, and reset persistence",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1544,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:54:56.124Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 4,
+                      "status": "passed",
+                      "duration": 1512,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:54:56.075Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "497bb4534ff09f3fe017-a84351009dee8016959e",
+              "file": "density-scaling.spec.ts",
+              "line": 82,
+              "column": 3
+            },
+            {
+              "title": "scaled routes have no page overflow, console errors, clipped overlays, and collapsed sidebar alignment",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5440,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:54:57.679Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 4,
+                      "status": "failed",
+                      "duration": 4223,
+                      "error": {
+                        "message": "Error: 150% / scrollWidth\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m391\u001b[39m\nReceived:    \u001b[31m559\u001b[39m",
+                        "stack": "Error: 150% / scrollWidth\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m391\u001b[39m\nReceived:    \u001b[31m559\u001b[39m\n    at /Users/baderothman/Downloads/intelligile-work-log-site/e2e/density-scaling.spec.ts:112:69",
+                        "location": {
+                          "file": "/Users/baderothman/Downloads/intelligile-work-log-site/e2e/density-scaling.spec.ts",
+                          "column": 69,
+                          "line": 112
+                        },
+                        "snippet": " \u001b[90m 110 |\u001b[39m           \u001b[36mreturn\u001b[39m { scrollWidth\u001b[33m:\u001b[39m html\u001b[33m.\u001b[39mscrollWidth\u001b[33m,\u001b[39m clientWidth\u001b[33m:\u001b[39m width\u001b[33m,\u001b[39m tooWide\u001b[33m:\u001b[39m tooWide\u001b[33m.\u001b[39mslice(\u001b[35m0\u001b[39m\u001b[33m,\u001b[39m \u001b[35m5\u001b[39m) }\u001b[33m;\u001b[39m\n \u001b[90m 111 |\u001b[39m         })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 112 |\u001b[39m         expect(result\u001b[33m.\u001b[39mscrollWidth\u001b[33m,\u001b[39m \u001b[32m`${scale}% ${path} scrollWidth`\u001b[39m)\u001b[33m.\u001b[39mtoBeLessThanOrEqual(result\u001b[33m.\u001b[39mclientWidth \u001b[33m+\u001b[39m \u001b[35m1\u001b[39m)\u001b[33m;\u001b[39m expect(result\u001b[33m.\u001b[39mtooWide\u001b[33m,\u001b[39m \u001b[32m`${scale}% ${path} wide elements`\u001b[39m)\u001b[33m.\u001b[39mtoEqual([])\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                     \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 113 |\u001b[39m       }\n \u001b[90m 114 |\u001b[39m       \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgoto(\u001b[32m'/daily'\u001b[39m)\u001b[33m;\u001b[39m \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'New entry'\u001b[39m })\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m \u001b[36mconst\u001b[39m dialog \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'dialog'\u001b[39m)\u001b[33m;\u001b[39m \u001b[36mawait\u001b[39m expect(dialog)\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m \u001b[36mawait\u001b[39m expect\u001b[33m.\u001b[39mpoll(\u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m page\u001b[33m.\u001b[39mevaluate(() \u001b[33m=>\u001b[39m { \u001b[36mconst\u001b[39m r \u001b[33m=\u001b[39m document\u001b[33m.\u001b[39mquerySelector(\u001b[32m'[role=\"dialog\"]'\u001b[39m)\u001b[33m!\u001b[39m\u001b[33m.\u001b[39mgetBoundingClientRect()\u001b[33m;\u001b[39m \u001b[36mreturn\u001b[39m r\u001b[33m.\u001b[39mleft \u001b[33m>=\u001b[39m \u001b[33m-\u001b[39m\u001b[35m1\u001b[39m \u001b[33m&&\u001b[39m r\u001b[33m.\u001b[39mright \u001b[33m<=\u001b[39m innerWidth \u001b[33m+\u001b[39m \u001b[35m1\u001b[39m \u001b[33m&&\u001b[39m r\u001b[33m.\u001b[39mtop \u001b[33m>=\u001b[39m \u001b[33m-\u001b[39m\u001b[35m1\u001b[39m \u001b[33m&&\u001b[39m r\u001b[33m.\u001b[39mbottom \u001b[33m<=\u001b[39m innerHeight \u001b[33m+\u001b[39m \u001b[35m1\u001b[39m\u001b[33m;\u001b[39m }))\u001b[33m.\u001b[39mtoBe(\u001b[36mtrue\u001b[39m)\u001b[33m;\u001b[39m \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mkeyboard\u001b[33m.\u001b[39mpress(\u001b[32m'Escape'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 115 |\u001b[39m       \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgoto(\u001b[32m'/settings'\u001b[39m)\u001b[33m;\u001b[39m \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'combobox'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'Scale'\u001b[39m\u001b[33m,\u001b[39m exact\u001b[33m:\u001b[39m \u001b[36mtrue\u001b[39m })\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'option'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'150%'\u001b[39m }))\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mkeyboard\u001b[33m.\u001b[39mpress(\u001b[32m'Escape'\u001b[39m)\u001b[33m;\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/baderothman/Downloads/intelligile-work-log-site/e2e/density-scaling.spec.ts",
+                            "column": 69,
+                            "line": 112
+                          },
+                          "message": "Error: 150% / scrollWidth\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m391\u001b[39m\nReceived:    \u001b[31m559\u001b[39m\n\n  110 |           return { scrollWidth: html.scrollWidth, clientWidth: width, tooWide: tooWide.slice(0, 5) };\n  111 |         });\n> 112 |         expect(result.scrollWidth, `${scale}% ${path} scrollWidth`).toBeLessThanOrEqual(result.clientWidth + 1); expect(result.tooWide, `${scale}% ${path} wide elements`).toEqual([]);\n      |                                                                     ^\n  113 |       }\n  114 |       await page.goto('/daily'); await page.getByRole('button', { name: 'New entry' }).click(); const dialog = page.getByRole('dialog'); await expect(dialog).toBeVisible(); await expect.poll(async () => page.evaluate(() => { const r = document.querySelector('[role=\"dialog\"]')!.getBoundingClientRect(); return r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1 && r.bottom <= innerHeight + 1; })).toBe(true); await page.keyboard.press('Escape');\n  115 |       await page.goto('/settings'); await page.getByRole('combobox', { name: 'Scale', exact: true }).click(); await expect(page.getByRole('option', { name: '150%' })).toBeVisible(); await page.keyboard.press('Escape');\n    at /Users/baderothman/Downloads/intelligile-work-log-site/e2e/density-scaling.spec.ts:112:69"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:54:57.605Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/Users/baderothman/Downloads/intelligile-work-log-site/test-results/density-scaling-density-in-cfb1e-collapsed-sidebar-alignment-phone/test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/Users/baderothman/Downloads/intelligile-work-log-site/test-results/density-scaling-density-in-cfb1e-collapsed-sidebar-alignment-phone/error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/Users/baderothman/Downloads/intelligile-work-log-site/test-results/density-scaling-density-in-cfb1e-collapsed-sidebar-alignment-phone/trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/baderothman/Downloads/intelligile-work-log-site/e2e/density-scaling.spec.ts",
+                        "column": 69,
+                        "line": 112
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "497bb4534ff09f3fe017-a1b63d4262c4fefa5ebb",
+              "file": "density-scaling.spec.ts",
+              "line": 98,
+              "column": 3
+            },
+            {
+              "title": "body/table readability, target sizes, labels, focus, and sidebar separator alignment",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 472,
+                      "error": {
+                        "message": "Error: [{\"text\":\"⌘\",\"size\":11},{\"text\":\"+\",\"size\":11},{\"text\":\"⌘\",\"size\":11},{\"text\":\"−\",\"size\":11},{\"text\":\"⌘\",\"size\":11},{\"text\":\"0\",\"size\":11}]\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: >= \u001b[32m12\u001b[39m\nReceived:    \u001b[31m11\u001b[39m",
+                        "stack": "Error: [{\"text\":\"⌘\",\"size\":11},{\"text\":\"+\",\"size\":11},{\"text\":\"⌘\",\"size\":11},{\"text\":\"−\",\"size\":11},{\"text\":\"⌘\",\"size\":11},{\"text\":\"0\",\"size\":11}]\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: >= \u001b[32m12\u001b[39m\nReceived:    \u001b[31m11\u001b[39m\n    at /Users/baderothman/Downloads/intelligile-work-log-site/e2e/density-scaling.spec.ts:133:60",
+                        "location": {
+                          "file": "/Users/baderothman/Downloads/intelligile-work-log-site/e2e/density-scaling.spec.ts",
+                          "column": 60,
+                          "line": 133
+                        },
+                        "snippet": " \u001b[90m 131 |\u001b[39m       \u001b[36mreturn\u001b[39m { bodyMin\u001b[33m:\u001b[39m \u001b[33mMath\u001b[39m\u001b[33m.\u001b[39mmin(\u001b[33m...\u001b[39mbodyText)\u001b[33m,\u001b[39m bodySmall\u001b[33m,\u001b[39m headerMin\u001b[33m:\u001b[39m headers\u001b[33m.\u001b[39mlength \u001b[33m?\u001b[39m \u001b[33mMath\u001b[39m\u001b[33m.\u001b[39mmin(\u001b[33m...\u001b[39mheaders) \u001b[33m:\u001b[39m \u001b[35m99\u001b[39m\u001b[33m,\u001b[39m smallTargets\u001b[33m,\u001b[39m iconButtons\u001b[33m,\u001b[39m logoBottom\u001b[33m:\u001b[39m logo\u001b[33m?.\u001b[39mgetBoundingClientRect()\u001b[33m.\u001b[39mbottom \u001b[33m??\u001b[39m \u001b[36mnull\u001b[39m\u001b[33m,\u001b[39m separatorTop\u001b[33m:\u001b[39m separator\u001b[33m?.\u001b[39mgetBoundingClientRect()\u001b[33m.\u001b[39mtop \u001b[33m??\u001b[39m \u001b[36mnull\u001b[39m }\u001b[33m;\u001b[39m\n \u001b[90m 132 |\u001b[39m     })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 133 |\u001b[39m     expect(sizes\u001b[33m.\u001b[39mbodyMin\u001b[33m,\u001b[39m \u001b[33mJSON\u001b[39m\u001b[33m.\u001b[39mstringify(sizes\u001b[33m.\u001b[39mbodySmall))\u001b[33m.\u001b[39mtoBeGreaterThanOrEqual(\u001b[35m12\u001b[39m)\u001b[33m;\u001b[39m expect(sizes\u001b[33m.\u001b[39mheaderMin)\u001b[33m.\u001b[39mtoBeGreaterThanOrEqual(\u001b[35m11\u001b[39m)\u001b[33m;\u001b[39m expect(sizes\u001b[33m.\u001b[39miconButtons)\u001b[33m.\u001b[39mtoBe(\u001b[35m0\u001b[39m)\u001b[33m;\u001b[39m expect(sizes\u001b[33m.\u001b[39msmallTargets)\u001b[33m.\u001b[39mtoEqual([])\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                            \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 134 |\u001b[39m     \u001b[36mconst\u001b[39m filters \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[35m/^Show filters/\u001b[39m })\u001b[33m;\u001b[39m \u001b[36mif\u001b[39m (\u001b[36mawait\u001b[39m filters\u001b[33m.\u001b[39mcount()) { \u001b[36mawait\u001b[39m filters\u001b[33m.\u001b[39mfocus()\u001b[33m;\u001b[39m \u001b[36mawait\u001b[39m expect(filters)\u001b[33m.\u001b[39mtoBeFocused()\u001b[33m;\u001b[39m }\n \u001b[90m 135 |\u001b[39m     \u001b[36mconst\u001b[39m scale \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'combobox'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'Scale'\u001b[39m\u001b[33m,\u001b[39m exact\u001b[33m:\u001b[39m \u001b[36mtrue\u001b[39m })\u001b[33m;\u001b[39m \u001b[36mawait\u001b[39m scale\u001b[33m.\u001b[39mfocus()\u001b[33m;\u001b[39m \u001b[36mawait\u001b[39m expect(scale)\u001b[33m.\u001b[39mtoBeFocused()\u001b[33m;\u001b[39m\n \u001b[90m 136 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m'html'\u001b[39m)\u001b[33m.\u001b[39mevaluate(node \u001b[33m=>\u001b[39m node\u001b[33m.\u001b[39msetAttribute(\u001b[32m'data-sidebar'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'collapsed'\u001b[39m))\u001b[33m;\u001b[39m \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mreload()\u001b[33m;\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/baderothman/Downloads/intelligile-work-log-site/e2e/density-scaling.spec.ts",
+                            "column": 60,
+                            "line": 133
+                          },
+                          "message": "Error: [{\"text\":\"⌘\",\"size\":11},{\"text\":\"+\",\"size\":11},{\"text\":\"⌘\",\"size\":11},{\"text\":\"−\",\"size\":11},{\"text\":\"⌘\",\"size\":11},{\"text\":\"0\",\"size\":11}]\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: >= \u001b[32m12\u001b[39m\nReceived:    \u001b[31m11\u001b[39m\n\n  131 |       return { bodyMin: Math.min(...bodyText), bodySmall, headerMin: headers.length ? Math.min(...headers) : 99, smallTargets, iconButtons, logoBottom: logo?.getBoundingClientRect().bottom ?? null, separatorTop: separator?.getBoundingClientRect().top ?? null };\n  132 |     });\n> 133 |     expect(sizes.bodyMin, JSON.stringify(sizes.bodySmall)).toBeGreaterThanOrEqual(12); expect(sizes.headerMin).toBeGreaterThanOrEqual(11); expect(sizes.iconButtons).toBe(0); expect(sizes.smallTargets).toEqual([]);\n      |                                                            ^\n  134 |     const filters = page.getByRole('button', { name: /^Show filters/ }); if (await filters.count()) { await filters.focus(); await expect(filters).toBeFocused(); }\n  135 |     const scale = page.getByRole('combobox', { name: 'Scale', exact: true }); await scale.focus(); await expect(scale).toBeFocused();\n  136 |     await page.locator('html').evaluate(node => node.setAttribute('data-sidebar', 'collapsed')); await page.reload();\n    at /Users/baderothman/Downloads/intelligile-work-log-site/e2e/density-scaling.spec.ts:133:60"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:03.130Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/Users/baderothman/Downloads/intelligile-work-log-site/test-results/density-scaling-density-in-2eedf-sidebar-separator-alignment-desktop/test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/Users/baderothman/Downloads/intelligile-work-log-site/test-results/density-scaling-density-in-2eedf-sidebar-separator-alignment-desktop/error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/Users/baderothman/Downloads/intelligile-work-log-site/test-results/density-scaling-density-in-2eedf-sidebar-separator-alignment-desktop/trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/baderothman/Downloads/intelligile-work-log-site/e2e/density-scaling.spec.ts",
+                        "column": 60,
+                        "line": 133
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                },
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 4,
+                      "status": "failed",
+                      "duration": 572,
+                      "error": {
+                        "message": "Error: [{\"text\":\"⌘\",\"size\":11},{\"text\":\"+\",\"size\":11},{\"text\":\"⌘\",\"size\":11},{\"text\":\"−\",\"size\":11},{\"text\":\"⌘\",\"size\":11},{\"text\":\"0\",\"size\":11}]\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: >= \u001b[32m12\u001b[39m\nReceived:    \u001b[31m11\u001b[39m",
+                        "stack": "Error: [{\"text\":\"⌘\",\"size\":11},{\"text\":\"+\",\"size\":11},{\"text\":\"⌘\",\"size\":11},{\"text\":\"−\",\"size\":11},{\"text\":\"⌘\",\"size\":11},{\"text\":\"0\",\"size\":11}]\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: >= \u001b[32m12\u001b[39m\nReceived:    \u001b[31m11\u001b[39m\n    at /Users/baderothman/Downloads/intelligile-work-log-site/e2e/density-scaling.spec.ts:133:60",
+                        "location": {
+                          "file": "/Users/baderothman/Downloads/intelligile-work-log-site/e2e/density-scaling.spec.ts",
+                          "column": 60,
+                          "line": 133
+                        },
+                        "snippet": " \u001b[90m 131 |\u001b[39m       \u001b[36mreturn\u001b[39m { bodyMin\u001b[33m:\u001b[39m \u001b[33mMath\u001b[39m\u001b[33m.\u001b[39mmin(\u001b[33m...\u001b[39mbodyText)\u001b[33m,\u001b[39m bodySmall\u001b[33m,\u001b[39m headerMin\u001b[33m:\u001b[39m headers\u001b[33m.\u001b[39mlength \u001b[33m?\u001b[39m \u001b[33mMath\u001b[39m\u001b[33m.\u001b[39mmin(\u001b[33m...\u001b[39mheaders) \u001b[33m:\u001b[39m \u001b[35m99\u001b[39m\u001b[33m,\u001b[39m smallTargets\u001b[33m,\u001b[39m iconButtons\u001b[33m,\u001b[39m logoBottom\u001b[33m:\u001b[39m logo\u001b[33m?.\u001b[39mgetBoundingClientRect()\u001b[33m.\u001b[39mbottom \u001b[33m??\u001b[39m \u001b[36mnull\u001b[39m\u001b[33m,\u001b[39m separatorTop\u001b[33m:\u001b[39m separator\u001b[33m?.\u001b[39mgetBoundingClientRect()\u001b[33m.\u001b[39mtop \u001b[33m??\u001b[39m \u001b[36mnull\u001b[39m }\u001b[33m;\u001b[39m\n \u001b[90m 132 |\u001b[39m     })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 133 |\u001b[39m     expect(sizes\u001b[33m.\u001b[39mbodyMin\u001b[33m,\u001b[39m \u001b[33mJSON\u001b[39m\u001b[33m.\u001b[39mstringify(sizes\u001b[33m.\u001b[39mbodySmall))\u001b[33m.\u001b[39mtoBeGreaterThanOrEqual(\u001b[35m12\u001b[39m)\u001b[33m;\u001b[39m expect(sizes\u001b[33m.\u001b[39mheaderMin)\u001b[33m.\u001b[39mtoBeGreaterThanOrEqual(\u001b[35m11\u001b[39m)\u001b[33m;\u001b[39m expect(sizes\u001b[33m.\u001b[39miconButtons)\u001b[33m.\u001b[39mtoBe(\u001b[35m0\u001b[39m)\u001b[33m;\u001b[39m expect(sizes\u001b[33m.\u001b[39msmallTargets)\u001b[33m.\u001b[39mtoEqual([])\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                            \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 134 |\u001b[39m     \u001b[36mconst\u001b[39m filters \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[35m/^Show filters/\u001b[39m })\u001b[33m;\u001b[39m \u001b[36mif\u001b[39m (\u001b[36mawait\u001b[39m filters\u001b[33m.\u001b[39mcount()) { \u001b[36mawait\u001b[39m filters\u001b[33m.\u001b[39mfocus()\u001b[33m;\u001b[39m \u001b[36mawait\u001b[39m expect(filters)\u001b[33m.\u001b[39mtoBeFocused()\u001b[33m;\u001b[39m }\n \u001b[90m 135 |\u001b[39m     \u001b[36mconst\u001b[39m scale \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'combobox'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'Scale'\u001b[39m\u001b[33m,\u001b[39m exact\u001b[33m:\u001b[39m \u001b[36mtrue\u001b[39m })\u001b[33m;\u001b[39m \u001b[36mawait\u001b[39m scale\u001b[33m.\u001b[39mfocus()\u001b[33m;\u001b[39m \u001b[36mawait\u001b[39m expect(scale)\u001b[33m.\u001b[39mtoBeFocused()\u001b[33m;\u001b[39m\n \u001b[90m 136 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m'html'\u001b[39m)\u001b[33m.\u001b[39mevaluate(node \u001b[33m=>\u001b[39m node\u001b[33m.\u001b[39msetAttribute(\u001b[32m'data-sidebar'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'collapsed'\u001b[39m))\u001b[33m;\u001b[39m \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mreload()\u001b[33m;\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/baderothman/Downloads/intelligile-work-log-site/e2e/density-scaling.spec.ts",
+                            "column": 60,
+                            "line": 133
+                          },
+                          "message": "Error: [{\"text\":\"⌘\",\"size\":11},{\"text\":\"+\",\"size\":11},{\"text\":\"⌘\",\"size\":11},{\"text\":\"−\",\"size\":11},{\"text\":\"⌘\",\"size\":11},{\"text\":\"0\",\"size\":11}]\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: >= \u001b[32m12\u001b[39m\nReceived:    \u001b[31m11\u001b[39m\n\n  131 |       return { bodyMin: Math.min(...bodyText), bodySmall, headerMin: headers.length ? Math.min(...headers) : 99, smallTargets, iconButtons, logoBottom: logo?.getBoundingClientRect().bottom ?? null, separatorTop: separator?.getBoundingClientRect().top ?? null };\n  132 |     });\n> 133 |     expect(sizes.bodyMin, JSON.stringify(sizes.bodySmall)).toBeGreaterThanOrEqual(12); expect(sizes.headerMin).toBeGreaterThanOrEqual(11); expect(sizes.iconButtons).toBe(0); expect(sizes.smallTargets).toEqual([]);\n      |                                                            ^\n  134 |     const filters = page.getByRole('button', { name: /^Show filters/ }); if (await filters.count()) { await filters.focus(); await expect(filters).toBeFocused(); }\n  135 |     const scale = page.getByRole('combobox', { name: 'Scale', exact: true }); await scale.focus(); await expect(scale).toBeFocused();\n  136 |     await page.locator('html').evaluate(node => node.setAttribute('data-sidebar', 'collapsed')); await page.reload();\n    at /Users/baderothman/Downloads/intelligile-work-log-site/e2e/density-scaling.spec.ts:133:60"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:02.736Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/Users/baderothman/Downloads/intelligile-work-log-site/test-results/density-scaling-density-in-2eedf-sidebar-separator-alignment-phone/test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/Users/baderothman/Downloads/intelligile-work-log-site/test-results/density-scaling-density-in-2eedf-sidebar-separator-alignment-phone/error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/Users/baderothman/Downloads/intelligile-work-log-site/test-results/density-scaling-density-in-2eedf-sidebar-separator-alignment-phone/trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/baderothman/Downloads/intelligile-work-log-site/e2e/density-scaling.spec.ts",
+                        "column": 60,
+                        "line": 133
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "497bb4534ff09f3fe017-8ede00279c58c238daeb",
+              "file": "density-scaling.spec.ts",
+              "line": 121,
+              "column": 3
+            },
+            {
+              "title": "density is shorter or equal on every requested page against baseline",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 8,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6858,
+                      "errors": [],
+                      "stdout": [
+                        {
+                          "text": "DENSITY_MEASUREMENTS {\"1440x900 /\":{\"baseline\":1464,\"newBuild\":1243},\"1440x900 /daily\":{\"baseline\":900,\"newBuild\":900},\"1440x900 /week-plan\":{\"baseline\":1074,\"newBuild\":1001},\"1440x900 /projects\":{\"baseline\":900,\"newBuild\":900},\"1440x900 /weekly\":{\"baseline\":3347,\"newBuild\":2951},\"1440x900 /monthly\":{\"baseline\":2545,\"newBuild\":2202},\"1440x900 /yearly\":{\"baseline\":2612,\"newBuild\":2229},\"1440x900 /settings\":{\"baseline\":1139,\"newBuild\":1007},\"1280x720 /\":{\"baseline\":1464,\"newBuild\":1243},\"1280x720 /daily\":{\"baseline\":720,\"newBuild\":720},\"1280x720 /week-plan\":{\"baseline\":1074,\"newBuild\":1001},\"1280x720 /projects\":{\"baseline\":854,\"newBuild\":761},\"1280x720 /weekly\":{\"baseline\":3491,\"newBuild\":2951},\"1280x720 /monthly\":{\"baseline\":2545,\"newBuild\":2202},\"1280x720 /yearly\":{\"baseline\":3148,\"newBuild\":2229},\"1280x720 /settings\":{\"baseline\":1139,\"newBuild\":1027}}\n"
+                        }
+                      ],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:04.002Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 4,
+                      "status": "passed",
+                      "duration": 6592,
+                      "errors": [],
+                      "stdout": [
+                        {
+                          "text": "DENSITY_MEASUREMENTS {\"1440x900 /\":{\"baseline\":1464,\"newBuild\":1243},\"1440x900 /daily\":{\"baseline\":900,\"newBuild\":900},\"1440x900 /week-plan\":{\"baseline\":1074,\"newBuild\":1001},\"1440x900 /projects\":{\"baseline\":900,\"newBuild\":900},\"1440x900 /weekly\":{\"baseline\":3347,\"newBuild\":2951},\"1440x900 /monthly\":{\"baseline\":2545,\"newBuild\":2202},\"1440x900 /yearly\":{\"baseline\":2612,\"newBuild\":2229},\"1440x900 /settings\":{\"baseline\":1139,\"newBuild\":1007},\"1280x720 /\":{\"baseline\":1464,\"newBuild\":1243},\"1280x720 /daily\":{\"baseline\":720,\"newBuild\":720},\"1280x720 /week-plan\":{\"baseline\":1074,\"newBuild\":1001},\"1280x720 /projects\":{\"baseline\":854,\"newBuild\":761},\"1280x720 /weekly\":{\"baseline\":3491,\"newBuild\":2951},\"1280x720 /monthly\":{\"baseline\":2545,\"newBuild\":2202},\"1280x720 /yearly\":{\"baseline\":3148,\"newBuild\":2229},\"1280x720 /settings\":{\"baseline\":1139,\"newBuild\":1027}}\n"
+                        }
+                      ],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:03.696Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "497bb4534ff09f3fe017-2c5b95090c228a4dad74",
+              "file": "density-scaling.spec.ts",
+              "line": 140,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "filters.spec.ts",
+      "file": "filters.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "work filter acceptance",
+          "file": "filters.spec.ts",
+          "line": 70,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Projects offers only Project type and project names do not create a hidden project filter",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 1206,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:54:54.430Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 662,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:01.158Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6174a577dcf149f42c01-ac7eac19cae36f1a8314",
+              "file": "filters.spec.ts",
+              "line": 71,
+              "column": 3
+            },
+            {
+              "title": "Daily, Overview and Weekly expose exact data-backed counts and selected zero-count values",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 3292,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:54:55.778Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 3711,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:02.138Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6174a577dcf149f42c01-6b406e7c22a763378bdc",
+              "file": "filters.spec.ts",
+              "line": 85,
+              "column": 3
+            },
+            {
+              "title": "Status chips on reports do not filter, and every page keeps its own filters",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 1389,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:54:59.086Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "timeout": 30000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "The mobile sidebar is drawer-only; this client-navigation persistence flow is covered on desktop, while the filter controls themselves run on phone.",
+                      "location": {
+                        "file": "/Users/baderothman/Downloads/intelligile-work-log-site/e2e/filters.spec.ts",
+                        "line": 115,
+                        "column": 10
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 1,
+                      "status": "skipped",
+                      "duration": 142,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:05.859Z",
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "description": "The mobile sidebar is drawer-only; this client-navigation persistence flow is covered on desktop, while the filter controls themselves run on phone.",
+                          "location": {
+                            "file": "/Users/baderothman/Downloads/intelligile-work-log-site/e2e/filters.spec.ts",
+                            "line": 115,
+                            "column": 10
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "6174a577dcf149f42c01-ee3ffe189294272a0d46",
+              "file": "filters.spec.ts",
+              "line": 114,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "work-log-pass2.spec.ts",
+      "file": "work-log-pass2.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Intelligile Work Log acceptance audit — pass 2",
+          "file": "work-log-pass2.spec.ts",
+          "line": 102,
+          "column": 6,
+          "specs": [
+            {
+              "title": "delete confirmation covers project, action, milestone-with-cards, task, Undo, countdown, and blocked logged project",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 6314,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:54:54.444Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 6394,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:06.101Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4106eede2c22c68755f2-603b7ade020ec3f54583",
+              "file": "work-log-pass2.spec.ts",
+              "line": 107,
+              "column": 3
+            },
+            {
+              "title": "milestone deletion removes its cards together and restore returns both, then board-task delete restores",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 2738,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:00.883Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 2232,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:12.516Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4106eede2c22c68755f2-f5bc1e25883dcdb939ff",
+              "file": "work-log-pass2.spec.ts",
+              "line": 155,
+              "column": 3
+            },
+            {
+              "title": "a project with logged entries is blocked with an error and remains present",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 734,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:03.631Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 572,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:14.751Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4106eede2c22c68755f2-01ea68289db5a97c5f7a",
+              "file": "work-log-pass2.spec.ts",
+              "line": 178,
+              "column": 3
+            },
+            {
+              "title": "board task deletion confirmation reaches the Recycle Bin and restore path",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 1785,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:04.372Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 1277,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:15.327Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4106eede2c22c68755f2-3da759f911ac3aaf4cd3",
+              "file": "work-log-pass2.spec.ts",
+              "line": 187,
+              "column": 3
+            },
+            {
+              "title": "minutes render through daily, overview, weekly, monthly, yearly, projects, and save toast",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 3473,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:06.170Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 2921,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:16.613Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4106eede2c22c68755f2-e3d4635631dad52cb467",
+              "file": "work-log-pass2.spec.ts",
+              "line": 199,
+              "column": 3
+            },
+            {
+              "title": "CSV export contains decimal Hours and h/m Time spent, round trips, and honors range",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 1695,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:09.653Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "timeout": 30000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "This pass-2 test depends on desktop pointer/sidebar/download geometry; responsive-safe interaction coverage runs on phone.",
+                      "location": {
+                        "file": "/Users/baderothman/Downloads/intelligile-work-log-site/e2e/work-log-pass2.spec.ts",
+                        "line": 104,
+                        "column": 10
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 1,
+                      "status": "skipped",
+                      "duration": 58,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:19.538Z",
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "description": "This pass-2 test depends on desktop pointer/sidebar/download geometry; responsive-safe interaction coverage runs on phone.",
+                          "location": {
+                            "file": "/Users/baderothman/Downloads/intelligile-work-log-site/e2e/work-log-pass2.spec.ts",
+                            "line": 104,
+                            "column": 10
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "4106eede2c22c68755f2-ee71c2b198977ae13b28",
+              "file": "work-log-pass2.spec.ts",
+              "line": 235,
+              "column": 3
+            },
+            {
+              "title": "weekly PowerPoint and monthly Word exports contain h/m values without decimal hours",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 758,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:11.356Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 722,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:19.600Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4106eede2c22c68755f2-b192be2df26b7af14c7e",
+              "file": "work-log-pass2.spec.ts",
+              "line": 263,
+              "column": 3
+            },
+            {
+              "title": "JSON backup survives reset and restores projects, minute durations, board, and tasks",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 1293,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:12.121Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 1325,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:20.328Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4106eede2c22c68755f2-d22a3269a1bb8557d38c",
+              "file": "work-log-pass2.spec.ts",
+              "line": 276,
+              "column": 3
+            },
+            {
+              "title": "date-range consumers update exactly and custom all-time/empty states work",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 1566,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:13.420Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 1490,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:21.658Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4106eede2c22c68755f2-4047fa1cf6bc52abbeaa",
+              "file": "work-log-pass2.spec.ts",
+              "line": 291,
+              "column": 3
+            },
+            {
+              "title": "board timer runs, pauses, resumes, finishes, rounds up, links to card, and changes status",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 1163,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:14.992Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 1215,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:23.152Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4106eede2c22c68755f2-c56e884382378b53cd06",
+              "file": "work-log-pass2.spec.ts",
+              "line": 306,
+              "column": 3
+            },
+            {
+              "title": "board pointer and keyboard drags persist order/milestone without changing card data",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 1110,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:16.163Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "timeout": 30000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "This pass-2 test depends on desktop pointer/sidebar/download geometry; responsive-safe interaction coverage runs on phone.",
+                      "location": {
+                        "file": "/Users/baderothman/Downloads/intelligile-work-log-site/e2e/work-log-pass2.spec.ts",
+                        "line": 104,
+                        "column": 10
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 1,
+                      "status": "skipped",
+                      "duration": 57,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:24.372Z",
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "description": "This pass-2 test depends on desktop pointer/sidebar/download geometry; responsive-safe interaction coverage runs on phone.",
+                          "location": {
+                            "file": "/Users/baderothman/Downloads/intelligile-work-log-site/e2e/work-log-pass2.spec.ts",
+                            "line": 104,
+                            "column": 10
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "4106eede2c22c68755f2-72d77c854c6385db99c4",
+              "file": "work-log-pass2.spec.ts",
+              "line": 321,
+              "column": 3
+            },
+            {
+              "title": "board keyboard drag is executed independently and persists its order",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 1213,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:17.277Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 1174,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:24.435Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4106eede2c22c68755f2-f9e0bcf23083d1bae620",
+              "file": "work-log-pass2.spec.ts",
+              "line": 347,
+              "column": 3
+            },
+            {
+              "title": "weekly monthly yearly and custom layouts support drag/up-down persistence and reset isolation",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 5064,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:18.495Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "timeout": 30000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "This pass-2 test depends on desktop pointer/sidebar/download geometry; responsive-safe interaction coverage runs on phone.",
+                      "location": {
+                        "file": "/Users/baderothman/Downloads/intelligile-work-log-site/e2e/work-log-pass2.spec.ts",
+                        "line": 104,
+                        "column": 10
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 1,
+                      "status": "skipped",
+                      "duration": 48,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:25.613Z",
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "description": "This pass-2 test depends on desktop pointer/sidebar/download geometry; responsive-safe interaction coverage runs on phone.",
+                          "location": {
+                            "file": "/Users/baderothman/Downloads/intelligile-work-log-site/e2e/work-log-pass2.spec.ts",
+                            "line": 104,
+                            "column": 10
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "4106eede2c22c68755f2-cb05840e7a5d8d7854e9",
+              "file": "work-log-pass2.spec.ts",
+              "line": 364,
+              "column": 3
+            },
+            {
+              "title": "remaining regressions: inline status, header timer lifecycle, navigation, and persistent dark mode",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 3350,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:23.562Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "timeout": 30000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "This pass-2 test depends on desktop pointer/sidebar/download geometry; responsive-safe interaction coverage runs on phone.",
+                      "location": {
+                        "file": "/Users/baderothman/Downloads/intelligile-work-log-site/e2e/work-log-pass2.spec.ts",
+                        "line": 104,
+                        "column": 10
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 1,
+                      "status": "skipped",
+                      "duration": 58,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:25.666Z",
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "description": "This pass-2 test depends on desktop pointer/sidebar/download geometry; responsive-safe interaction coverage runs on phone.",
+                          "location": {
+                            "file": "/Users/baderothman/Downloads/intelligile-work-log-site/e2e/work-log-pass2.spec.ts",
+                            "line": 104,
+                            "column": 10
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "4106eede2c22c68755f2-d2c5b651c4e1813d89de",
+              "file": "work-log-pass2.spec.ts",
+              "line": 387,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "work-log.spec.ts",
+      "file": "work-log.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Intelligile Work Log acceptance audit",
+          "file": "work-log.spec.ts",
+          "line": 59,
+          "column": 6,
+          "specs": [
+            {
+              "title": "all required routes load without console errors and unknown boards are handled",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 3,
+                      "status": "passed",
+                      "duration": 6293,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:54:54.432Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 4,
+                      "status": "passed",
+                      "duration": 5220,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:10.406Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8abba6b7794857c559a9-6af166db839eb337f0cf",
+              "file": "work-log.spec.ts",
+              "line": 60,
+              "column": 3
+            },
+            {
+              "title": "phone viewport has no horizontal page overflow on required routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 3,
+                      "status": "passed",
+                      "duration": 5942,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:00.856Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 4,
+                      "status": "passed",
+                      "duration": 4652,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:15.636Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8abba6b7794857c559a9-431047d1934a44d40c07",
+              "file": "work-log.spec.ts",
+              "line": 73,
+              "column": 3
+            },
+            {
+              "title": "duration entry uses hours/minutes, exact totals, and legacy decimals render in h/m",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 3,
+                      "status": "passed",
+                      "duration": 2803,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:06.813Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 4,
+                      "status": "passed",
+                      "duration": 2795,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:20.293Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8abba6b7794857c559a9-bf162e963f457adbf621",
+              "file": "work-log.spec.ts",
+              "line": 81,
+              "column": 3
+            },
+            {
+              "title": "date-range control exposes presets and blocks reversed typed ranges",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 3,
+                      "status": "passed",
+                      "duration": 1478,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:09.629Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 4,
+                      "status": "passed",
+                      "duration": 1132,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:23.093Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8abba6b7794857c559a9-30f185f9774f5afd53db",
+              "file": "work-log.spec.ts",
+              "line": 105,
+              "column": 3
+            },
+            {
+              "title": "delete confirmation protects a log, supports exact matching, trash countdown, restore, and undo",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 3,
+                      "status": "passed",
+                      "duration": 946,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:11.119Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 4,
+                      "status": "passed",
+                      "duration": 878,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:24.231Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8abba6b7794857c559a9-995c89001c22b1067c8b",
+              "file": "work-log.spec.ts",
+              "line": 125,
+              "column": 3
+            },
+            {
+              "title": "project board shows estimates, overdue milestone text, log-time prefill, status transition, and task menu moves",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 3,
+                      "status": "passed",
+                      "duration": 1144,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:12.071Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 4,
+                      "status": "passed",
+                      "duration": 1151,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:25.115Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8abba6b7794857c559a9-4f69062cfe847cd33f44",
+              "file": "work-log.spec.ts",
+              "line": 150,
+              "column": 3
+            },
+            {
+              "title": "action plan can add, complete, and delete with confirmation",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 3,
+                      "status": "passed",
+                      "duration": 1094,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:13.220Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 4,
+                      "status": "passed",
+                      "duration": 876,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:26.269Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8abba6b7794857c559a9-c574c091ae49c5bb5ce5",
+              "file": "work-log.spec.ts",
+              "line": 172,
+              "column": 3
+            },
+            {
+              "title": "layout customization persists and reset restores default; JSON backup control is present",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 3,
+                      "status": "passed",
+                      "duration": 926,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:14.319Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 4,
+                      "status": "passed",
+                      "duration": 822,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:27.149Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8abba6b7794857c559a9-27bdcba06084297e4610",
+              "file": "work-log.spec.ts",
+              "line": 187,
+              "column": 3
+            },
+            {
+              "title": "settings CSV export exposes the reusable range picker and import template can be selected",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 3,
+                      "status": "passed",
+                      "duration": 612,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:15.251Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "phone",
+                  "projectName": "phone",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 4,
+                      "status": "passed",
+                      "duration": 578,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T19:55:27.974Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8abba6b7794857c559a9-0828709ed91b9ca3c96c",
+              "file": "work-log.spec.ts",
+              "line": 205,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-11T19:54:54.226Z",
+    "duration": 34374.584,
+    "expected": 54,
+    "skipped": 5,
+    "unexpected": 3,
+    "flaky": 0
+  }
+}

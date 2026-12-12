@@ -15,6 +15,8 @@ export const TEST_WORKSPACE: Workspace = {
   version: 1,
   reports: { profile: TEST_PROFILE, weekly: {}, monthly: {} },
   plans: { weekly: {}, monthly: {} },
+  milestones: [],
+  tasks: [],
   trash: [],
   projects: [
     { id: 'p1', code: 'INT-01', name: 'Internal project 1', type: 'Internal' },

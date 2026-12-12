@@ -32,8 +32,10 @@ The log *is* the report: work is captured once, and the company's own Word and P
 
 ## Capabilities and Constraints
 
-- **Pages:** Overview, Daily log (one day at a time), Action plans (week/month), Reports (weekly, monthly and yearly, with charts), Projects, Settings & data, How it works.
-- **Entries:** date, project, category, hours in 5-minute steps, status, output and notes. Project types are Internal, External and Admin; categories and statuses are user-editable.
+- **Pages:** Overview (any period; the current reporting month by default), Daily log (one day at a time, or any date range), Action plans (week/month), Reports (weekly, monthly, yearly and a custom date range, with charts), Projects (each with a board of milestones and predefined task cards), Recycle Bin, Settings & data, How it works.
+- **Entries:** date, project, category, time spent (hours and minutes, in 5-minute steps; shown as 1h 30m everywhere, including the Word and PowerPoint reports), status, output and notes. Project types are Internal, External and Admin; categories and statuses are user-editable.
+- **Project boards:** milestones with optional due dates, and task cards with a category and an optional estimate. Cards stay out of the daily log until started (timer) or logged; using a card moves it to In progress, logging it as Done finishes it. Cards can be dragged between milestones.
+- **Deleting:** named items are deleted only after their name is typed or pasted, and wait 72 hours in the Recycle Bin.
 - **Timers:** several can run in parallel; finishing one logs an entry rounded up to the next 5 minutes.
 - **Exports:** templates live in `public/templates/` (`weekly-team-meeting-template.pptx`, `monthly-report-template.docx`) and are filled in the browser without being modified. There is also a JSON backup/import and a CSV export/import.
 - **Data:** stored only in the browser's local storage, with no accounts, server or sync. Imports are schema-validated and size-limited.

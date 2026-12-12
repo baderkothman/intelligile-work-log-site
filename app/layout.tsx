@@ -3,7 +3,7 @@ import './globals.css';
 import { AppProviders } from '@/components/providers/AppProviders';
 import { PAGES } from '@/features/workspace/routes';
 import { desktopRouteGuardScript } from '@/features/workspace/lib/desktop';
-import { colorModeInitScript, sidebarInitScript } from '@/components/providers/preferences';
+import { colorModeInitScript, sidebarInitScript, uiScaleInitScript } from '@/components/providers/preferences';
 
 export const metadata: Metadata = {
   title: 'Intelligile — Work Log',
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   // suppressHydrationWarning (attributes of this element only, not its children):
-  // <html> — the init scripts add the `dark` class and `data-sidebar` before React hydrates.
+  // <html> — the init scripts add the `dark` class, `data-sidebar` and the interface scale before React hydrates.
   // <body> — browser extensions (e.g. ColorZilla's `cz-shortcut-listen`) inject attributes before React loads.
-  return <html lang="en" suppressHydrationWarning><body suppressHydrationWarning><script dangerouslySetInnerHTML={{ __html: colorModeInitScript }} /><script dangerouslySetInnerHTML={{ __html: sidebarInitScript }} />{process.env.INTELLIGILE_DESKTOP_BUILD === '1' && <script dangerouslySetInnerHTML={{ __html: desktopRouteGuardScript(PAGES) }} />}<AppProviders>{children}</AppProviders></body></html>;
+  return <html lang="en" suppressHydrationWarning><body suppressHydrationWarning><script dangerouslySetInnerHTML={{ __html: colorModeInitScript }} /><script dangerouslySetInnerHTML={{ __html: sidebarInitScript }} /><script dangerouslySetInnerHTML={{ __html: uiScaleInitScript }} />{process.env.INTELLIGILE_DESKTOP_BUILD === '1' && <script dangerouslySetInnerHTML={{ __html: desktopRouteGuardScript(PAGES) }} />}<AppProviders>{children}</AppProviders></body></html>;
 }

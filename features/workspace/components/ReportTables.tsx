@@ -3,14 +3,14 @@
 import { TableCell, TableRow } from '@/components/ui/table';
 import { loggedHours } from '../lib/hours';
 import type { Project, WorkLog } from '../model';
-import { formatNumber } from '../lib/date';
+import { formatHours } from '../lib/duration';
 import { SortableTable, type SortableColumn } from './SortableTable';
 import { FilterValue } from './WorkFilters';
 import { Panel } from './ui';
 
 type Bucket = { id: string; label: string; logs: WorkLog[]; dates?: string };
 const TOTAL_ROW = 'bg-[var(--wl-tint-total)] hover:bg-[var(--wl-tint-total)]';
-const hours = (value: number) => `${formatNumber(value)}h`;
+const hours = formatHours;
 
 function summarize(logs: WorkLog[], projectType: (id: string) => string) {
   const byType = { Internal: 0, External: 0, Admin: 0 };
@@ -51,8 +51,8 @@ export function PeriodSummaryTable({ title, caption, unit, buckets, logs, projec
     ...(weeks ? [{ key: 'dates', label: 'Dates (Mon – Sun)', value: (row: Row) => row.id, render: (row: Row) => row.dates }] : []),
     ...metrics
   ];
-  return <Panel className="mb-5">
-    <div className="p-5 pb-3">
+  return <Panel className="mb-(--wl-gap)">
+    <div className="p-(--wl-pad) pb-3">
       <h2 className="text-[1.05rem] font-medium">{title}</h2>
       <p className="text-xs text-muted-foreground">{caption}</p>
     </div>
@@ -78,7 +78,7 @@ export function ProjectHoursTable({ label, buckets, projects, logs, monthly }: {
 }) {
   const totals = projectHours(logs);
   const periodTotals = buckets.map(bucket => projectHours(bucket.logs));
-  const display = monthly ? hours : formatNumber;
+  const display = hours;
   const columns: SortableColumn<Project>[] = [
     { key: 'project', label: 'Project', value: project => project.name,
       render: project => <FilterValue facet="project" value={project.id}>{project.name}</FilterValue> },

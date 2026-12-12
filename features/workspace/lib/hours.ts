@@ -1,4 +1,5 @@
 import type { WorkLog } from '../model';
+import { toMinutes } from './duration';
 
 export const NOT_STARTED_STATUS = 'Not started';
 export const DONE_STATUS = 'Done';
@@ -13,5 +14,8 @@ export const isDone = (status: string) => same(status, DONE_STATUS);
  * status changes the recorded time counts again: nothing is copied or lost, so nothing can be counted twice.
  */
 export const countsTowardHours = (log: Pick<WorkLog, 'status'>) => !isNotStarted(log.status);
-export const loggedHours = (log: Pick<WorkLog, 'status' | 'hours'>) => (countsTowardHours(log) ? log.hours : 0);
-export const sumHours = (logs: readonly Pick<WorkLog, 'status' | 'hours'>[]) => logs.reduce((sum, log) => sum + loggedHours(log), 0);
+export const loggedMinutes = (log: Pick<WorkLog, 'status' | 'hours'>) => (countsTowardHours(log) ? toMinutes(log.hours) : 0);
+// Totals add whole minutes (see lib/duration.ts), so many small entries never drift.
+export const sumMinutes = (logs: readonly Pick<WorkLog, 'status' | 'hours'>[]) => logs.reduce((sum, log) => sum + loggedMinutes(log), 0);
+export const loggedHours = (log: Pick<WorkLog, 'status' | 'hours'>) => loggedMinutes(log) / 60;
+export const sumHours = (logs: readonly Pick<WorkLog, 'status' | 'hours'>[]) => sumMinutes(logs) / 60;

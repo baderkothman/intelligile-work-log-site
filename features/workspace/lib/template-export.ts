@@ -3,7 +3,8 @@ import { saveFile } from './desktop';
 import { loggedHours, sumHours } from './hours';
 import { STANDUP_DAYS, type MonthlyReport, type ReportProfile, type WeeklyReport, type WorkLog, type Workspace } from '../model';
 import { planToActions, planToPriorities } from './plans';
-import { addDays, fmtDate, formatNumber, longMonth, monday, monthMondays, parseLocal, reportMonth } from './date';
+import { formatHours } from './duration';
+import { addDays, fmtDate, longMonth, monday, monthMondays, parseLocal, reportMonth } from './date';
 import { attendanceCount, blankStandupDays, getPersonalAttendance } from './reports';
 
 type ProjectName = (id: string) => string;
@@ -94,7 +95,7 @@ export function monthlyReportData(workspace: Workspace, month: string, report: M
   const weeks = monthMondays(month).slice(0, 5);
   const total = totalHours(logs);
   const byType = (type: string) => hoursFor(logs, log => projectType(log.projectId) === type);
-  const weekCells = (test: (log: WorkLog) => boolean) => Array.from({ length: 5 }, (_, index) => (weeks[index] ? formatNumber(hoursFor(logs, log => test(log) && monday(log.date) === weeks[index])) : ''));
+  const weekCells = (test: (log: WorkLog) => boolean) => Array.from({ length: 5 }, (_, index) => (weeks[index] ? formatHours(hoursFor(logs, log => test(log) && monday(log.date) === weeks[index])) : ''));
   const period = weeks.length ? `${fmtDate(weeks[0], { day: 'numeric', month: 'short' })} – ${fmtDate(addDays(weeks[weeks.length - 1], 6), { day: 'numeric', month: 'short', year: 'numeric' })}` : longMonth(month);
 
   // Standup attendance for the employee named on the report.
@@ -103,17 +104,17 @@ export function monthlyReportData(workspace: Workspace, month: string, report: M
 
   // 01: outputs first (largest first), then finished work.
   const achievements = [...logs].filter(log => log.output.trim() || log.status === 'Done').sort((a, b) => Number(Boolean(b.output.trim())) - Number(Boolean(a.output.trim())) || loggedHours(b) - loggedHours(a)).slice(0, 6)
-    .map(log => [projectName(log.projectId), log.output || log.task, log.task, log.status, formatNumber(loggedHours(log))]);
+    .map(log => [projectName(log.projectId), log.output || log.task, log.task, log.status, formatHours(loggedHours(log))]);
 
   // 02: seven rows per type; extra projects fold into an "Other" row so no hours go missing.
   const allocation = (type: 'Internal' | 'External') => {
     const projects = workspace.projects.filter(project => project.type === type).map(project => ({ project, hours: hoursFor(logs, log => log.projectId === project.id) })).filter(item => item.hours > 0).sort((a, b) => b.hours - a.hours);
     const shown = projects.length > 7 ? projects.slice(0, 6) : projects;
-    const rows = shown.map(({ project, hours }) => [project.name, ...weekCells(log => log.projectId === project.id), formatNumber(hours), percent(hours, total)]);
-    if (projects.length > 7) { const rest = projects.slice(6); const ids = new Set(rest.map(item => item.project.id)); const hours = rest.reduce((sum, item) => sum + item.hours, 0); rows.push([`Other ${type.toLowerCase()} (${rest.length})`, ...weekCells(log => ids.has(log.projectId)), formatNumber(hours), percent(hours, total)]); }
+    const rows = shown.map(({ project, hours }) => [project.name, ...weekCells(log => log.projectId === project.id), formatHours(hours), percent(hours, total)]);
+    if (projects.length > 7) { const rest = projects.slice(6); const ids = new Set(rest.map(item => item.project.id)); const hours = rest.reduce((sum, item) => sum + item.hours, 0); rows.push([`Other ${type.toLowerCase()} (${rest.length})`, ...weekCells(log => ids.has(log.projectId)), formatHours(hours), percent(hours, total)]); }
     return rows;
   };
-  const typeRow = (label: string | undefined, type: string) => [label, ...weekCells(log => projectType(log.projectId) === type), formatNumber(byType(type)), percent(byType(type), total)];
+  const typeRow = (label: string | undefined, type: string) => [label, ...weekCells(log => projectType(log.projectId) === type), formatHours(byType(type)), percent(byType(type), total)];
 
   // 04: typed priorities win; otherwise next month's action plan (open items).
   const nextMonth = weeks.length ? addDays(weeks[weeks.length - 1], 7).slice(0, 7) : month;
@@ -123,11 +124,11 @@ export function monthlyReportData(workspace: Workspace, month: string, report: M
     titleLine: profile.employeeName ? `${longMonth(month)} — ${profile.employeeName}` : longMonth(month),
     versionLine: `Prepared for ${profile.preparedFor || 'Intelligile'} | Version: 1.0 | Status: ${profile.monthlyStatus || 'Final'}`,
     profileRows: [[profile.employeeName, longMonth(month)], [profile.role, period], [profile.reportsTo, fmtDate(today, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })]],
-    kpis: [`${formatNumber(total)}h`, `${formatNumber(byType('Internal'))}h (${percent(byType('Internal'), total) || '0%'})`, `${formatNumber(byType('External'))}h (${percent(byType('External'), total) || '0%'})`, String(logs.filter(log => log.output.trim()).length), attendance],
+    kpis: [formatHours(total), `${formatHours(byType('Internal'))} (${percent(byType('Internal'), total) || '0%'})`, `${formatHours(byType('External'))} (${percent(byType('External'), total) || '0%'})`, String(logs.filter(log => log.output.trim()).length), attendance],
     achievements,
     internalRows: allocation('Internal'), externalRows: allocation('External'),
     internalSubtotal: typeRow(undefined, 'Internal'), externalSubtotal: typeRow(undefined, 'External'), adminRow: typeRow(undefined, 'Admin'),
-    totalRow: [undefined, ...weekCells(() => true), formatNumber(total), total ? '100%' : ''],
+    totalRow: [undefined, ...weekCells(() => true), formatHours(total), total ? '100%' : ''],
     challenges: fallbackChallenges(report, logs, projectName).slice(0, 3).map(item => [item.challenge, item.project ? `${item.project}${item.impact ? `: ${item.impact}` : ''}` : item.impact, item.support]),
     priorities: priorities.slice(0, 4)
   };
@@ -228,7 +229,7 @@ export function weeklyDeckData(workspace: Workspace, week: string, report: Weekl
   const projectRows = projects.slice(0, 15).map(({ project, logs: projectLogs }) => {
     const latest = [...projectLogs].sort((a, b) => b.date.localeCompare(a.date))[0];
     const status = !projectLogs.length ? '' : projectLogs.some(log => log.status === 'On hold') ? 'At risk' : projectLogs.every(log => log.status === 'Done') ? 'Closed' : 'On track';
-    return [project.code, project.name, project.type, projectLogs.length ? formatNumber(totalHours(projectLogs)) : '', status, latest?.output || latest?.task || ''];
+    return [project.code, project.name, project.type, projectLogs.length ? formatHours(totalHours(projectLogs)) : '', status, latest?.output || latest?.task || ''];
   });
   // The teal box holds the project code; a project without one is named in the text instead (its name won't fit the box).
   const codeOf = (id: string) => workspace.projects.find(project => project.id === id)?.code ?? '';
@@ -247,7 +248,7 @@ export function weeklyDeckData(workspace: Workspace, week: string, report: Weekl
     weekLine: `Week: ${isoWeekNumber(week)}  |  Date: ${fmtDate(week, { day: 'numeric', month: 'short', year: 'numeric' })}`,
     facilitator: profile.facilitator || profile.employeeName,
     versionLine: `Version: 1.0  |  Status: ${profile.weeklyStatus || 'Final'}`,
-    totalsLine: `Total time logged: ${formatNumber(total)} h   |   Internal: ${formatNumber(byType('Internal'))} h   ·   External: ${formatNumber(byType('External'))} h   ·   Admin: ${formatNumber(byType('Admin'))} h`,
+    totalsLine: `Total time logged: ${formatHours(total)}   |   Internal: ${formatHours(byType('Internal'))}   ·   External: ${formatHours(byType('External'))}   ·   Admin: ${formatHours(byType('Admin'))}`,
     noHours: workspace.projects.filter(project => !logs.some(log => log.projectId === project.id)).map(project => project.name).join(', ') || 'None',
     attendanceSummary: personalAttendance ? `${attendanceCount(personalAttendance)} / ${STANDUP_DAYS}` : 'Not entered',
     actions, nextActions, projectRows, highlights, challenges, attendance, categories, projectSlices

@@ -129,7 +129,7 @@ describe('release requirements: Recycle Bin retention and integrity', () => {
     const workspace = base();
     workspace.trash = [
       { id: 'trash-log', kind: 'log', label: log.task, deletedAt: 0, log },
-      { id: 'trash-project', kind: 'project', label: project.name, deletedAt: 0, project }
+      { id: 'trash-project', kind: 'project', label: project.name, deletedAt: 0, project, milestones: [], tasks: [] }
     ];
     expect(() => restoreFromTrash(workspace, 'trash-log', 1)).toThrow(/restore the project first/i);
     workspace.trash = workspace.trash.filter(item => item.kind !== 'project');

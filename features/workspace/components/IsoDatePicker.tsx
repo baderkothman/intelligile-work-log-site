@@ -8,6 +8,7 @@ import { Field, FieldLabel } from '@/components/ui/field';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import { FieldLabelText } from './fields';
+import { rem } from './ui';
 import { fmtDate, isoDate, isValidDate, longMonth, parseLocal } from '../lib/date';
 
 type Granularity = 'day' | 'month' | 'year';
@@ -41,7 +42,7 @@ export function IsoDatePicker({ value, onChange, granularity = 'day', label, req
   const [page, setPage] = useState(() => selected?.getFullYear() ?? new Date().getFullYear());
   const yearStart = Math.floor(page / 12) * 12;
 
-  return <Field className={cn('gap-1.5', fullWidth ? 'w-full' : 'w-auto')} style={width && !fullWidth ? { width } : undefined}>
+  return <Field className={cn('gap-1.5', fullWidth ? 'w-full' : 'w-auto')} style={width && !fullWidth ? { width: rem(width) } : undefined}>
     {label && <FieldLabel htmlFor={id}><FieldLabelText label={label} required={required} /></FieldLabel>}
     <Popover open={open} onOpenChange={next => { setOpen(next); if (next) setPage(selected?.getFullYear() ?? new Date().getFullYear()); }}>
       <div className="relative">
